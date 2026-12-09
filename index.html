@@ -444,7 +444,13 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 <script>
 {
 /* 선택: 아래 null 자리에 firebaseConfig 객체를 넣어 두면 연결 화면을 건너뛰고 학생 QR 링크도 짧아져요. */
-const FIXED_CONFIG=null;
+const FIXED_CONFIG={
+  apiKey:"AIzaSyB9VA_wHi9Xo9u2LwzuZewVLBUJO-1gkio",
+  authDomain:"dopamine-quizshow.firebaseapp.com",
+  databaseURL:"https://dopamine-quizshow-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"dopamine-quizshow",
+  appId:"1:260886292725:web:90ad8ba34b28537f97bdbc"
+};
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 const COLORS=['#ffb3c7','#a9d6ff','#b4ecd2','#ffe39a','#d6c8ff','#ffcaa8','#a4e7e4','#d8f0a4'];
 const DEF={pts:10,pen:0,time:10,btime:0,fs:false};
