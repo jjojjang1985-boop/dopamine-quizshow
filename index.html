@@ -230,7 +230,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .float.neg{color:#8a6f7c}
 @keyframes up{from{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.25);opacity:1}to{transform:translate(-50%,-90px) scale(1);opacity:0}}
 </style>
-  <div class="sbh"><h2>선수석</h2><div><button class="lnk" id="bShuffle">팀 다시 섞기</button><button class="lnk" id="bUndo">점수 되돌리기</button></div></div>
+  <div class="sbh"><h2>선수석</h2><div><button class="lnk" id="bRoster">팀 편성</button><button class="lnk" id="bShuffle">팀 다시 섞기</button><button class="lnk" id="bUndo">점수 되돌리기</button></div></div>
   <div class="studio"><section class="teams" id="teams"></section></div>
   <input type="file" id="fileIn" accept="image/*" hidden>
 </div>
@@ -388,6 +388,15 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .rv img{height:min(42vh,260px);display:block;margin:-90px auto 0;animation:jump .55s cubic-bezier(.3,1.5,.5,1) infinite alternate}
 .rvT{font-size:clamp(44px,11vw,76px);line-height:1.1}
 .rv p{margin:0;font-size:24px}
+.roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.rcol{background:var(--c);border:3px solid var(--ink);border-radius:20px;padding:10px 10px 12px;min-height:120px}
+.rcol h3{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:20px;font-weight:400;border:0;padding:0}
+.rcol h3 img{width:42px;height:42px;object-fit:contain;flex:none}
+.rcol h3 small{margin-left:auto;font-size:14px;background:rgba(255,255,255,.7);border-radius:999px;padding:0 8px}
+.rchip{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:3px 4px 3px 10px;margin-top:6px}
+.rchip span{flex:1;overflow-wrap:anywhere}
+.rchip select{font:inherit;font-size:15px;color:var(--ink);background:#fff8fb;border:2px solid var(--line);border-radius:10px;min-height:38px;max-width:52%}
+.rcol .none{font-size:14px;opacity:.65;margin:8px 2px 0}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:0}
 #flash.go{animation:fl .7s ease-out}
 @keyframes fl{0%{opacity:.85}100%{opacity:0}}
@@ -416,6 +425,14 @@ button.acard{cursor:pointer;font:inherit;width:100%}
       <div><button class="btn" id="bZero">점수 모두 0으로</button><button class="btn" id="bNewRoom">새 방 만들기</button><button class="btn" id="bCfg">연결 설정</button></div>
       <button class="btn hot" id="bClose">닫기</button>
     </div>
+  </div>
+</div>
+<div class="ov" id="rosterM" hidden role="dialog" aria-modal="true" aria-labelledby="rosH">
+  <div class="panel" style="width:min(1040px,100%)">
+    <h2 id="rosH">팀 편성</h2>
+    <p class="muted" style="margin:0 0 12px">학생 이름 옆에서 팀을 고르면 바로 옮겨져요. 학생 태블릿에도 새 팀 캐릭터가 떠요.</p>
+    <div class="roster" id="roster"></div>
+    <div class="pfoot"><div><button class="btn" id="bShuffle2">고르게 다시 섞기</button></div><button class="btn hot" id="bRosterClose">닫기</button></div>
   </div>
 </div>
 <div class="ov" id="qrM" hidden role="dialog" aria-modal="true" aria-label="학생 접속 QR">
@@ -741,6 +758,7 @@ function hostRender(){
     else if(ev.type==='board'){SND.no();toast('이번에는 맞힌 팀이 없어요')}
   }
   prev=JSON.parse(JSON.stringify(room));
+  renderRoster();
   if(again)hostRender();
 }
 
@@ -748,10 +766,23 @@ function hostRender(){
 let shArm=0;
 function shuffleTeams(){const pl=room.players||{},ids=Object.keys(pl).filter(id=>pl[id]);if(!ids.length){toast('아직 들어온 학생이 없어요');return}
   const b=$('#bShuffle');if(!shArm){b.textContent='한 번 더 누르면 섞어요';shArm=setTimeout(()=>{shArm=0;b.textContent='팀 다시 섞기'},3000);return}
-  clearTimeout(shArm);shArm=0;b.textContent='팀 다시 섞기';
+  clearTimeout(shArm);shArm=0;b.textContent='팀 다시 섞기';doShuffle()}
+function doShuffle(){const pl=room.players||{},ids=Object.keys(pl).filter(id=>pl[id]);if(!ids.length){toast('아직 들어온 학생이 없어요');return}
   for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
   const n=N(),order=range(n).sort(()=>Math.random()-.5),u={};ids.forEach((id,k)=>u['players/'+id+'/team']=order[k%n]);
   api.update(u);SND.reveal();toast(`${ids.length}명을 ${n}팀으로 다시 섞었어요`)}
+
+/* --- 팀 편성: 교사가 학생을 직접 옮기기 --- */
+function renderRoster(){if($('#rosterM').hidden)return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('#roster select'))return;
+  const n=N(),pl=room.players||{},cols=range(n).map(()=>[]);
+  for(const id in pl){const p=pl[id];if(p&&p.team>=0&&p.team<n&&/^[A-Za-z0-9]+$/.test(id))cols[p.team].push([id,p.name||''])}
+  cols.forEach(c=>c.sort((a,b)=>(a[1]||'힣').localeCompare(b[1]||'힣','ko')));
+  $('#roster').innerHTML=cols.map((c,i)=>{const t=tm(i);return`<div class="rcol" style="--c:${t.color}"><h3>${t.img?`<img src="${t.img}" alt="">`:''}${esc(t.name)}<small>${c.length}명</small></h3>${c.length?c.map(([id,nm])=>`<div class="rchip"><span>${esc(nm||'이름 없음')}</span><select data-pid="${id}" aria-label="${esc(nm||'이름 없는 학생')} 팀 옮기기">${range(n).map(k=>`<option value="${k}"${k===i?' selected':''}>${esc(tm(k).name)}</option>`).join('')}</select></div>`).join(''):'<p class="none">아직 아무도 없어요</p>'}</div>`}).join('')}
+$('#roster').addEventListener('change',e=>{const s=e.target.closest('select[data-pid]');if(!s)return;const id=s.dataset.pid,k=+s.value;if(!/^[A-Za-z0-9]+$/.test(id)||!(k>=0&&k<N()))return;
+  const nm=(room.players&&room.players[id]&&room.players[id].name)||'이름 없는 학생';s.blur();api.update({['players/'+id+'/team']:k}).then(()=>renderRoster());SND.pop();toast(`${nm} → ${tm(k).name}`)});
+$('#bRoster').onclick=()=>{$('#rosterM').hidden=false;renderRoster()};
+$('#bRosterClose').onclick=()=>{$('#rosterM').hidden=true};
+twoStep($('#bShuffle2'),'고르게 다시 섞기','한 번 더 누르면 섞어요',()=>{doShuffle();setTimeout(renderRoster,80)});
 
 /* --- 설정 창 --- */
 function renderSetup(){
@@ -778,7 +809,7 @@ twoStep($('#bZero'),'점수 모두 0으로','한 번 더 누르면 0점',()=>{pu
 twoStep($('#bNewRoom'),'새 방 만들기','새 코드로 바꿀까요? 한 번 더',()=>{const h=store.get('dq-host')||{};h.code=rid();store.set('dq-host',h);location.reload()});
 $('#bCfg').onclick=()=>{store.set('dq-host',{});location.reload()};
 $('#bClose').onclick=()=>{$('#setup').hidden=true};
-for(const id of['#setup','#qrM'])$(id).addEventListener('click',e=>{if(e.target.id===id.slice(1))e.target.hidden=true});
+for(const id of['#setup','#qrM','#rosterM'])$(id).addEventListener('click',e=>{if(e.target.id===id.slice(1))e.target.hidden=true});
 
 /* --- 교사 버튼·키보드 --- */
 const ACT={open:openBuzz,ok:correct,no:wrong,next:nextQ,bopen:openBoard,bclose:closeBoard,auto:autoGrade,award};
@@ -797,7 +828,7 @@ $('#stGrid').addEventListener('click',e=>{const b=e.target.closest('[data-mark]'
 document.addEventListener('click',e=>{A();const b=e.target.closest('#host button');if(b)b.blur()});
 addEventListener('keydown',e=>{
   if(document.body.dataset.view!=='host')return;
-  if(!$('#setup').hidden||!$('#qrM').hidden){if(e.code==='Escape'){$('#setup').hidden=true;$('#qrM').hidden=true}return}
+  if(!$('#setup').hidden||!$('#qrM').hidden||!$('#rosterM').hidden){if(e.code==='Escape'){$('#setup').hidden=true;$('#qrM').hidden=true;$('#rosterM').hidden=true}return}
   if(e.target.closest('input,textarea')||e.repeat||e.isComposing)return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
