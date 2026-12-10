@@ -172,6 +172,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .big.go{background:var(--pink);color:#fff}.big.ok{background:var(--ok);color:#fff}.big.no{background:var(--no);color:#fff}.big.vio{background:#a78bfa;color:#fff}
 .big kbd{color:#fff;background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.7);opacity:1}
 .waitb{font-size:22px;background:#fff;border:3px dashed var(--pink);border-radius:20px;padding:14px 24px;color:var(--pinkD);animation:throb .6s ease-in-out infinite alternate}
+.lnk.lon{background:#4cc38a;color:#fff;text-decoration:none;border-radius:999px;opacity:1;padding:0 14px}
 .lnk{background:none;border:0;text-decoration:underline;text-underline-offset:4px;font-size:16px;opacity:.75;min-height:44px;padding:0 8px}
 .keyrow{display:flex;gap:10px;flex:1 1 100%;max-width:720px}
 .keyrow .fi{flex:1}
@@ -241,7 +242,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .float.neg{color:#8a6f7c}
 @keyframes up{from{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.25);opacity:1}to{transform:translate(-50%,-90px) scale(1);opacity:0}}
 </style>
-  <div class="sbh"><h2 id="sbTitle">선수석</h2><div><button class="lnk" id="bRank">전체 순위</button><button class="lnk" id="bPrune" hidden>자리 비운 학생 지우기</button><button class="lnk" id="bRoster">팀 편성</button><button class="lnk" id="bShuffle">팀 다시 섞기</button><button class="lnk" id="bUndo">점수 되돌리기</button></div></div>
+  <div class="sbh"><h2 id="sbTitle">선수석</h2><div><button class="lnk" id="bRank">전체 순위</button><button class="lnk" id="bLink" hidden aria-pressed="false">팀 점수 연동 꺼짐</button><button class="lnk" id="bPrune" hidden>자리 비운 학생 지우기</button><button class="lnk" id="bRoster">팀 편성</button><button class="lnk" id="bShuffle">팀 다시 섞기</button><button class="lnk" id="bUndo">점수 되돌리기</button></div></div>
   <div class="studio" id="teamStudio"><section class="teams" id="teams"></section></div>
   <div class="studio" id="soloStudio" hidden><div class="podium" id="podium"></div><p class="plh" id="plh"></p><div class="plist" id="plist"></div></div>
   <input type="file" id="fileIn" accept="image/*" hidden>
@@ -272,6 +273,8 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .pod.star .tag,.pc.star .tag{display:block;background:var(--ok)}
 .pod.sent .tag,.pc.sent .tag{display:block;background:var(--ok);font-size:13px}
 .pod.out .tag,.pc.out .tag{display:block;background:#9c8f96;font-size:13px}
+.ptm{display:block;width:fit-content;white-space:nowrap;margin:2px auto 0;font-size:13px;background:var(--tc);border:2px solid var(--ink);border-radius:999px;padding:0 8px;color:var(--ink)}
+.pc .ptm{margin:2px 0 0}
 .plh{position:relative;z-index:1;text-align:center;margin:26px 0 0;font-size:16px;opacity:.7}
 .plh:empty{display:none}
 .plist{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
@@ -763,7 +766,12 @@ function showQR(){const b=$('#qrBig');b.innerHTML='';const im=qrImg(joinURL,10);
 const sc=i=>tm(i).score;
 function pushHist(){hist.push({t:range(N()).map(sc),s:Object.fromEntries(soloIds().map(id=>[id,spOf(id).score]))});if(hist.length>80)hist.shift()}
 function adj(i,d){if(!d)return;pushHist();api.update({['teams/'+i+'/score']:sc(i)+d})}
-function adjP(id,d){if(!d||!okId(id))return;pushHist();api.update({['solo/'+id+'/score']:spOf(id).score+d})}
+/* 개인전 점수를 팀 점수에도 더하기 */
+const linkOn=()=>!!SET().link;
+function teamOf(id){const p=(room.players||{})[id];let t=p&&typeof p.team==='number'?p.team:Number((SOLO()[id]||{}).team);return t>=0&&t<N()?t:null}
+function addLinked(u,id,d){if(!linkOn()||!d)return;const t=teamOf(id);if(t==null)return;const k='teams/'+t+'/score';u[k]=(u[k]!=null?u[k]:sc(t))+d}
+function linkToast(ids,d){if(!linkOn()||!d)return;const c={};ids.forEach(id=>{const t=teamOf(id);if(t!=null)c[t]=(c[t]||0)+1});const parts=Object.keys(c).map(t=>`${tm(+t).name} ${d>0?'+':''}${d*c[t]}${c[t]>1?` (${c[t]}명)`:''}`);if(parts.length)setTimeout(()=>toast('팀 점수: '+parts.join(' · ')),900)}
+function adjP(id,d){if(!d||!okId(id))return;pushHist();const u={['solo/'+id+'/score']:spOf(id).score+d};addLinked(u,id,d);api.update(u)}
 function undo(){const p=hist.pop();if(!p){toast('되돌릴 점수 기록이 없어요');return}const u={};(p.t||[]).forEach((v,i)=>u['teams/'+i+'/score']=v);for(const id in(p.s||{}))if(SOLO()[id])u['solo/'+id+'/score']=p.s[id];api.update(u);toast('점수를 한 단계 되돌렸어요')}
 const nextRound=()=>(Number(G().round)||0)+1;
 const CLEAR={ans:null,marks:null,ansP:null,marksP:null};
@@ -772,12 +780,12 @@ function openBuzz(){const g=G();if(MODE()!=='buzzer'||(g.phase||'idle')!=='idle'
   else{const L=lockOf(g);if(range(N()).every(L)){toast('모든 팀이 쉬는 중이에요. 다음 문제로 넘어가요');return}}
   api.update({'g/phase':'armed'})}
 function correct(){const g=G(),s=SET();if(g.phase!=='won')return;
-  if(PLAY()==='solo'){const w=g.wp;if(!okId(w))return;pushHist();api.update({['solo/'+w+'/score']:spOf(w).score+s.pts,g:{phase:'idle',round:nextRound()},evt:{id:rid(8),type:'ok',pids:[w],pts:s.pts}});return}
+  if(PLAY()==='solo'){const w=g.wp;if(!okId(w))return;pushHist();const u={['solo/'+w+'/score']:spOf(w).score+s.pts,g:{phase:'idle',round:nextRound()},evt:{id:rid(8),type:'ok',pids:[w],pts:s.pts}};addLinked(u,w,s.pts);api.update(u);linkToast([w],s.pts);return}
   if(g.winner==null)return;const w=g.winner;pushHist();api.update({['teams/'+w+'/score']:sc(w)+s.pts,g:{phase:'idle',round:nextRound()},evt:{id:rid(8),type:'ok',teams:[w],pts:s.pts}})}
 function wrong(){const g=G(),s=SET();if(g.phase!=='won')return;
   if(PLAY()==='solo'){const w=g.wp;if(!okId(w))return;const L=lockP(g),on=onlineIds();const all=on.every(id=>id===w||L(id));
     const u={'g/phase':all?'idle':'armed','g/wp':null,'g/wonAt':null,['g/lp/'+w]:true,evt:{id:rid(8),type:'no',pids:[w],pts:-s.pen}};
-    if(s.pen>0){pushHist();u['solo/'+w+'/score']=spOf(w).score-s.pen}api.update(u);return}
+    if(s.pen>0){pushHist();u['solo/'+w+'/score']=spOf(w).score-s.pen;addLinked(u,w,-s.pen)}api.update(u);return}
   if(g.winner==null)return;const w=g.winner,L=lockOf(g);const all=range(N()).every(i=>i===w||L(i));
   const u={'g/phase':all?'idle':'armed','g/winner':null,'g/by':null,'g/wonAt':null,['g/locked/'+w]:true,evt:{id:rid(8),type:'no',teams:[w],pts:-s.pen}};
   if(s.pen>0){pushHist();u['teams/'+w+'/score']=sc(w)-s.pen}api.update(u)}
@@ -796,9 +804,10 @@ function toggleMarkP(id){if(G().phase!=='closed'||!okId(id))return;const a=room.
 function award(){if(MODE()!=='board'||G().phase!=='closed')return;const s=SET();pushHist();
   if(PLAY()==='solo'){const M=room.marksP||{},A2=room.ansP||{},ids=Object.keys(A2).filter(id=>okId(id)&&A2[id]);const win=ids.filter(id=>M[id]===true);
     const u={'g/phase':'graded',evt:{id:rid(8),type:'board',pids:win,pts:s.pts}};
-    win.forEach(id=>u['solo/'+id+'/score']=spOf(id).score+s.pts);
-    if(s.pen>0)ids.forEach(id=>{if(M[id]!==true)u['solo/'+id+'/score']=spOf(id).score-s.pen});
-    api.update(u);return}
+    win.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score+s.pts;addLinked(u,id,s.pts)});
+    const lose=ids.filter(id=>M[id]!==true);
+    if(s.pen>0)lose.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score-s.pen;addLinked(u,id,-s.pen)});
+    api.update(u);linkToast(win,s.pts);return}
   const M=room.marks||{},A2=room.ans||{};const win=range(N()).filter(i=>M[i]===true&&A2[i]);
   const u={'g/phase':'graded',evt:{id:rid(8),type:'board',teams:win,pts:s.pts}};
   win.forEach(i=>u['teams/'+i+'/score']=sc(i)+s.pts);
@@ -872,14 +881,15 @@ function renderSolo(g,ph,mode){
     else{if(ph==='open'&&A2[id])c.push('sent');if(ph==='graded'&&M[id]===true&&A2[id])c.push('star')}return c.join(' ')};
   const tagTxt=c=>c.includes('win')?'기회!':c.includes('star')?'정답!':c.includes('sent')?'제출':c.includes('out')?'쉬는 중':'';
   const rk=p=>p.score>0?1+list.filter(x=>x.score>p.score).length:null;
-  const sig=JSON.stringify(list.map(p=>[p.id,p.name,p.pet,p.score,st(p.id)]));
+  const lk=linkOn(),tmTag=id=>{if(!lk)return'';const t=teamOf(id);return t==null?'':`<small class="ptm" style="--tc:${tm(t).color}">${esc(tm(t).name)}</small>`};
+  const sig=JSON.stringify([lk,list.map(p=>[p.id,p.name,p.pet,p.score,st(p.id),lk?teamOf(p.id):''])]);
   if(sig===soloSig)return;soloSig=sig;
   const top=list.slice(0,3);
   $('#podium').innerHTML=[0,1,2].map(k=>{const p=top[k];if(!p)return`<div class="pod p${k+1} empty" style="--c:#efe6ee"><div class="ppet"></div><div class="pedestal"><b class="rk">${k+1}</b><div class="tname">빈자리</div><div class="tscore">-</div></div></div>`;
-    const c=st(p.id),r=rk(p)||k+1;return`<div class="pod p${k+1} ${c}" id="pc-${p.id}" style="--c:${p.color}"><div class="ppet">${p.img?`<img src="${p.img}" alt="">`:''}${r===1&&p.score>0?CROWN:''}</div><div class="pedestal"><span class="tag">${tagTxt(c)}</span><b class="rk">${r}</b><div class="tname">${esc(p.name)}</div><div class="tscore" id="ps-${p.id}">${p.score}</div><div class="tadj"><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button></div></div></div>`}).join('');
+    const c=st(p.id),r=rk(p)||k+1;return`<div class="pod p${k+1} ${c}" id="pc-${p.id}" style="--c:${p.color}"><div class="ppet">${p.img?`<img src="${p.img}" alt="">`:''}${r===1&&p.score>0?CROWN:''}</div><div class="pedestal"><span class="tag">${tagTxt(c)}</span><b class="rk">${r}</b><div class="tname">${esc(p.name)}</div>${tmTag(p.id)}<div class="tscore" id="ps-${p.id}">${p.score}</div><div class="tadj"><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button></div></div></div>`}).join('');
   const rest=list.slice(3);
   $('#plh').textContent=list.length?(rest.length?'':''):'학생들이 QR로 들어오면 여기에 한 명씩 나타나요';
-  $('#plist').innerHTML=rest.map(p=>{const c=st(p.id);return`<div class="pc ${c}" id="pc-${p.id}" style="--c:${p.color}"><span class="tag">${tagTxt(c)}</span><b class="rk">${rk(p)?rk(p)+'위':'-'}</b>${p.img?`<img src="${p.img}" alt="">`:''}<span class="pn">${esc(p.name)}</span><b class="ps" id="ps-${p.id}">${p.score}</b><span class="pa"><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button></span></div>`}).join('');
+  $('#plist').innerHTML=rest.map(p=>{const c=st(p.id);return`<div class="pc ${c}" id="pc-${p.id}" style="--c:${p.color}"><span class="tag">${tagTxt(c)}</span><b class="rk">${rk(p)?rk(p)+'위':'-'}</b>${p.img?`<img src="${p.img}" alt="">`:''}<span class="pn">${esc(p.name)}${tmTag(p.id)}</span><b class="ps" id="ps-${p.id}">${p.score}</b><span class="pa"><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button></span></div>`}).join('');
   for(const p of list){const old=shownP[p.id];if(old!=null&&old!==p.score){const d=p.score-old;countTo($('#ps-'+p.id),old,p.score);const el=$('#pc-'+p.id);anim(el,d>0?'pop':'hurt');floatAt(el,d)}shownP[p.id]=p.score}
 }
 function hostRender(){
@@ -889,7 +899,7 @@ function hostRender(){
   $('#mB').setAttribute('aria-pressed',mode==='buzzer');$('#mA').setAttribute('aria-pressed',mode==='board');
   $('#pT').classList.toggle('on',!solo);$('#pS').classList.toggle('on',solo);
   $('#pT').setAttribute('aria-pressed',!solo);$('#pS').setAttribute('aria-pressed',solo);
-  $('#teamStudio').hidden=solo;$('#soloStudio').hidden=!solo;$('#bRoster').hidden=solo;$('#bShuffle').hidden=solo;$('#bPrune').hidden=!solo;
+  $('#teamStudio').hidden=solo;$('#soloStudio').hidden=!solo;$('#bRoster').hidden=solo;$('#bShuffle').hidden=solo;$('#bPrune').hidden=!solo;$('#bLink').hidden=!solo;$('#bLink').textContent=linkOn()?'팀 점수 연동 켜짐':'팀 점수 연동 꺼짐';$('#bLink').setAttribute('aria-pressed',String(linkOn()));$('#bLink').classList.toggle('lon',linkOn());
   $('#sbTitle').textContent=solo?'개인 순위':'선수석';
   if(document.activeElement!==$('#qIn'))$('#qIn').value=room.q||'';
   /* 접속자 */
@@ -1083,6 +1093,7 @@ const ACT={open:openBuzz,ok:correct,no:wrong,next:nextQ,bopen:openBoard,bclose:c
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A();ACT[b.dataset.act]()}});
 $('#acts').addEventListener('keydown',e=>{if(e.target.id==='keyIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();autoGrade()}});
 $('#mB').onclick=()=>setMode('buzzer');$('#mA').onclick=()=>setMode('board');
+$('#bLink').onclick=()=>{const on=!linkOn();api.update({'set/link':on});toast(on?'켜졌어요! 개인 점수가 그 학생 팀 점수에도 똑같이 더해져요':'꺼졌어요. 개인 점수만 쌓여요')};
 $('#pT').onclick=()=>setPlay('team');$('#pS').onclick=()=>setPlay('solo');
 $('#soloStudio').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.id;adjP(id,b.dataset.pa==='inc'?SET().pts:-SET().pts)});
 twoStep($('#bPrune'),'자리 비운 학생 지우기','한 번 더 누르면 지워요',()=>{const on=new Set(onlineIds()),u={};let k=0;for(const id of soloIds())if(!on.has(id)){u['solo/'+id]=null;k++}if(!k){toast('지울 학생이 없어요');return}api.update(u);toast(`자리 비운 학생 ${k}명을 순위표에서 지웠어요`)});
@@ -1158,6 +1169,7 @@ function stuRender(){
   if(!sent){sent=true;api.presence(me.id,{name:me.name||'',team:me.team});ensureSolo()}
   else{const mine=(room.players||{})[me.id];if(mine&&typeof mine.team==='number'&&mine.team<n&&mine.team!==me.team){me.team=mine.team;saveMe();lastState='';shownScore=null;if(!solo)reveal(me.team)}}
   if(!SOLO()[me.id]||SOLO()[me.id].pet==null)ensureSolo();
+  if(me.team!=null&&SOLO()[me.id]&&SOLO()[me.id].team!==me.team)api.update({['solo/'+me.id+'/team']:me.team});
   $('#sJoin').hidden=true;$('#sMain').hidden=false;
   const g=G(),ph=g.phase||'idle',mode=MODE(),pl=room.players||{};
   const t=tm(me.team),mp=spOf(me.id),list=soloList();
