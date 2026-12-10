@@ -369,6 +369,8 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .join h2{font-size:clamp(30px,7vw,42px);margin:10px 0 6px;line-height:1.1;font-weight:400}
 .tpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .tp{min-height:76px;background:var(--c);border:3px solid var(--ink);border-radius:20px;font-size:clamp(18px,4vw,24px);line-height:1.1;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}
+.tp.pick{cursor:pointer;font:inherit;color:inherit;box-shadow:0 5px 0 var(--ink);min-height:86px}
+.tp.pick:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .tp img{width:52px;height:52px;object-fit:contain;flex:none}
 .tp small{display:block;font-size:13px;opacity:.75}
 .tpick button{min-height:96px;background:var(--c);border:4px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);font-size:clamp(22px,5vw,30px);line-height:1.1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 10px}
@@ -395,6 +397,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
         <span class="tchip" id="sTeam">1팀</span>
         <span class="sme" id="sMe"></span>
         <span class="sscore" id="sScore">0</span><span>점</span>
+        <button class="btn sw" id="bSwitch" hidden>팀 바꾸기</button>
       </div>
       <div class="sq" id="sQ" hidden></div>
       <div class="scenter">
@@ -528,6 +531,9 @@ button.acard{cursor:pointer;font:inherit;width:100%}
     <div class="chips" id="nBtns"></div>
     <div id="tList"></div>
     <p class="muted">색을 고르면 그 색의 캐릭터로 바뀌어요. 캐릭터 칸을 누르면 직접 고른 그림을 넣을 수도 있어요. 흰 배경은 자동으로 지워져요.</p>
+    <div class="chk" style="display:block"><span>학생이 들어올 때 팀 정하기</span>
+      <div class="seg2" role="group" aria-label="팀 정하는 방법" style="display:inline-flex;margin-top:6px"><button type="button" id="fPickR">랜덤 배정</button><button type="button" id="fPickC">학생이 고르기</button></div>
+      <small style="display:block;opacity:.7;margin-top:4px">랜덤 배정은 인원이 적은 팀으로 자동으로 나눠요. 학생이 고르기는 팀 버튼을 눌러 들어가고, 나중에 팀을 바꿀 수도 있어요.</small></div>
     <h3>점수 규칙</h3>
     <div class="grid2">
       <label>정답 점수<input class="fi" type="number" id="fPts" min="1" max="1000"></label>
@@ -1047,7 +1053,7 @@ $('#cReplay').onclick=startCeremony;$('#cClose').onclick=closeCeremony;
 function renderSetup(){
   const s=SET(),n=N();
   $('#nBtns').innerHTML=[2,3,4,5,6,7,8].map(k=>`<button class="chip${k===n?' on':''}" data-n="${k}">${k}팀</button>`).join('');
-  $('#fPts').value=s.pts;$('#fPen').value=s.pen;$('#fTime').value=s.time;$('#fBTime').value=s.btime;$('#fFs').checked=!!s.fs;$('#fSnd').checked=snd;
+  $('#fPickR').classList.toggle('on',s.pick!=='choose');$('#fPickC').classList.toggle('on',s.pick==='choose');$('#fPts').value=s.pts;$('#fPen').value=s.pen;$('#fTime').value=s.time;$('#fBTime').value=s.btime;$('#fFs').checked=!!s.fs;$('#fSnd').checked=snd;
   $('#tList').innerHTML=range(n).map(i=>{const t=tm(i);return`<div class="trow" style="--c:${t.color}">
     <button class="tthumb" data-up="${i}" aria-label="${esc(t.name)} 캐릭터 그림 바꾸기">${t.img?`<img src="${t.img}" alt="">`:'그림<br>넣기'}</button>
     <input class="fi" value="${esc(t.name)}" data-nm="${i}" maxlength="12" aria-label="${i+1}번 팀 이름">
@@ -1057,6 +1063,7 @@ $('#nBtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if
 const num=(id,k,min,max,def)=>$(id).addEventListener('change',e=>{const v=Math.round(+e.target.value);api.update({['set/'+k]:Number.isFinite(v)?Math.min(max,Math.max(min,v)):def})});
 num('#fPts','pts',1,1000,10);num('#fPen','pen',0,1000,0);num('#fTime','time',0,120,10);num('#fBTime','btime',0,600,0);
 $('#fFs').addEventListener('change',e=>api.update({'set/fs':e.target.checked}));
+$('#fPickR').onclick=()=>api.update({'set/pick':'random'}).then(()=>setTimeout(renderSetup,30));$('#fPickC').onclick=()=>api.update({'set/pick':'choose'}).then(()=>setTimeout(renderSetup,30));
 $('#fSnd').addEventListener('change',e=>{snd=e.target.checked;store.set('dq-snd',snd);if(snd)SND.open()});
 $('#tList').addEventListener('change',e=>{const d=e.target.dataset;if(d.nm!=null){const i=+d.nm;api.update({['teams/'+i+'/name']:e.target.value.trim().slice(0,12)||TNAMES[i]})}});
 $('#tList').addEventListener('click',e=>{const c=e.target.closest('[data-col]'),u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');
@@ -1141,10 +1148,12 @@ function stuRender(){
   if(me.team==null||me.team>=n){
     $('#sJoin').hidden=false;$('#sMain').hidden=true;S2.className='view';S2.style.removeProperty('--tint');
     const pl=room.players||{},c=range(n).map(()=>0);for(const id in pl){const p=pl[id];if(p&&p.team>=0&&p.team<n)c[p.team]++}
-    $('#joinNote').textContent=solo?'오늘은 개인전! 나만의 동물 친구가 정해져요':'팀은 두근두근 랜덤으로 정해져요!';
-    const sig=solo+'|'+range(n).map(i=>tm(i).name+tm(i).color+tm(i).img.length+c[i]).join('|');
-    if(sig!==joinSig){joinSig=sig;$('#tPick').hidden=solo;$('#tPick').innerHTML=range(n).map(i=>{const t=tm(i);return`<div class="tp" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}<small>${c[i]}명</small></span></div>`}).join('')}
-    if(me.joined){assignTeam(true);return}
+    const choose=!solo&&SET().pick==='choose';
+    $('#joinNote').textContent=solo?'오늘은 개인전! 나만의 동물 친구가 정해져요':choose?(me.joined?'옮겨 갈 팀을 눌러요':'별명을 쓰고 들어갈 팀을 눌러요!'):'팀은 두근두근 랜덤으로 정해져요!';
+    $('#bJoin').hidden=choose;$('#nmIn').hidden=!!me.joined&&choose;$('label[for=nmIn]').hidden=!!me.joined&&choose;
+    const sig=solo+'|'+choose+'|'+range(n).map(i=>tm(i).name+tm(i).color+tm(i).img.length+c[i]).join('|');
+    if(sig!==joinSig){joinSig=sig;$('#tPick').hidden=solo;$('#tPick').innerHTML=range(n).map(i=>{const t=tm(i),inner=`${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}<small>${c[i]}명</small></span>`;return choose?`<button type="button" class="tp pick" data-t="${i}" style="--c:${t.color}" aria-label="${esc(t.name)}으로 들어가기, 지금 ${c[i]}명">${inner}</button>`:`<div class="tp" style="--c:${t.color}">${inner}</div>`}).join('')}
+    if(me.joined&&!choose){assignTeam(true);return}
     sPrev=JSON.parse(JSON.stringify(room));return}
   if(!sent){sent=true;api.presence(me.id,{name:me.name||'',team:me.team});ensureSolo()}
   else{const mine=(room.players||{})[me.id];if(mine&&typeof mine.team==='number'&&mine.team<n&&mine.team!==me.team){me.team=mine.team;saveMe();lastState='';shownScore=null;if(!solo)reveal(me.team)}}
@@ -1155,6 +1164,7 @@ function stuRender(){
   const col=solo?mp.color:t.color,myScore=solo?mp.score:t.score;
   S2.style.setProperty('--c',col);S2.style.setProperty('--tint',`color-mix(in srgb,${col} 38%,#fff8f0)`);
   setPet(solo?mp.img:t.img);
+  $('#bSwitch').hidden=solo||SET().pick!=='choose';
   if(solo){$('#sTeam').textContent=me.name||'나';$('#sMe').textContent=mp.score>0?`${1+list.filter(x=>x.score>mp.score).length}위 / ${list.length}명`:`참가 ${list.length}명`}
   else{$('#sTeam').textContent=t.name;$('#sMe').textContent=me.name?me.name:''}
   if(shownScore!==myScore){if(shownScore!=null&&myScore>shownScore)anim($('#sScore'),'pop');$('#sScore').textContent=myScore;shownScore=myScore}
@@ -1230,6 +1240,9 @@ function revealMe(){const p=spOf(me.id),o=$('#reveal');o.style.setProperty('--c'
   if(p.img){$('#rvImg').src=p.img;$('#rvImg').hidden=false}else $('#rvImg').hidden=true;
   o.hidden=false;SND.ok();vib([60,40,120]);setTimeout(()=>rain([p.color,...PARTY]),150);clearTimeout(rvT);rvT=setTimeout(()=>o.hidden=true,2600)}
 $('#reveal').addEventListener('click',()=>{$('#reveal').hidden=true});
+function pickTeam(i){const first=!me.joined;me.team=i;me.joined=true;saveMe();sent=false;lastState='';shownScore=null;if(first)ensureSolo();reveal(i);stuRender()}
+$('#tPick').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;A();if(!me.joined){me.name=$('#nmIn').value.trim().slice(0,10);if(!me.name){toast('별명이나 번호를 꼭 써 주세요');$('#nmIn').focus();return}}if(!room.teams)return;pickTeam(+b.dataset.t)});
+$('#bSwitch').onclick=()=>{api.presence(me.id,null);me.team=null;saveMe();sent=false;joinSig='';stuRender()};
 $('#bJoin').onclick=()=>{A();me.name=$('#nmIn').value.trim().slice(0,10);if(!me.name){toast('별명이나 번호를 꼭 써 주세요');$('#nmIn').focus();return}if(!room.teams){toast('선생님 화면을 기다리는 중이에요');return}assignTeam()};
 const press=e=>{e.preventDefault();A();if(me.team==null)return;const t=me.team,fs=SET().fs,id=me.id,bz=$('#bz');
   bz.classList.add('press');setTimeout(()=>bz.classList.remove('press'),130);vib(25);SND.pop();
