@@ -1409,7 +1409,7 @@ function renderSets(){
       <h4>1. AI에게 부탁하기 (선택)</h4>
       <div class="row"><input id="aiTopic" placeholder="주제 (예: 조선의 왕, 4학년 식물의 한살이)" style="flex:1;min-width:220px" value="${esc(aiTopic)}"><input id="aiGrade" placeholder="학년 (예: 4학년)" style="width:140px" value="${esc(aiGrade)}"><select id="aiN">${[5,10,15,20,30].map(v=>`<option ${v===aiN?'selected':''}>${v}</option>`).join('')}</select><span>문제</span><button class="btn" id="bAiCopy">AI에게 부탁할 문장 복사</button></div>
       <p class="kdesc">복사한 문장을 ChatGPT나 Claude에 붙여 넣고, 나온 표를 통째로 복사해서 아래에 붙여 넣어요.</p>
-      <h4>2. 표 붙여넣기 (엑셀·구글 시트·AI 표)</h4>
+      <h4>2. 표 붙여넣기 (엑셀·구글 시트·AI 표) <a class="btn" href="assets/mjq-template.xlsx" download="먼작퀴 문제 양식.xlsx" style="font-size:15px;min-height:38px;margin-left:6px;text-decoration:none">엑셀 양식 내려받기</a></h4>
       <div class="ex">${esc(pasteFmt(x.kind))}</div>
       <textarea id="pasteIn" placeholder="여기에 붙여 넣어요 (Ctrl+V)"></textarea>
       <div class="row"><button class="btn hot" id="bPasteGo">문제로 넣기</button><span class="kdesc" id="pasteMsg"></span></div>
@@ -1467,7 +1467,7 @@ function parseTable(t){t=String(t||'').replace(/\r\n?/g,'\n').trim();if(!t)retur
   if(rows.every(r=>r.length===1)&&rows.some(r=>/,/.test(r[0])))return rows.map(r=>r[0].split(',').map(c=>c.trim()));
   return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean))}
 function rowsToItems(rows,k){if(!rows.length)return[];let map=null;const h=rows[0].map(c=>c.replace(/\s/g,''));
-  if(h.some(c=>/^(문제|질문|정답|답|보기|힌트|①|②)/.test(c))){map={};h.forEach((c,i)=>{if(/^(문제|질문)/.test(c))map.text=i;else if(/^(정답번호|번호)/.test(c))map.no=i;else if(/^(정답|답)/.test(c))map.ans=i;else if(/^힌트/.test(c))map.hint=i;else{const m=c.match(/^보기([1-4])|^([①②③④])/);if(m){const k2=m[1]?+m[1]-1:'①②③④'.indexOf(m[2]);(map.ch=map.ch||[])[k2]=i}}});rows=rows.slice(1)}
+  if(h.some(c=>/^(문제|질문|정답|답|보기|힌트|제시어|①|②)/.test(c))){map={};h.forEach((c,i)=>{if(/^(문제|질문)/.test(c))map.text=i;else if(/^(정답번호|번호)/.test(c))map.no=i;else if(/^(정답|답|제시어)/.test(c))map.ans=i;else if(/^힌트/.test(c))map.hint=i;else{const m=c.match(/^보기([1-4])|^([①②③④])/);if(m){const k2=m[1]?+m[1]-1:'①②③④'.indexOf(m[2]);(map.ch=map.ch||[])[k2]=i}}});rows=rows.slice(1)}
   return rows.map(r=>{const it={id:rid(6),img:'',text:'',ans:''};const g=i=>i==null?'':String(r[i]||'').trim();
     if(map){it.text=g(map.text)||g(map.hint);it.ans=g(map.ans);if(map.ch){it.ch=[0,1,2,3].map(c=>g(map.ch[c]));const no=g(map.no)||it.ans;const n=+String(no).replace(/[^0-9]/g,'');let ci=n>=1&&n<=4?n-1:it.ch.indexOf(it.ans);if(ci<0)ci=0;it.cans=ci;it.ans=it.ch[ci]||it.ans}}
     else if(k==='mc'){it.text=g(0);it.ch=[g(1),g(2),g(3),g(4)];const last=g(r.length-1),n=+String(last).replace(/[^0-9]/g,'');let ci=r.length>=6&&n>=1&&n<=4?n-1:it.ch.indexOf(last);if(ci<0)ci=0;it.cans=ci;it.ans=it.ch[ci]||''}
@@ -1534,7 +1534,7 @@ function renderCho(){const c=room.cho,box=$('#stCho');if(!c||!c.s){box.hidden=tr
 /* ---------- 스피드 퀴즈 ---------- */
 const SPD=()=>room.sp||{};
 let spSrc='__typed',spTyped='',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={};
-function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,]+/).map(w=>w.trim()).filter(Boolean).slice(0,200).map(w=>({w}));
+function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,\t]+/).map(w=>w.trim()).filter(w=>w&&w!=='제시어').slice(0,200).map(w=>({w}));
   const x=setOf(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
 function spShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function spLoad(){const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
