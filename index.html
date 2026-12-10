@@ -884,6 +884,14 @@ const linkOn=()=>STYLE()==='mix'&&!!SET().link;
 function teamOf(id){const p=(room.players||{})[id];let t=p&&typeof p.team==='number'?p.team:Number((SOLO()[id]||{}).team);return t>=0&&t<N()?t:null}
 function addLinked(u,id,d){if(!linkOn()||!d)return;const t=teamOf(id);if(t==null)return;const k='teams/'+t+'/score';u[k]=(u[k]!=null?u[k]:sc(t))+d}
 function linkToast(ids,d){if(!linkOn()||!d)return;const c={};ids.forEach(id=>{const t=teamOf(id);if(t!=null)c[t]=(c[t]||0)+1});const parts=Object.keys(c).map(t=>`${tm(+t).name} ${d>0?'+':''}${d*c[t]}${c[t]>1?` (${c[t]}명)`:''}`);if(parts.length)setTimeout(()=>toast('팀 점수: '+parts.join(' · ')),900)}
+/* 정답판 연동: 팀마다 (맞힌 비율 × 문제 점수 × 팀 평균 인원)을 반올림해서 더한다 */
+function ratioLink(u,win,lose,s){const n=N(),size=range(n).map(()=>0),ok=range(n).map(()=>0),bad=range(n).map(()=>0);
+  const pl=room.players||{};Object.keys(pl).filter(id=>okId(id)&&pl[id]).forEach(id=>{const t=teamOf(id);if(t!=null)size[t]++});
+  win.forEach(id=>{const t=teamOf(id);if(t!=null)ok[t]++});lose.forEach(id=>{const t=teamOf(id);if(t!=null)bad[t]++});
+  const used=range(n).filter(t=>size[t]>0);if(!used.length)return null;const avg=used.reduce((a,t)=>a+size[t],0)/used.length;const parts=[];
+  used.forEach(t=>{const plus=Math.round(Math.min(1,ok[t]/size[t])*s.pts*avg),minus=s.pen>0?Math.round(Math.min(1,bad[t]/size[t])*s.pen*avg):0,d=plus-minus;
+    if(d){u['teams/'+t+'/score']=sc(t)+d;parts.push(`${tm(t).name} ${d>0?'+':''}${d} (${ok[t]}/${size[t]}명)`)}});
+  return parts.join(' · ')||null}
 function adjP(id,d){if(!d||!okId(id))return;pushHist();const u={['solo/'+id+'/score']:spOf(id).score+d};addLinked(u,id,d);api.update(u)}
 function undo(){const p=hist.pop();if(!p){toast('되돌릴 점수 기록이 없어요');return}const u={};(p.t||[]).forEach((v,i)=>u['teams/'+i+'/score']=v);for(const id in(p.s||{}))if(SOLO()[id])u['solo/'+id+'/score']=p.s[id];api.update(u);toast('점수를 한 단계 되돌렸어요')}
 const nextRound=()=>(Number(G().round)||0)+1;
@@ -960,10 +968,11 @@ function toggleMarkP(id){if(G().phase!=='closed'||!okId(id))return;const a=room.
 function award(){if(MODE()!=='board'||G().phase!=='closed')return;const s=SET();pushHist();
   if(PLAY()==='solo'){const M=room.marksP||{},A2=room.ansP||{},ids=Object.keys(A2).filter(id=>okId(id)&&A2[id]);const win=ids.filter(id=>M[id]===true);
     const u={'g/phase':'graded',evt:{id:rid(8),type:'board',pids:win,pts:s.pts}};
-    win.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score+s.pts;addLinked(u,id,s.pts)});
+    win.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score+s.pts});
     const lose=ids.filter(id=>M[id]!==true);
-    if(s.pen>0)lose.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score-s.pen;addLinked(u,id,-s.pen)});
-    api.update(u);linkToast(win,s.pts);return}
+    if(s.pen>0)lose.forEach(id=>{u['solo/'+id+'/score']=spOf(id).score-s.pen});
+    const tg=linkOn()?ratioLink(u,win,lose,s):null;
+    api.update(u);if(tg)setTimeout(()=>toast('팀 점수(맞힌 비율): '+tg),900);return}
   const M=room.marks||{},A2=room.ans||{};const win=range(N()).filter(i=>M[i]===true&&A2[i]);
   const u={'g/phase':'graded',evt:{id:rid(8),type:'board',teams:win,pts:s.pts}};
   win.forEach(i=>u['teams/'+i+'/score']=sc(i)+s.pts);
@@ -1258,7 +1267,7 @@ const ACT={retry:retryAll,open:openBuzz,ok:correct,no:wrong,next:nextQ,bopen:ope
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A();ACT[b.dataset.act]()}});
 $('#acts').addEventListener('keydown',e=>{if(e.target.id==='keyIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();autoGrade()}});
 $('#mB').onclick=()=>setMode('buzzer');$('#mA').onclick=()=>setMode('board');
-$('#bLink').onclick=()=>{const on=!linkOn();api.update({'set/link':on});toast(on?'켜졌어요! 개인 점수가 그 학생 팀 점수에도 똑같이 더해져요':'꺼졌어요. 개인 점수만 쌓여요')};
+$('#bLink').onclick=()=>{const on=!linkOn();api.update({'set/link':on});toast(on?'켜졌어요! 부저는 맞힌 점수 그대로, 정답판은 팀에서 맞힌 비율만큼 팀 점수에 더해져요':'꺼졌어요. 개인 점수만 쌓여요')};
 $('#pT').onclick=()=>setPlay('team');$('#pS').onclick=()=>setPlay('solo');
 $('#soloStudio').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.id;adjP(id,b.dataset.pa==='inc'?SET().pts:-SET().pts)});
 twoStep($('#bPrune'),'자리 비운 학생 지우기','한 번 더 누르면 지워요',()=>{const on=new Set(onlineIds()),u={};let k=0;for(const id of soloIds())if(!on.has(id)){u['solo/'+id]=null;k++}if(!k){toast('지울 학생이 없어요');return}api.update(u);toast(`자리 비운 학생 ${k}명을 순위표에서 지웠어요`)});
