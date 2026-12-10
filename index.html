@@ -107,7 +107,7 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
       <button class="ib" id="bSet" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
     </div>
   </header>
-  <nav class="tabs" aria-label="퀴즈 형식"><div id="playSeg"><button id="pT">팀전</button><button id="pS">개인전</button></div><div id="partSeg" hidden><button id="tpA" title="팀원 누구나 참여">팀 모두</button><button id="tpR" title="팀마다 대표 한 명만 참여">대표 대결</button></div><div><button id="mB">부저 퀴즈</button><button id="mA">정답판 퀴즈</button></div></nav>
+  <nav class="tabs" aria-label="퀴즈 형식"><div id="playSeg"><button id="pT">팀전</button><button id="pS">개인전</button></div><div id="partSeg" hidden><button id="tpA" title="팀원 누구나 참여">팀 모두</button><button id="tpR" title="팀마다 대표 한 명만 참여">대표 대결</button></div><div><button id="mB">부저 퀴즈</button><button id="mA">정답판 퀴즈</button><button id="mS">스피드 퀴즈</button></div></nav>
   <p class="demo" id="demoTag" hidden>체험 모드 · 이 컴퓨터의 다른 탭에서만 학생 화면이 연결돼요</p>
 
 <style>
@@ -130,6 +130,31 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .stage[data-phase=closed] .st-in,.stage[data-phase=graded] .st-in{place-content:start stretch}
 .st-in::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,255,255,.45) 0 9deg,transparent 9deg 18deg);opacity:0;animation:spin 20s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(1turn)}}
+.spbox{width:min(100%,1000px);display:grid;gap:12px;justify-items:center;text-align:center}
+.sprow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.sprow>span{font-size:17px;opacity:.8;margin-right:4px}
+.spbox select,.spbox textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:4px 10px;max-width:100%}
+.spbox textarea{width:min(100%,640px);min-height:90px;resize:vertical}
+.spchip{font:inherit;font-size:17px;min-height:46px;padding:0 16px;border:3px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink)}
+.spchip.on{background:var(--ink);color:#fff}.spchip.t{border-left:14px solid var(--c)}
+.spgo{font:inherit;font-size:clamp(26px,3vw,36px);min-height:74px;padding:0 44px;border:4px solid var(--ink);border-radius:999px;background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--ink)}
+.spgo:disabled{opacity:.45}
+.sphead{display:flex;align-items:center;gap:14px;justify-content:center;font-size:clamp(24px,3vw,40px)}
+.sphead img{height:clamp(70px,11vh,120px)}
+.spcnt{display:flex;gap:18px;justify-content:center;align-items:flex-end}
+.spcnt b{font-weight:400;font-size:clamp(70px,11vw,150px);line-height:1;color:var(--ok)}.spcnt small{font-size:clamp(20px,2.4vw,30px);opacity:.75}
+.sptime{font-size:clamp(60px,9vw,120px);line-height:1;color:var(--pinkD)}.sptime.low{animation:shake .5s infinite}
+.spword{font-size:clamp(40px,6.5vw,90px);line-height:1.1;background:#fff;border:5px dashed var(--ink);border-radius:24px;padding:.1em .6em;max-width:100%;overflow-wrap:anywhere}
+.spword img{display:block;max-height:30vh;max-width:100%;margin:6px auto 0;border-radius:12px}
+.spbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.spbtns button{font:inherit;font-size:clamp(22px,2.6vw,30px);min-height:66px;padding:0 30px;border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);background:#fff;color:var(--ink)}
+.spbtns .ok{background:var(--ok);color:#fff}.spbtns .ps{background:#ffe1ec}
+.splist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:900px}
+.splist span{font-size:18px;border-radius:999px;padding:2px 12px;background:#d7f3e5;border:2px solid #1d7a4c}.splist span.x{background:#f3edf1;border-color:#b9a2ae;text-decoration:line-through;opacity:.8}
+.sspd{width:min(100%,600px);display:grid;gap:14px;justify-items:center;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink);padding:20px}
+.sspd h3{margin:0;font-size:clamp(26px,6vw,38px);font-weight:400;line-height:1.2}
+.sspd .spbtns{width:100%}.sspd .spbtns button{flex:1;min-height:96px;font-size:clamp(24px,5.4vw,34px);white-space:nowrap;padding:0 14px}
+.sspd .spword{font-size:clamp(52px,12vw,100px);width:100%;padding:.2em .3em}
 .ib.wide.sets{background:#d8ecff}
 .stpic{position:relative;margin:6px 0 4px;max-width:100%}
 .pw{position:relative;display:inline-block;max-width:100%;border:5px solid var(--ink);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 6px 0 rgba(91,63,78,.25);line-height:0}
@@ -263,6 +288,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
       <div class="st-big" id="stBig">문제를 내 주세요</div>
       <div class="st-sub" id="stSub"></div>
       <div class="sgrid" id="stGrid"></div>
+      <div class="spbox" id="spBox" hidden></div>
       <div class="qrow"><input class="fi qin" id="qIn" maxlength="140" placeholder="문제를 적고 [띄우기]를 누르면 큰 화면과 학생 태블릿에 떠요 (안 써도 돼요)" aria-label="문제"><span class="qst" id="qState" role="status"></span><button class="qbtn go" id="bQSend" type="button" disabled>띄우기</button></div>
       <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="var(--line)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><b id="ringN"></b></div>
     </div>
@@ -537,6 +563,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
           </button>
           <p class="smsg" id="bzMsg">선생님이 부저를 열면 눌러요</p>
         </div>
+        <div class="sspd" id="sSpeed" hidden></div>
         <div class="bd" id="sBoard" hidden>
           <div id="bdWait"><h3 id="bdWaitH">정답판</h3><p class="mine" id="bdWaitP">선생님이 정답판을 열면 답을 적을 수 있어요.</p></div>
           <form id="bdForm" hidden>
@@ -846,7 +873,7 @@ const tm=i=>{const t=(room.teams&&room.teams[i])||{};return{name:t.name||TNAMES[
 const N=()=>Math.min(8,Math.max(2,Number(room.n)||4));
 const SET=()=>Object.assign({},DEF,room.set||{});
 const G=()=>room.g||{};
-const MODE=()=>room.mode==='board'?'board':'buzzer';
+const MODE=()=>room.mode==='board'?'board':room.mode==='speed'?'speed':'buzzer';
 const lockOf=g=>{const L=(g&&g.locked)||{};return i=>!!L[i]};
 const STYLE=()=>['team','solo','mix'].includes(room.style)?room.style:'mix';
 const PLAY=()=>STYLE()==='team'?'team':STYLE()==='solo'?'solo':(room.play==='solo'?'solo':'team');
@@ -1164,6 +1191,7 @@ function renderActs(mode,ph,s,g,n,solo){
   const allO=mode==='buzzer'&&anyOut&&allOut(g);
   const key=[solo,REPM(),room.bkind,mode,ph,s.pts,mode==='board'&&ph==='open'?sub+'/'+total:'',anyOut,allO].join('|');if(key===actKey)return;
   const keep=$('#keyIn')?$('#keyIn').value:'';actKey=key;let h='',hint='';
+  if(mode==='speed'){$('#acts').innerHTML='';$('#hint').textContent='Space: 맞음 · P: 패스';return}
   const who=solo?'학생':'팀';
   if(mode==='buzzer'){
     if(ph==='idle'&&allO){h=`<button class="big go" data-act="retry">다시 기회 주기 ${KB('R')}</button><button class="big rst" data-act="next">다음 문제 ${KB('Esc')}</button>`;hint=`모든 ${who}이 한 번씩 틀렸어요. 같은 문제로 모두에게 부저를 다시 열 수 있어요`}
@@ -1202,7 +1230,7 @@ function renderSolo(g,ph,mode){
 function hostRender(){
   const g=G(),n=N(),s=SET(),mode=MODE(),solo=PLAY()==='solo',L=lockOf(g),LP=lockP(g),ph=g.phase||'idle';
   const pg=prev?(prev.g||{}):null,pL=lockOf(pg),pLP=lockP(pg),pph=pg?(pg.phase||'idle'):null,pmode=prev?(prev.mode==='board'?'board':'buzzer'):null,psolo=prev?prev.play==='solo':null;
-  $('#mB').classList.toggle('on',mode==='buzzer');$('#mA').classList.toggle('on',mode==='board');
+  $('#mB').classList.toggle('on',mode==='buzzer');$('#mA').classList.toggle('on',mode==='board');$('#mS').classList.toggle('on',mode==='speed');$('#mS').hidden=solo||STYLE()==='solo';
   $('#mB').setAttribute('aria-pressed',mode==='buzzer');$('#mA').setAttribute('aria-pressed',mode==='board');
   $('#pT').classList.toggle('on',!solo);$('#pS').classList.toggle('on',solo);
   $('#pT').setAttribute('aria-pressed',!solo);$('#pS').setAttribute('aria-pressed',solo);
@@ -1244,10 +1272,12 @@ function hostRender(){
   /* 무대 */
   const st=$('#stage'),Lb=$('#stLabel'),B=$('#stBig'),U=$('#stSub'),GR=$('#stGrid'),PI=$('#stPet');
   st.dataset.phase=ph;st.style.removeProperty('--c');GR.innerHTML='';B.hidden=false;B.classList.remove('q','long');PI.hidden=true;st.classList.remove('cheer');
-  const showQ=ph==='idle'||ph==='open'||ph==='armed';$('#stIn').classList.toggle('hasq',showQ);
+  const showQ=(ph==='idle'||ph==='open'||ph==='armed')&&mode!=='speed';$('#stIn').classList.toggle('hasq',showQ);
   const out=(solo?Object.keys(g.lp||{}).filter(okId).map(id=>spOf(id).name):range(n).filter(L).map(i=>tm(i).name)).join(', '),qtxt=(room.q||'').trim();
   const whoW=solo?'친구':'팀';
-  if(mode==='buzzer'){
+  if(mode!=='speed'){$('#spBox').hidden=true;$('#spBox').dataset.sig=''}
+  if(mode==='speed'){Lb.textContent='스피드 퀴즈';B.hidden=true;U.textContent=solo?'스피드 퀴즈는 팀전에서 해요':'';if(!solo)renderSpeed()}
+  else if(mode==='buzzer'){
     if(ph==='idle'&&out&&allOut(g)){Lb.textContent='모두 도전했어요';B.textContent='아무도 못 맞혔어요!';U.textContent='[다시 기회 주기]로 한 번 더 도전하거나 다음 문제로 넘어가요'}
     else if(ph==='idle'){Lb.textContent=solo?'개인전 · 부저 퀴즈':'부저 퀴즈';B.textContent=out?'다음 문제를 준비해요':'문제를 내 주세요';if(qtxt&&!out){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=out?`쉬는 ${whoW}: ${out}`:'문제를 읽어 주고 아래 [부저 열기]를 눌러요'}
     else if(ph==='armed'){Lb.textContent='부저 열림';B.textContent='지금 누르세요!';if(qtxt){Lb.textContent='부저 열림 · 지금 누르세요!';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=out?`쉬는 ${whoW}: ${out} · 다른 ${whoW}에게 기회!`:`가장 먼저 누른 ${whoW}에게 기회가 가요`}
@@ -1313,7 +1343,7 @@ function hostRender(){
   }
   if(prev){const op=prev.players||{},np=room.players||{};Object.keys(np).filter(id=>okId(id)&&np[id]&&!op[id]).slice(0,6).forEach(id=>{const p=np[id];
     if(solo||STYLE()==='solo'){const sp=spOf(id);joinBubble(p.name||'친구',sp.img,sp.color)}else{const t=typeof p.team==='number'?tm(p.team):null;joinBubble(p.name||'친구',t&&t.img,t&&t.color)}})}
-  if($('#cere').hidden)bgm(mode==='buzzer'?(ph==='armed'?'tense':ph==='won'?'':'calm'):(ph==='open'?'tense':'calm'));
+  if($('#cere').hidden)bgm(mode==='speed'?(SPD().phase==='run'?'tense':'calm'):mode==='buzzer'?(ph==='armed'?'tense':ph==='won'?'':'calm'):(ph==='open'?'tense':'calm'));
   prev=JSON.parse(JSON.stringify(room));
   renderRoster();if(!$('#repM').hidden)renderRepM();clearTimeout(syncT);syncT=setTimeout(syncTeamRep,40);
   if(again)hostRender();
@@ -1450,6 +1480,72 @@ function renderMc(){const m=room.mc,box=$('#stMc');if(!Array.isArray(m)||!m.leng
 function renderCho(){const c=room.cho,box=$('#stCho');if(!c||!c.s){box.hidden=true;return false}box.hidden=false;const op=c.open||{};
   box.innerHTML=[...String(c.s)].map((ch,k)=>ch===' '?'<b class="sp"></b>':`<b class="${c.all||op[k]?'op':''}">${esc(c.all||op[k]?ch:choOf(ch))}</b>`).join('');return true}
 
+
+/* ---------- 스피드 퀴즈 ---------- */
+const SPD=()=>room.sp||{};
+let spSrc='__typed',spTyped='',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={};
+function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,]+/).map(w=>w.trim()).filter(Boolean).slice(0,200).map(w=>({w}));
+  const x=setOf(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
+function spShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function spLoad(){const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
+function spDefaultBy(t){const on=teamIds(t);if(!on.length)return'';const k=(spRot[t]||0)%on.length;return on[k]}
+function spStart(){const sp=SPD();if(!sp.pool||sp.pos>=sp.pool.length){toast('남은 제시어가 없어요. [제시어 다시 섞기]를 눌러요');return}const on=teamIds(spTeam);const by=on.includes(spBy)?spBy:spDefaultBy(spTeam);if(!by){toast('이 팀에 들어온 학생이 없어요');return}
+  spRot[spTeam]=(on.indexOf(by)+1)%on.length;const go=Date.now()+3200;
+  api.update({'sp/phase':'run','sp/team':spTeam,'sp/by':by,'sp/byName':nameOf(by),'sp/go':go,'sp/end':go+spDur*1000,'sp/dur':spDur,'sp/per':spPer,'sp/cur':sp.pos,'sp/ok':null,'sp/pass':null,'sp/img':spImgs[sp.pos]||null,'sp/paid':null});SND.open()}
+function spMark(kind){return api.tx('sp',c=>{if(!c||c.phase!=='run'||Date.now()<(c.go||0)||Date.now()>(c.end||0)+400)return undefined;const w=c.pool&&c.pool[c.cur];if(w==null)return undefined;
+  const k=kind==='ok'?'ok':'pass';c[k]=(c[k]||[]).concat([w]);c.pos=(c.cur||0)+1;c.cur=c.pos;c.img=null;if(c.pos>=c.pool.length)c.phase='done';return c})}
+function spEnd(){api.tx('sp',c=>{if(!c||c.phase!=='run')return undefined;c.phase='done';return c})}
+function spAward(){const sp=SPD();if(sp.phase!=='done'||sp.paid)return;const n=(sp.ok||[]).length,d=n*(+sp.per||0),t=+sp.team;if(!(t>=0&&t<N()))return;pushHist();
+  api.update({['teams/'+t+'/score']:sc(t)+d,'sp/paid':true,evt:{id:rid(8),type:d?'ok':'board',teams:d?[t]:[],pts:d}})}
+function spNext(){spTeam=((+SPD().team||0)+1)%N();spBy='';$('#spBox').dataset.sig='';api.update({'sp/phase':'ready','sp/ok':null,'sp/pass':null,'sp/by':null,'sp/img':null,'sp/paid':null})}
+function renderSpeed(){const box=$('#spBox'),sp=SPD(),n=N(),ph=sp.phase||'',now=Date.now();box.hidden=false;
+  const t=tm(+sp.team||0),okN=(sp.ok||[]).length,psN=(sp.pass||[]).length,left=sp.pool?Math.max(0,sp.pool.length-(sp.pos||0)):0;
+  if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur;
+    if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName||'')}</b> 설명 중</span></div>
+      <div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div>
+      <div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
+      ${sp.show?`<div class="spword">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`:`<p class="st-sub">제시어는 설명하는 친구 태블릿에만 보여요</p>`}
+      <div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓</button><button class="ps" data-sp="pass">패스 →</button></div>
+      <div class="sprow"><button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button><button class="spchip" data-sp="stop">그만하기</button></div>`}
+    spTick();return}
+  if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
+    box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
+      <div class="splist">${(sp.ok||[]).map(w=>`<span>${esc(w)}</span>`).join('')}${(sp.pass||[]).map(w=>`<span class="x">${esc(w)}</span>`).join('')}</div>
+      <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button></div>`;return}
+  /* 준비 */
+  const sig='ready|'+n+'|'+spSrc+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
+  box.innerHTML=`<div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select></div>
+    ${spSrc==='__typed'?`<textarea id="spTyped" placeholder="제시어를 줄마다 하나씩 (또는 쉼표로) 적어요&#10;예: 사과, 기린, 무지개, 소방관">${esc(spTyped)}</textarea>`:''}
+    <div class="sprow"><button class="spchip" data-sp="load">제시어 ${sp.pool?'다시 ':''}섞기</button><span>${sp.pool?`남은 제시어 ${left}개 / ${sp.pool.length}개`:'아직 제시어를 섞지 않았어요'}</span></div>
+    <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===spTeam?' on':''}" data-spt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}</button>`).join('')}</div>
+    <div class="sprow"><span>설명할 친구</span><select id="spBy" aria-label="설명할 친구">${on.map(id=>`<option value="${id}" ${id===def?'selected':''}>${esc(nameOf(id))}</option>`).join('')||'<option value="">팀원이 없어요</option>'}</select></div>
+    <div class="sprow"><span>시간</span>${[30,60,90,120].map(v=>`<button class="spchip${v===spDur?' on':''}" data-spd="${v}">${v}초</button>`).join('')}<span style="margin-left:10px">한 개당</span>${[1,2,5,10].map(v=>`<button class="spchip${v===spPer?' on':''}" data-spp="${v}">${v}점</button>`).join('')}</div>
+    <button class="spgo" data-sp="start" ${sp.pool&&left?'':'disabled'}>${esc(tm(spTeam).name)} 시작!</button>`}
+let spT=0;function spTick(){clearTimeout(spT);const sp=SPD(),el=$('#spTime');if(sp.phase!=='run'||!el)return;const now=Date.now();
+  if(now<sp.go){el.textContent=Math.ceil((sp.go-now)/1000);el.classList.remove('low')}else{const s=Math.ceil(Math.max(0,sp.end-now)/1000);el.textContent=s;el.classList.toggle('low',s<=5);if(s<=5&&s>0&&el.dataset.s!==String(s))SND.tick();el.dataset.s=s;if(now>=sp.end){SND.out();spEnd();return}}
+  spT=setTimeout(spTick,200)}
+$('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-spt],[data-spd],[data-spp]');if(!b)return;A();const d=b.dataset;
+  if(d.spt!=null){spTeam=+d.spt;spBy='';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
+  const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
+  else if(a==='ok'){spMark('ok');SND.blip()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
+  else if(a==='award')spAward();else if(a==='next')spNext()});
+$('#spBox').addEventListener('change',e=>{if(e.target.id==='spSrc'){spSrc=e.target.value;renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
+$('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped')spTyped=e.target.value});
+/* 학생 화면 */
+let sSpSig='';
+function stuSpeed(){const box=$('#sSpeed'),sp=SPD(),ph=sp.phase||'',my=me.team===+sp.team,isBy=sp.by===me.id,now=Date.now();
+  const okN=(sp.ok||[]).length,t=tm(+sp.team||0);let h,sig;
+  if(ph==='run'){const cd=now<sp.go;sig=['run',sp.go,okN,(sp.pass||[]).length,sp.cur,isBy,my,cd,sp.img?1:0].join('|');
+    if(isBy)h=cd?`<h3>준비! 내가 설명해요</h3><div class="sptime">${Math.ceil((sp.go-now)/1000)}</div><p>제시어를 말로 설명해요. 제시어를 직접 말하면 안 돼요!</p>`:`<h3>설명해요!</h3><div class="spword">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div><div class="spbtns"><button class="ok" data-spm="ok">맞았어요 ✓</button><button class="ps" data-spm="pass">패스 →</button></div><p>맞힌 개수 ${okN}</p>`;
+    else if(my)h=`<h3>${esc(sp.byName||'친구')}의 설명을 듣고<br>큰 소리로 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`;
+    else h=`<h3>${esc(t.name)} 차례예요</h3><p>조용히 응원해요 · 지금 ${okN}개 맞힘</p>`}
+  else if(ph==='done'){sig='done|'+okN+'|'+my;h=`<h3>${esc(t.name)} 끝!</h3><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div></div>`}
+  else{sig='ready';h=`<h3>스피드 퀴즈</h3><p>선생님이 차례를 정하고 있어요.<br>설명하는 친구 태블릿에만 제시어가 보여요!</p>`}
+  if(sig!==sSpSig){sSpSig=sig;box.innerHTML=h}
+  if(ph==='run'&&now<(sp.go||0)+200){clearTimeout(spT);spT=setTimeout(stuSpeed,250)}}
+$('#sSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spm]');if(!b)return;A();spMark(b.dataset.spm).then(ok=>{if(ok){if(b.dataset.spm==='ok'){SND.blip();vib(30)}else{SND.pop();vib(15)}}})});
+
 /* --- 시상식 · 전체 순위 --- */
 function entries(kind){const solo=(kind||PLAY())==='solo';let L;
   if(solo)L=soloList().map(p=>({key:p.id,name:p.name,score:p.score,img:p.img,color:p.color,sub:''}));
@@ -1521,7 +1617,7 @@ for(const id of['#setup','#qrM','#rosterM','#imgM'])$(id).addEventListener('clic
 const ACT={retry:retryAll,open:openBuzz,ok:correct,no:wrong,next:nextQ,bopen:openBoard,bclose:closeBoard,auto:autoGrade,award,kindT:()=>api.update({bkind:'text'}),kindD:()=>api.update({bkind:'draw'})};
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A();ACT[b.dataset.act]()}});
 $('#acts').addEventListener('keydown',e=>{if(e.target.id==='keyIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();autoGrade()}});
-$('#mB').onclick=()=>setMode('buzzer');$('#mA').onclick=()=>setMode('board');
+$('#mB').onclick=()=>setMode('buzzer');$('#mA').onclick=()=>setMode('board');$('#mS').onclick=()=>{if(PLAY()==='solo'){toast('스피드 퀴즈는 팀전에서 해요');return}setMode('speed')};
 $('#bLink').onclick=()=>{const on=!linkOn();api.update({'set/link':on});toast(on?'켜졌어요! 부저는 맞힌 점수 그대로, 정답판은 팀에서 맞힌 비율만큼 팀 점수에 더해져요':'꺼졌어요. 개인 점수만 쌓여요')};
 $('#pT').onclick=()=>setPlay('team');$('#pS').onclick=()=>setPlay('solo');
 $('#soloStudio').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.id;adjP(id,b.dataset.pa==='inc'?SET().pts:-SET().pts)});
@@ -1563,6 +1659,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const m=MODE(),ph=G().phase||'idle';A();
+  if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'){spMark('ok');SND.blip()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}return}
   if(e.code==='Space'){e.preventDefault();m==='buzzer'?openBuzz():openBoard()}
   else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(m==='buzzer')correct();else ph==='open'?closeBoard():award()}
   else if(e.code==='Backspace'){if(m==='buzzer'){e.preventDefault();wrong()}}
@@ -1650,7 +1747,7 @@ function stuRender(){
   const qq=[q,ch?'초성: '+ch:'',room.pic&&(room.pic.show||room.pic.all||room.pic.kind!=='flash'||ph!=='idle')?'큰 화면의 그림을 보고 맞혀요!':''].filter(Boolean).join(' · ');$('#sQ').hidden=!qq;$('#sQ').textContent=qq;
   if(solo){const top=list.slice(0,5);$('#sScores').innerHTML=top.map((p,k)=>`<span style="--c:${p.color}" class="${p.id===me.id?'me':''}">${p.score>0?(1+list.filter(x=>x.score>p.score).length)+'위 ':''}${esc(p.name)}<b>${p.score}</b></span>`).join('')+(top.some(p=>p.id===me.id)?'':`<span style="--c:${mp.color}" class="me">나 ${esc(mp.name)}<b>${mp.score}</b></span>`)}
   else $('#sScores').innerHTML=range(n).map(i=>`<span style="--c:${tm(i).color}" class="${i===me.team?'me':''}">${esc(tm(i).name)}<b>${tm(i).score}</b></span>`).join('');
-  $('#sBuzz').hidden=mode!=='buzzer';$('#sBoard').hidden=mode!=='board';
+  $('#sBuzz').hidden=mode!=='buzzer';$('#sBoard').hidden=mode!=='board';$('#sSpeed').hidden=mode!=='speed';if(mode==='speed')stuSpeed();
   const rm=!solo&&REPM(),myRep=rm&&repOf(me.team)===me.id,tRep=rm?repOf(me.team):null,rb=$('#repBox');
   rb.hidden=!rm;rb.classList.toggle('me',myRep);$('#bClaim').hidden=true;
   if(rm){const on=teamIds(me.team),C=cycOf(me.team),k=on.indexOf(me.id),ordTxt=RPICK()==='order'&&k>=0?`<small>우리 팀에서 내 순서: ${k+1}번째</small>`:'';
@@ -1662,7 +1759,8 @@ function stuRender(){
     if(myRep&&sRepWas!==me.id+'|'+G().round){SND.ok();vib([80,40,80]);rain([col,'#ffcf4d','#fff'])}}
   sRepWas=myRep?me.id+'|'+G().round:'';
   let state='';
-  if(mode==='buzzer'){
+  if(mode==='speed'){state='speed';S2.classList.toggle('go',SPD().phase==='run'&&SPD().by===me.id);S2.classList.remove('mine')}
+  else if(mode==='buzzer'){
     const bz=$('#bz'),T=$('#bzT'),msg=$('#bzMsg');
     const iWon=solo?g.wp===me.id:g.winner===me.team,iOut=solo?lockP(g)(me.id):lockOf(g)(me.team);
     if(ph==='won'&&iWon)state='mine';else if(ph==='won')state='other';else if(iOut)state='out';else if(rm&&!myRep)state='cheer';else if(ph==='armed')state='go';else state='lock';
