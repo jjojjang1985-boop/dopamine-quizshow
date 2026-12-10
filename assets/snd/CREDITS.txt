@@ -1,0 +1,6 @@
+먼작퀴 소리 재료
+- Kenney "Interface Sounds" (www.kenney.nl) - CC0
+- Meta Open Sound "Meta Piano" (facebookincubator/Meta-open-sound) - CC0
+- "Oculus Audio Pack 01" by Oculus VR, LLC, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  사용한 소리: Powerup, BelltreeUp, LossMallet, CasualPopsError, CasualPopsConfirm, Swoosh, LevelUpMallet, BounceCartoony, VictoryMallet, VictoryOrchestral, SnareCrash (일부를 자르고 섞음)
+배경음악 3곡(bgm_calm, bgm_tense, bgm_party)과 딩동댕·땡·띵동은 Meta Piano 소리로 새로 만든 곡/소리예요.
