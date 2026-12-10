@@ -112,7 +112,7 @@ body[data-view=boot] #boot,body[data-view=host] #host,body[data-view=stu] #stu{d
 .st-in{position:relative;min-height:clamp(210px,28vh,360px);border-radius:24px;background:var(--paper);display:grid;place-content:center;justify-items:center;text-align:center;padding:22px 20px;overflow:hidden;transition:background .25s}
 .st-label{font-size:clamp(17px,2vw,22px);background:var(--line);border-radius:999px;padding:2px 14px}
 .st-big{font-size:clamp(40px,7vw,96px);line-height:1.08;margin:8px 0;text-wrap:balance;overflow-wrap:anywhere}
-.st-big.q{font-size:clamp(28px,4vw,54px)}
+.st-big.q{font-size:clamp(36px,5.6vw,84px);line-height:1.15;overflow-wrap:anywhere;word-break:keep-all}.st-big.q.long{font-size:clamp(26px,3.6vw,54px)}
 .st-sub{font-size:clamp(16px,1.7vw,21px);max-width:64ch;opacity:.85}
 .st-pet{height:clamp(120px,18vh,200px);max-width:60%;object-fit:contain;animation:hop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes hop{0%{transform:translateY(40px) scale(.6);opacity:0}}
@@ -128,7 +128,13 @@ body[data-view=boot] #boot,body[data-view=host] #host,body[data-view=stu] #stu{d
 .stage[data-phase=won] .st-in::before,.stage.cheer .st-in::before{opacity:1}
 .stage.cheer .st-in{background:#c9f2dc}
 .st-in>*{position:relative}
-.qin{position:absolute!important;left:16px;right:16px;bottom:14px;width:auto;background:rgba(255,255,255,.75);border-style:dashed;text-align:center;font-size:17px}
+.qrow{position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:8px}
+.qin{flex:1;min-width:0;width:auto;background:rgba(255,255,255,.8);border-style:dashed;text-align:center;font-size:17px}
+.qrow.dirty .qin{border-style:solid;border-color:var(--pinkD);background:#fff}.qrow.live .qin{border-style:solid;border-color:var(--ok);background:#fff}
+.qbtn{flex:none;font:inherit;font-size:16px;min-height:44px;padding:2px 16px;border-radius:999px;border:3px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.qbtn.go{background:var(--pink);color:#fff}.qbtn:disabled{opacity:.4;box-shadow:none}
+.qst{flex:none;font-size:15px;border-radius:999px;padding:3px 10px;white-space:nowrap}.qst:empty{display:none}
+.qst.pop{animation:pop .6s cubic-bezier(.2,1.8,.4,1)}.qst.ok{background:#d7f3e5;color:#1d7a4c}.qst.wait{background:#ffe1ec;color:#b8264a}
 .stage[data-phase=closed] .qin,.stage[data-phase=graded] .qin,.stage[data-phase=won] .qin{display:none}
 .st-in.hasq{padding-bottom:72px}
 .ring{position:absolute!important;top:14px;right:14px;width:clamp(70px,8vw,104px);aspect-ratio:1;display:none;z-index:3}
@@ -160,7 +166,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
       <div class="st-big" id="stBig">문제를 내 주세요</div>
       <div class="st-sub" id="stSub"></div>
       <div class="sgrid" id="stGrid"></div>
-      <input class="fi qin" id="qIn" maxlength="140" placeholder="여기에 문제를 적으면 학생 태블릿에도 보여요 (선택)" aria-label="문제">
+      <div class="qrow"><input class="fi qin" id="qIn" maxlength="140" placeholder="문제를 적고 [띄우기]를 누르면 큰 화면과 학생 태블릿에 떠요 (안 써도 돼요)" aria-label="문제"><span class="qst" id="qState" role="status"></span><button class="qbtn go" id="bQSend" type="button" disabled>띄우기</button></div>
       <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="var(--line)" stroke-width="10"/><circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="var(--pink)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><b id="ringN"></b></div>
     </div>
   </section>
@@ -909,7 +915,7 @@ $('#bRepNext').onclick=()=>{const t=repT,cur=repOf(t),C=cycOf(t);if(cur)delete C
   api.update({['rep/'+t]:pk.id,['cyc/'+t]:pk.C,repR:Number(G().round)||0});SND.pop();toast(`${tm(t).name} 대표: ${nameOf(pk.id)}`);$('#repM').hidden=true;repT=-1};
 $('#bRepClr').onclick=()=>{clearRep(repT);$('#repM').hidden=true;repT=-1};
 $('#bRepClose').onclick=()=>{$('#repM').hidden=true;repT=-1};
-function nextQ(){api.update({g:{phase:'idle',round:nextRound()},...CLEAR,q:''});$('#qIn').value=''}
+function nextQ(){api.update({g:{phase:'idle',round:nextRound()},...CLEAR,q:''});$('#qIn').value='';qDraft=false}
 function setMode(m){if(MODE()===m)return;api.update({mode:m,g:{phase:'idle',round:nextRound()},...CLEAR})}
 function setStyle(st){const u={style:st,g:{phase:'idle',round:nextRound()},...CLEAR,'set/link':st==='mix'};
   if(st==='team')u.play='team';if(st==='solo')u.play='solo';
@@ -1032,7 +1038,7 @@ function hostRender(){
   $('#pT').setAttribute('aria-pressed',!solo);$('#pS').setAttribute('aria-pressed',solo);
   $('#teamStudio').hidden=solo;$('#soloStudio').hidden=!solo;$('#bRoster').hidden=solo;$('#bShuffle').hidden=solo;$('#playSeg').hidden=STYLE()!=='mix';$('#partSeg').hidden=solo||STYLE()==='solo';$('#tpA').classList.toggle('on',!REPM());$('#tpR').classList.toggle('on',REPM());$('#tpA').setAttribute('aria-pressed',String(!REPM()));$('#tpR').setAttribute('aria-pressed',String(REPM()));$('#bPrune').hidden=!solo;$('#bLink').hidden=!(solo&&STYLE()==='mix');$('#bLink').textContent=linkOn()?'팀 점수 연동 켜짐':'팀 점수 연동 꺼짐';$('#bLink').setAttribute('aria-pressed',String(linkOn()));$('#bLink').classList.toggle('lon',linkOn());
   $('#sbTitle').textContent=solo?'개인 순위':'선수석';
-  if(document.activeElement!==$('#qIn'))$('#qIn').value=room.q||'';
+  if(!qDraft&&document.activeElement!==$('#qIn'))$('#qIn').value=room.q||'';qSync();
   /* 접속자 */
   const pl=room.players||{},mem=range(n).map(()=>[]);const cnt=onlineIds().length;
   for(const id in pl){const p=pl[id];if(p&&p.team>=0&&p.team<n)mem[p.team].push(p.name||'별명 없음')}
@@ -1067,22 +1073,22 @@ function hostRender(){
   }
   /* 무대 */
   const st=$('#stage'),Lb=$('#stLabel'),B=$('#stBig'),U=$('#stSub'),GR=$('#stGrid'),PI=$('#stPet');
-  st.dataset.phase=ph;st.style.removeProperty('--c');GR.innerHTML='';B.hidden=false;B.classList.remove('q');PI.hidden=true;st.classList.remove('cheer');
+  st.dataset.phase=ph;st.style.removeProperty('--c');GR.innerHTML='';B.hidden=false;B.classList.remove('q','long');PI.hidden=true;st.classList.remove('cheer');
   const showQ=ph==='idle'||ph==='open'||ph==='armed';$('#stIn').classList.toggle('hasq',showQ);
   const out=(solo?Object.keys(g.lp||{}).filter(okId).map(id=>spOf(id).name):range(n).filter(L).map(i=>tm(i).name)).join(', '),qtxt=(room.q||'').trim();
   const whoW=solo?'친구':'팀';
   if(mode==='buzzer'){
     if(ph==='idle'&&out&&allOut(g)){Lb.textContent='모두 도전했어요';B.textContent='아무도 못 맞혔어요!';U.textContent='[다시 기회 주기]로 한 번 더 도전하거나 다음 문제로 넘어가요'}
-    else if(ph==='idle'){Lb.textContent=solo?'개인전 · 부저 퀴즈':'부저 퀴즈';B.textContent=out?'다음 문제를 준비해요':'문제를 내 주세요';if(qtxt&&!out){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q')}U.textContent=out?`쉬는 ${whoW}: ${out}`:'문제를 읽어 주고 아래 [부저 열기]를 눌러요'}
-    else if(ph==='armed'){Lb.textContent='부저 열림';B.textContent='지금 누르세요!';U.textContent=out?`쉬는 ${whoW}: ${out} · 다른 ${whoW}에게 기회!`:`가장 먼저 누른 ${whoW}에게 기회가 가요`}
+    else if(ph==='idle'){Lb.textContent=solo?'개인전 · 부저 퀴즈':'부저 퀴즈';B.textContent=out?'다음 문제를 준비해요':'문제를 내 주세요';if(qtxt&&!out){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=out?`쉬는 ${whoW}: ${out}`:'문제를 읽어 주고 아래 [부저 열기]를 눌러요'}
+    else if(ph==='armed'){Lb.textContent='부저 열림';B.textContent='지금 누르세요!';if(qtxt){Lb.textContent='부저 열림 · 지금 누르세요!';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=out?`쉬는 ${whoW}: ${out} · 다른 ${whoW}에게 기회!`:`가장 먼저 누른 ${whoW}에게 기회가 가요`}
     else if(ph==='won'&&solo&&okId(g.wp)){const p=spOf(g.wp);st.style.setProperty('--c',p.color);Lb.textContent='가장 빨랐던 친구';B.textContent=p.name;U.textContent='정답을 들어 봐요!';if(p.img){PI.src=p.img;PI.hidden=false}}
     else if(ph==='won'&&!solo&&g.winner!=null){const t=tm(g.winner),who=pl[g.by]&&pl[g.by].name;st.style.setProperty('--c',t.color);Lb.textContent='가장 빨랐던 팀';B.textContent=t.name;U.textContent=who?`${who} 학생이 제일 먼저 눌렀어요!`:'정답을 들어 봐요!';if(t.img){PI.src=t.img;PI.hidden=false}}
   }else if(solo){
     const A2=room.ansP||{},sub=Object.keys(A2).filter(okId).length,on=onlineIds();
-    if(ph==='idle'){Lb.textContent='개인전 · 정답판 퀴즈';B.textContent='문제를 내 주세요';if(qtxt){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q')}U.textContent='문제를 낸 뒤 아래 [정답판 열기]를 눌러요'}
-    else if(ph==='open'){Lb.textContent='정답판 열림';B.textContent=room.bkind==='draw'?'그림으로 답해요!':'답을 적어 주세요!';U.textContent=`제출 ${sub} / ${Math.max(on.length,sub)}명`;
+    if(ph==='idle'){Lb.textContent='개인전 · 정답판 퀴즈';B.textContent='문제를 내 주세요';if(qtxt){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent='문제를 낸 뒤 아래 [정답판 열기]를 눌러요'}
+    else if(ph==='open'){Lb.textContent='정답판 열림';B.textContent=room.bkind==='draw'?'그림으로 답해요!':'답을 적어 주세요!';if(qtxt){Lb.textContent='정답판 열림 · '+(room.bkind==='draw'?'그림으로 답해요':'답을 적어요');B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=`제출 ${sub} / ${Math.max(on.length,sub)}명`;
       GR.innerHTML=on.map(spOf).sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(p=>{const ok=A2[p.id];return`<div class="chipT${ok?' done':''}" style="--c:${p.color}"><i></i>${esc(p.name)}${ok?' · 제출':''}</div>`}).join('')}
-    else{B.hidden=true;Lb.textContent=ph==='graded'?'채점 완료':'정답 공개';const M=room.marksP||{};
+    else{B.hidden=true;Lb.textContent=(ph==='graded'?'채점 완료':'정답 공개')+(qtxt&&qtxt.length<=40?' · '+qtxt:'');const M=room.marksP||{};
       const ids=Object.keys(A2).filter(id=>okId(id)&&A2[id]).sort((a,b)=>spOf(a).name.localeCompare(spOf(b).name,'ko'));
       const miss=Math.max(0,on.length-on.filter(id=>A2[id]).length);
       U.textContent=(ph==='graded'?'맞힌 친구에게 점수를 줬어요':'맞은 친구 카드를 눌러 O를 표시해요')+(miss?` · 안 낸 친구 ${miss}명`:'');
@@ -1092,10 +1098,10 @@ function hostRender(){
         return ph==='closed'?`<button class="acard ${mk}" data-markp="${id}" style="--c:${p.color};animation-delay:${d}s" aria-pressed="${mk==='o'}">${inner}</button>`:`<div class="acard ${mk}" style="--c:${p.color};animation-delay:${d}s">${inner}</div>`}).join('')||'<p>아무도 답을 내지 않았어요</p>'}
   }else{
     const sub=range(n).filter(i=>room.ans&&room.ans[i]).length;
-    if(ph==='idle'){Lb.textContent='정답판 퀴즈';B.textContent='문제를 내 주세요';if(qtxt){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q')}U.textContent='문제를 낸 뒤 아래 [정답판 열기]를 눌러요'}
-    else if(ph==='open'){Lb.textContent='정답판 열림';B.textContent=room.bkind==='draw'?'그림으로 답해요!':'답을 적어 주세요!';U.textContent=`제출 ${sub} / ${n}팀`;
+    if(ph==='idle'){Lb.textContent='정답판 퀴즈';B.textContent='문제를 내 주세요';if(qtxt){Lb.textContent='문제';B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent='문제를 낸 뒤 아래 [정답판 열기]를 눌러요'}
+    else if(ph==='open'){Lb.textContent='정답판 열림';B.textContent=room.bkind==='draw'?'그림으로 답해요!':'답을 적어 주세요!';if(qtxt){Lb.textContent='정답판 열림 · '+(room.bkind==='draw'?'그림으로 답해요':'답을 적어요');B.textContent=qtxt;B.classList.add('q');B.classList.toggle('long',qtxt.length>36)}U.textContent=`제출 ${sub} / ${n}팀`;
       GR.innerHTML=range(n).map(i=>{const ok=room.ans&&room.ans[i];return`<div class="chipT${ok?' done':''}" style="--c:${tm(i).color}"><i></i>${esc(tm(i).name)} · ${ok?(ok.fin?'확정!':REPM()?'제출 완료':'답 있음 · 의논 중'):'쓰는 중…'}</div>`}).join('')}
-    else{B.hidden=true;Lb.textContent=ph==='graded'?'채점 완료':'정답 공개';U.textContent=ph==='graded'?'맞힌 팀에게 점수를 줬어요':'맞은 팀 카드를 눌러 O를 표시해요';
+    else{B.hidden=true;Lb.textContent=(ph==='graded'?'채점 완료':'정답 공개')+(qtxt&&qtxt.length<=40?' · '+qtxt:'');U.textContent=ph==='graded'?'맞힌 팀에게 점수를 줬어요':'맞은 팀 카드를 눌러 O를 표시해요';
       const M=room.marks||{};
       GR.innerHTML=range(n).map(i=>{const a=room.ans&&room.ans[i],t=tm(i),mk=M[i]===true?'o':((a&&ph==='graded')||M[i]===false?'x':'');
         const inner=`<div class="an">${esc(t.name)}</div>${a&&okImg(a.img)?`<span class="aimg"><img src="${a.img}" alt="${esc(t.name)} 그림"></span>`:`<div class="at">${a?esc(a.text):'미제출'}</div>`}<div class="ab">${a&&a.by?esc(a.by):''}</div><span class="stamp">${mk==='o'?'O':mk==='x'?'X':''}</span>${a&&okImg(a.img)?`<span class="zoom" data-zoom="t${i}">크게 보기</span>`:''}`;
@@ -1242,8 +1248,21 @@ $('#bShuffle').onclick=shuffleTeams;$('#bSet').onclick=()=>{renderSetup();$('#se
 $('#bCopy').onclick=()=>{navigator.clipboard.writeText(joinURL).then(()=>toast('링크를 복사했어요'),()=>{$('#linkIn').select();toast('링크를 선택했어요. Ctrl+C로 복사하세요')})};
 $('#bOpenStu').onclick=()=>window.open(joinURL,'_blank');
 $('#bFs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>toast('전체화면을 쓸 수 없어요'))}catch(e){toast('전체화면을 쓸 수 없어요')}};
-let qT=0;$('#qIn').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>api.update({q:e.target.value.slice(0,140)}),300)});
-$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});
+function qSync(){const v=$('#qIn').value.trim(),q=(room.q||'').trim(),b=$('#bQSend'),st=$('#qState'),row=$('#qIn').parentNode;
+  row.classList.toggle('dirty',v!==q);row.classList.toggle('live',!!q&&v===q);b.disabled=false;
+  if(v!==q&&v){b.textContent='띄우기';b.className='qbtn go';st.textContent=q?'바뀐 문제를 아직 안 띄웠어요':'아직 안 띄웠어요';st.className='qst wait'}
+  else if(v!==q){b.textContent='화면에서 지우기';b.className='qbtn';st.textContent='화면에는 아직 남아 있어요';st.className='qst wait'}
+  else if(q){b.textContent='지우기';b.className='qbtn';st.textContent='✓ 학생 화면에 떠 있어요';st.className='qst ok'}
+  else{b.textContent='띄우기';b.className='qbtn go';b.disabled=true;st.textContent='';st.className='qst'}}
+function sendQ(){const v=$('#qIn').value.trim().slice(0,140),q=(room.q||'').trim();
+  if(v&&v!==q){api.update({q:v});qDraft=false;SND.pop();anim($('#qState'),'pop');$('#qIn').blur()}
+  else{api.update({q:''});$('#qIn').value='';qDraft=false;toast('문제를 화면에서 지웠어요')}
+  qSync()}
+let qDraft=false;
+$('#qIn').addEventListener('input',()=>{qDraft=true;qSync()});
+$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if($('#qIn').value.trim()!==(room.q||'').trim())sendQ();else e.target.blur()}
+  else if(e.key==='Escape'){$('#qIn').value=room.q||'';qDraft=false;qSync();e.target.blur();e.stopPropagation()}});
+$('#bQSend').onclick=sendQ;
 $('#teams').addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(u){pickImg(+u.dataset.up);return}const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;adj(i,b.dataset.a==='inc'?SET().pts:-SET().pts)});
 $('#stGrid').addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.stopPropagation();const k=z.dataset.zoom,solo=k[0]==='p',key=k.slice(1);const a=solo?(room.ansP||{})[key]:(room.ans||{})[+key];if(!a||!okImg(a.img))return;$('#imgH').textContent=solo?spOf(key).name:tm(+key).name;$('#imgBig').src=a.img;$('#imgM').hidden=false;return}
   const b=e.target.closest('[data-mark]');if(b){SND.pop();toggleMark(+b.dataset.mark);return}const q=e.target.closest('[data-markp]');if(q){SND.pop();toggleMarkP(q.dataset.markp)}});
@@ -1251,7 +1270,7 @@ document.addEventListener('click',e=>{A();const b=e.target.closest('#host button
 addEventListener('keydown',e=>{
   if(document.body.dataset.view!=='host')return;
   if(!$('#cere').hidden){if(e.code==='Escape')closeCeremony();return}
-  if(!$('#setup').hidden||!$('#qrM').hidden||!$('#rosterM').hidden||!$('#imgM').hidden){if(e.code==='Escape'){$('#setup').hidden=true;$('#qrM').hidden=true;$('#rosterM').hidden=true;$('#imgM').hidden=true}return}
+  if(!$('#setup').hidden||!$('#qrM').hidden||!$('#rosterM').hidden||!$('#imgM').hidden||!$('#repM').hidden){if(e.code==='Escape'){$('#setup').hidden=true;$('#qrM').hidden=true;$('#rosterM').hidden=true;$('#imgM').hidden=true;$('#repM').hidden=true;repT=-1}return}
   if(e.target.closest('input,textarea')||e.repeat||e.isComposing)return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
