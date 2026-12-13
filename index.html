@@ -1869,14 +1869,14 @@ function stuRelay(){const box=$('#sSpeed'),r=RL(),now=Date.now();let h,sig;
 
 /* ---------- 줄줄이 말해요 ---------- */
 const CH=()=>room.ch||{};
-let chSrc=store.get('dq-chSrc')||'__typed',chTyped=store.get('dq-chTyped')||'',chTeam=0,chGoal=store.get('dq-chGoal')||'lap',chSec=3,chT=0;
-const CH_STARTER=[["악기 이름",5],["'리'로 끝나는 말",4],["가수, 아이돌 이름",5],["알 낳는 동물",4],["전자기기",4],["과자 이름",8],["분식점 메뉴",5],["포켓몬 종류",5],["'사'로 끝나는 말",4],["이름에 'ㅇ'이 들어가는 우리 반 친구",5],["나라 이름",5],["책 제목",6],["짱구 캐릭터 이름",5],["꽃 이름",4],["'탕'이 들어가는 말",5],["치킨 브랜드",4],["아이스크림 종류",8],["스포츠 종류",5],["과일 이름",6],["세 글자 단어",5],["산리오 캐릭터",4],["다리가 4개인 동물",7],["새 종류",4],["우리나라 지역",5],["면 요리 종류",4],["'장'으로 끝나는 말",4],["이름에 'ㅅ'이 들어가는 우리 반 친구",6],["라면 종류",7],["야채 종류",6],["곤충 이름",4],["한 글자 단어",5]];
-function chAddStarter(){let x=SETS.find(y=>y.name==='줄줄이 말해요 주제 1');if(!x){x={id:rid(8),name:'줄줄이 말해요 주제 1',kind:'plain',grid:1,items:CH_STARTER.map(([t,n])=>({id:rid(6),text:t,ans:String(n),img:''}))};SETS.push(x);saveSets();toast('주제 31개를 문제 세트로 넣었어요')}else toast('이미 들어 있어요');chSrc=x.id;store.set('dq-chSrc',chSrc);chGoal='set';$('#spBox').dataset.sig='';renderChain()}
-function chTopics(){if(chSrc==='__typed')return chTyped.split(/\n+/).map(w=>w.trim()).filter(Boolean).slice(0,100).map(w=>{const m=w.match(/^(.*?)[\s,·\-]*(\d{1,2})\s*명?$/);return m&&m[1]?{t:m[1].trim(),g:+m[2]}:{t:w}});const x=setOf(chSrc);return x?x.items.map(it=>{const t=String(it.text||'').trim(),a=String(it.ans||'').trim(),g=parseInt(a);return t?(g>0?{t,g}:{t}):a?{t:a}:null}).filter(Boolean):[]}
+let chSrc=store.get('dq-chSrc')||'__typed',chTyped=store.get('dq-chTyped')||'',chTeam=0,chGoal=(v=>v&&v!=='set'?v:'lap')(store.get('dq-chGoal')),chSec=3,chT=0;
+const CH_STARTER=["악기 이름","'리'로 끝나는 말","가수, 아이돌 이름","알 낳는 동물","전자기기","과자 이름","분식점 메뉴","포켓몬 종류","'사'로 끝나는 말","이름에 'ㅇ'이 들어가는 우리 반 친구","나라 이름","책 제목","짱구 캐릭터 이름","꽃 이름","'탕'이 들어가는 말","치킨 브랜드","아이스크림 종류","스포츠 종류","과일 이름","세 글자 단어","산리오 캐릭터","다리가 4개인 동물","새 종류","우리나라 지역","면 요리 종류","'장'으로 끝나는 말","이름에 'ㅅ'이 들어가는 우리 반 친구","라면 종류","야채 종류","곤충 이름","한 글자 단어"];
+function chAddStarter(){let x=SETS.find(y=>y.name==='줄줄이 말해요 주제 1');if(!x){x={id:rid(8),name:'줄줄이 말해요 주제 1',kind:'plain',grid:1,items:CH_STARTER.map(t=>({id:rid(6),text:t,ans:'',img:''}))};SETS.push(x);saveSets();toast('주제 31개를 문제 세트로 넣었어요')}else toast('이미 들어 있어요');chSrc=x.id;store.set('dq-chSrc',chSrc);$('#spBox').dataset.sig='';renderChain()}
+function chTopics(){if(chSrc==='__typed')return chTyped.split(/\n+/).map(w=>w.trim()).filter(Boolean).slice(0,100);const x=setOf(chSrc);return x?x.items.map(it=>String(it.text||it.ans||'').trim()).filter(Boolean):[]}
 const chT_=p=>typeof p==='string'?p:(p&&p.t)||'',chG_=p=>p&&typeof p==='object'&&p.g?+p.g:0;
 function chLoad(){const L=chTopics();if(!L.length){toast('주제를 먼저 넣어 주세요');return}api.update({chPool:spShuffle(L.slice()),chPos:0});SND.reveal();toast(`주제 ${L.length}개를 섞었어요`)}
 function chStart(){const pool=room.chPool||[],pos=room.chPos||0;if(pos>=pool.length){toast('남은 주제가 없어요. [주제 섞기]를 다시 눌러요');return}const mem=teamIds(chTeam);
-  const P=pool[pos],goal=chGoal==='set'?(chG_(P)||Math.max(1,mem.length)):chGoal==='lap'?Math.max(1,mem.length):+chGoal;const go=Date.now()+3200;
+  const P=pool[pos],goal=chGoal==='lap'?Math.max(1,mem.length):+chGoal;const go=Date.now()+3200;
   api.update({ch:{phase:'run',team:chTeam,topic:chT_(P),goal,lap:chGoal==='lap',cnt:0,turn:0,mem:mem.length?mem:null,sec:chSec,go,dl:go+chSec*1000},chPos:pos+1});SND.open()}
 function chAct(ok){const c=CH();if(c.phase!=='run'||Date.now()<c.go)return;
   if(!ok){api.update({'ch/phase':'done','ch/res':'fail'});api.update({['chRes/'+c.team]:{topic:c.topic,cnt:c.cnt||0,goal:c.goal,ok:false}});SND.no();fxBig('no',{title:'탈락!',sub:`${tm(+c.team).name} ${c.cnt||0}번 성공`});return}
@@ -1896,11 +1896,11 @@ function renderChain(){const box=$('#spBox'),c=CH(),n=N(),now=Date.now();box.hid
       <div class="sprow"><button class="spgo" data-ch="next">다음 팀 ▶</button><button class="spchip" data-ch="clear">기록 모두 지우기</button></div>`;return}
   const pool=room.chPool||[],left=Math.max(0,pool.length-(room.chPos||0)),mem=teamIds(chTeam);
   const sig=['chr',n,chTeam,chSrc,chGoal,chSec,left,pool.length,SETS.length,mem.length,Object.keys(room.chRes||{}).join(',')].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><button class="spchip" data-ch="starter">📦 기본 주제 31개 넣기</button></div><p class="kdesc">문제 세트를 고르면 문제 칸이 주제, 정답 칸 숫자가 성공해야 할 횟수(몇 명)가 돼요. 직접 입력은 "악기 이름 5"처럼 끝에 숫자를 붙이면 돼요.</p>
+  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><button class="spchip" data-ch="starter">📦 기본 주제 31개 넣기</button></div><p class="kdesc">문제 세트를 고르면 문제 칸에 적은 글이 주제가 돼요</p>
     ${chSrc==='__typed'?`<textarea id="chTyped" placeholder="주제를 한 줄에 하나씩 적어요&#10;예: 빨간색인 것&#10;바다에 사는 동물&#10;ㄱ으로 시작하는 과일">${esc(chTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-ch="load">주제 ${pool.length?'다시 ':''}섞기</button><span>${pool.length?`남은 주제 ${left}개 / ${pool.length}개 (팀마다 다른 주제가 나와요)`:'아직 주제를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===chTeam?' on':''}" data-cht="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}${(room.chRes||{})[i]?((room.chRes[i].ok)?' ⭕':' ❌'):''}</button>`).join('')}</div>
-    <div class="sprow"><span>목표</span><button class="spchip${chGoal==='set'?' on':''}" data-chg="set">주제마다 정한 횟수</button><button class="spchip${chGoal==='lap'?' on':''}" data-chg="lap">팀원 한 바퀴 (${mem.length||0}번)</button>${[5,10,15,20].map(v=>`<button class="spchip${String(v)===String(chGoal)?' on':''}" data-chg="${v}">${v}번 성공</button>`).join('')}</div>
+    <div class="sprow"><span>목표</span><button class="spchip${chGoal==='lap'?' on':''}" data-chg="lap">팀원 한 바퀴 (${mem.length||0}번)</button>${[5,10,15,20].map(v=>`<button class="spchip${String(v)===String(chGoal)?' on':''}" data-chg="${v}">${v}번 성공</button>`).join('')}</div>
     <div class="sprow"><span>한 사람당</span>${[2,3,5].map(v=>`<button class="spchip${v===chSec?' on':''}" data-chs="${v}">${v}초</button>`).join('')}</div>
     <p class="kdesc">시간이 지나도 저절로 끝나지 않아요. 아슬아슬하면 [성공], 틀리거나 같은 말을 하면 [실패]를 눌러요 (Space / X)</p>
     <button class="spgo" data-ch="start" ${left?'':'disabled'}>${esc(tm(chTeam).name)} 시작!</button>${chBoard()}`}
