@@ -145,6 +145,9 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .spcnt b{font-weight:400;font-size:clamp(70px,11vw,150px);line-height:1;color:var(--ok)}.spcnt small{font-size:clamp(20px,2.4vw,30px);opacity:.75}
 .sptime{font-size:clamp(60px,9vw,120px);line-height:1;color:var(--pinkD)}.sptime.low{animation:shake .5s infinite}
 .spword{font-size:clamp(40px,6.5vw,90px);line-height:1.1;background:#fff;border:5px dashed var(--ink);border-radius:24px;padding:.1em .6em;max-width:100%;overflow-wrap:anywhere}
+.sprun{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,70px)}
+.sprun .sptime{min-width:1.4em;padding:0 .2em;border:5px solid var(--ink);border-radius:24px;background:#fff}
+.spword.body{font-size:clamp(70px,11vw,150px);border-style:solid;background:#fff8e6}
 .spword img{display:block;max-height:30vh;max-width:100%;margin:6px auto 0;border-radius:12px}
 .spbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .spbtns button{font:inherit;font-size:clamp(22px,2.6vw,30px);min-height:66px;padding:0 30px;border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);background:#fff;color:var(--ink)}
@@ -201,6 +204,7 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .it .itb{display:flex;gap:4px}.it .itb button{font:inherit;min-width:38px;min-height:38px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 .sefoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .sempty{opacity:.7;font-size:16px;padding:20px;text-align:center}
+.panel.drop{outline:6px dashed var(--pink);outline-offset:-10px}
 .pastep{margin-top:12px;background:#fff;border:3px dashed var(--ink);border-radius:16px;padding:12px;display:grid;gap:8px}
 .pastep textarea{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:150px;border:2px solid var(--line);border-radius:12px;padding:8px;color:var(--ink);resize:vertical}
 .pastep .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1415,7 +1419,7 @@ function renderSets(){
       <textarea id="pasteIn" placeholder="여기에 붙여 넣어요 (Ctrl+V)"></textarea>
       <div class="row"><button class="btn hot" id="bPasteGo">문제로 넣기</button><span class="kdesc" id="pasteMsg"></span></div>
     </div>
-    <p class="kdesc">사진 여러 장을 한 번에 넣으면 파일 이름이 정답으로 들어가요 (예: 세종대왕.jpg → 세종대왕).</p>
+    <p class="kdesc">사진 여러 장을 한 번에 넣으면 파일 이름이 정답으로 들어가요 (예: 세종대왕.jpg → 세종대왕). 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>
     <div class="sefoot"><button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button><button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
   twoStep($('#bSetDel'),'세트 지우기','한 번 더 누르면 지워요',()=>{SETS=SETS.filter(y=>y.id!==selSet);if(qcur.set===selSet)endSet();selSet=SETS[0]?SETS[0].id:'';saveSets();renderSets()})}
 let pickK=-1;
@@ -1439,10 +1443,18 @@ function syncInputs(){const x=setOf(selSet);if(!x)return;const n=$('#setName');i
 $('#setsM').addEventListener('change',e=>{if(e.target.matches('[data-cans]')){syncInputs();renderSets()}});
 $('#setsM').addEventListener('input',e=>{if(e.target.matches('#setName,.itq,.ita,[data-ch]')){syncInputs();if(e.target.id==='setName'){const b=document.querySelector(`#sList [data-sel="${selSet}"]`);if(b&&b.firstChild)b.firstChild.textContent=e.target.value||'이름 없는 세트'}}});
 $('#setImg1').addEventListener('change',async e=>{const f=e.target.files[0],x=setOf(selSet);if(!f||!x||!x.items[pickK])return;const d=await imgToData(f,1000);if(!d){toast('그림을 열 수 없어요');return}syncInputs();x.items[pickK].img=d;if(!x.items[pickK].ans)x.items[pickK].ans=f.name.replace(/\.[^.]+$/,'').slice(0,40);saveSets();renderSets()});
-$('#setImgs').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,60),x=setOf(selSet);if(!fs.length||!x)return;syncInputs();toast(`사진 ${fs.length}장을 넣는 중…`);
+async function addImgs(files){const fs=[...files].filter(f=>/^image\//.test(f.type)).slice(0,60),x=setOf(selSet);if(!fs.length||!x)return;syncInputs();toast(`사진 ${fs.length}장을 넣는 중…`);
   if(x.items.length===1&&!x.items[0].img&&!x.items[0].text&&!x.items[0].ans)x.items=[];
   for(const f of fs){const d=await imgToData(f,1000);if(d)x.items.push({id:rid(6),img:d,text:'',ans:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,40)})}
-  if(x.kind==='plain')x.kind='flash';saveSets();renderSets();toast(`사진 ${fs.length}장을 넣었어요. 정답 칸을 확인해 주세요`)});
+  if(x.kind==='plain')x.kind='flash';saveSets();renderSets();toast(`사진 ${fs.length}장을 넣었어요. 정답 칸을 확인해 주세요`)}
+$('#setImgs').addEventListener('change',e=>addImgs(e.target.files));
+{const pm=$('#setsM .panel');['dragenter','dragover'].forEach(t=>pm.addEventListener(t,e=>{const ty=e.dataTransfer?[...e.dataTransfer.types]:[];if(!ty.includes('Files'))return;e.preventDefault();pm.classList.add('drop')}));
+  pm.addEventListener('dragleave',e=>{if(e.target===pm)pm.classList.remove('drop')});
+  pm.addEventListener('drop',e=>{pm.classList.remove('drop');const f=e.dataTransfer&&e.dataTransfer.files;if(!f||!f.length)return;e.preventDefault();if(!setOf(selSet)){toast('왼쪽에서 문제 세트를 먼저 골라요');return}addImgs(f)})}
+addEventListener('paste',async e=>{if($('#setsM').hidden)return;const x=setOf(selSet);if(!x)return;const it=[...(e.clipboardData?e.clipboardData.items:[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));if(!it)return;
+  e.preventDefault();const d=await imgToData(it.getAsFile(),1000);if(!d){toast('그림을 열 수 없어요');return}syncInputs();
+  if(x.items.length===1&&!x.items[0].img&&!x.items[0].text&&!x.items[0].ans)x.items=[];if(x.kind==='plain')x.kind='flash';
+  x.items.push({id:rid(6),img:d,text:'',ans:''});saveSets();renderSets();const L=document.querySelectorAll('#sEdit .ita'),last=L[L.length-1];if(last){last.focus();last.scrollIntoView({block:'center'})}toast('사진을 넣었어요. 정답을 적어 주세요')});
 $('#bSetImport').onclick=()=>{$('#setFile').value='';$('#setFile').click()};
 $('#setFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text()),x=o.set||o;if(!x||!Array.isArray(x.items))throw 0;
   const y={id:rid(8),name:String(x.name||'불러온 세트').slice(0,30),kind:KINDS.some(k=>k[0]===x.kind)?x.kind:'plain',grid:[0,1,2].includes(x.grid)?x.grid:1,items:x.items.slice(0,200).map(it=>({id:rid(6),text:String(it.text||'').slice(0,140),ans:String(it.ans||'').slice(0,40),img:okImg(it.img)?it.img:''}))};
@@ -1534,50 +1546,52 @@ function renderCho(){const c=room.cho,box=$('#stCho');if(!c||!c.s){box.hidden=tr
 
 /* ---------- 스피드 퀴즈 ---------- */
 const SPD=()=>room.sp||{};
-let spSrc='__typed',spTyped='',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={};
+let spSrc='__typed',spTyped='',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={},spBody=false;
 function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,\t]+/).map(w=>w.trim()).filter(w=>w&&w!=='제시어').slice(0,200).map(w=>({w}));
   const x=setOf(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
 function spShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function spLoad(){const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
 function spDefaultBy(t){const on=teamIds(t);if(!on.length)return'';const k=(spRot[t]||0)%on.length;return on[k]}
-function spStart(){const sp=SPD();if(!sp.pool||sp.pos>=sp.pool.length){toast('남은 제시어가 없어요. [제시어 다시 섞기]를 눌러요');return}const on=teamIds(spTeam);const by=on.includes(spBy)?spBy:spDefaultBy(spTeam);if(!by){toast('이 팀에 들어온 학생이 없어요');return}
-  spRot[spTeam]=(on.indexOf(by)+1)%on.length;const go=Date.now()+3200;
-  api.update({'sp/phase':'run','sp/team':spTeam,'sp/by':by,'sp/byName':nameOf(by),'sp/go':go,'sp/end':go+spDur*1000,'sp/dur':spDur,'sp/per':spPer,'sp/cur':sp.pos,'sp/ok':null,'sp/pass':null,'sp/img':spImgs[sp.pos]||null,'sp/paid':null});SND.open()}
+function spStart(){const sp=SPD();if(!sp.pool||sp.pos>=sp.pool.length){toast('남은 제시어가 없어요. [제시어 다시 섞기]를 눌러요');return}const on=teamIds(spTeam);const by=spBy==='__none'&&spBody?'':on.includes(spBy)?spBy:spDefaultBy(spTeam);if(!by&&!spBody){toast('이 팀에 들어온 학생이 없어요');return}
+  if(by)spRot[spTeam]=(on.indexOf(by)+1)%on.length;const go=Date.now()+3200;
+  api.update({'sp/phase':'run','sp/body':spBody,'sp/show':spBody,'sp/team':spTeam,'sp/by':by||null,'sp/byName':by?nameOf(by):'','sp/go':go,'sp/end':go+spDur*1000,'sp/dur':spDur,'sp/per':spPer,'sp/cur':sp.pos,'sp/ok':null,'sp/pass':null,'sp/img':spImgs[sp.pos]||null,'sp/paid':null});SND.open()}
 function spMark(kind){return api.tx('sp',c=>{if(!c||c.phase!=='run'||Date.now()<(c.go||0)||Date.now()>(c.end||0)+400)return undefined;const w=c.pool&&c.pool[c.cur];if(w==null)return undefined;
   const k=kind==='ok'?'ok':'pass';c[k]=(c[k]||[]).concat([w]);c.pos=(c.cur||0)+1;c.cur=c.pos;c.img=null;if(c.pos>=c.pool.length)c.phase='done';return c})}
 function spEnd(){api.tx('sp',c=>{if(!c||c.phase!=='run')return undefined;c.phase='done';return c})}
 function spAward(){const sp=SPD();if(sp.phase!=='done'||sp.paid)return;const n=(sp.ok||[]).length,d=n*(+sp.per||0),t=+sp.team;if(!(t>=0&&t<N()))return;pushHist();
   api.update({['teams/'+t+'/score']:sc(t)+d,'sp/paid':true,evt:{id:rid(8),type:d?'ok':'board',teams:d?[t]:[],pts:d}})}
-function spNext(){spTeam=((+SPD().team||0)+1)%N();spBy='';$('#spBox').dataset.sig='';api.update({'sp/phase':'ready','sp/ok':null,'sp/pass':null,'sp/by':null,'sp/img':null,'sp/paid':null})}
+function spNext(){spTeam=((+SPD().team||0)+1)%N();spBy=spBody?'__none':'';$('#spBox').dataset.sig='';api.update({'sp/phase':'ready','sp/ok':null,'sp/pass':null,'sp/by':null,'sp/img':null,'sp/paid':null})}
 function renderSpeed(){const box=$('#spBox'),sp=SPD(),n=N(),ph=sp.phase||'',now=Date.now();box.hidden=false;
   const t=tm(+sp.team||0),okN=(sp.ok||[]).length,psN=(sp.pass||[]).length,left=sp.pool?Math.max(0,sp.pool.length-(sp.pos||0)):0;
-  if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur;
-    if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName||'')}</b> 설명 중</span></div>
-      <div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div>
-      <div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
-      ${sp.show?`<div class="spword">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`:`<p class="st-sub">제시어는 설명하는 친구 태블릿에만 보여요</p>`}
+  if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(now<sp.go?0:1);
+    if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}${sp.byName?` · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName)}</b>`:''} ${sp.body?'몸으로 말해요!':'설명 중'}</span></div>
+      ${sp.show?(now<sp.go?`<p class="st-sub">${sp.body?'맞히는 친구들은 화면을 등지고 서요!':'곧 시작해요'}</p>`:`<div class="spword${sp.body?' body':''}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`):''}
+      <div class="sprun"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div></div>
+      ${sp.show?(sp.body&&now>=sp.go?'<p class="st-sub">🤐 말하지 않고 몸으로만!</p>':''):`<p class="st-sub">제시어는 설명하는 친구 태블릿에만 보여요</p>`}
       <div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓</button><button class="ps" data-sp="pass">패스 →</button></div>
-      <div class="sprow"><button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button><button class="spchip" data-sp="stop">그만하기</button></div>`}
+      <div class="sprow">${sp.body?'':`<button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button>`}<button class="spchip" data-sp="stop">그만하기</button></div>`}
     spTick();return}
   if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
       <div class="splist">${(sp.ok||[]).map(w=>`<span>${esc(w)}</span>`).join('')}${(sp.pass||[]).map(w=>`<span class="x">${esc(w)}</span>`).join('')}</div>
       <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button></div>`;return}
   /* 준비 */
-  const sig='ready|'+n+'|'+spSrc+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const sig='ready|'+(spBody?1:0)+'|'+n+'|'+spSrc+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
-  box.innerHTML=`<div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select></div>
+  box.innerHTML=`<div class="sprow"><span>방식</span><button class="spchip${spBody?'':' on'}" data-spm2="0">스피드 퀴즈 (설명하는 친구 태블릿에 제시어)</button><button class="spchip${spBody?' on':''}" data-spm2="1">몸으로 말해요 (큰 화면에만 제시어)</button></div>
+    <div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select></div>
     ${spSrc==='__typed'?`<textarea id="spTyped" placeholder="제시어를 줄마다 하나씩 (또는 쉼표로) 적어요&#10;예: 사과, 기린, 무지개, 소방관">${esc(spTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-sp="load">제시어 ${sp.pool?'다시 ':''}섞기</button><span>${sp.pool?`남은 제시어 ${left}개 / ${sp.pool.length}개`:'아직 제시어를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===spTeam?' on':''}" data-spt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}</button>`).join('')}</div>
-    <div class="sprow"><span>설명할 친구</span><select id="spBy" aria-label="설명할 친구">${on.map(id=>`<option value="${id}" ${id===def?'selected':''}>${esc(nameOf(id))}</option>`).join('')||'<option value="">팀원이 없어요</option>'}</select></div>
+    <div class="sprow"><span>${spBody?'나올 친구':'설명할 친구'}</span><select id="spBy" aria-label="설명할 친구">${spBody?`<option value="__none" ${spBy==='__none'?'selected':''}>정하지 않음</option>`:''}${on.map(id=>`<option value="${id}" ${id===def&&spBy!=='__none'?'selected':''}>${esc(nameOf(id))}</option>`).join('')||(spBody?'':'<option value="">팀원이 없어요</option>')}</select></div>
     <div class="sprow"><span>시간</span>${[30,60,90,120].map(v=>`<button class="spchip${v===spDur?' on':''}" data-spd="${v}">${v}초</button>`).join('')}<span style="margin-left:10px">한 개당</span>${[1,2,5,10].map(v=>`<button class="spchip${v===spPer?' on':''}" data-spp="${v}">${v}점</button>`).join('')}</div>
     <button class="spgo" data-sp="start" ${sp.pool&&left?'':'disabled'}>${esc(tm(spTeam).name)} 시작!</button>`}
-let spT=0;function spTick(){clearTimeout(spT);const sp=SPD(),el=$('#spTime');if(sp.phase!=='run'||!el)return;const now=Date.now();
+let spT=0;function spTick(){clearTimeout(spT);const sp=SPD(),el=$('#spTime');if(sp.phase!=='run'||!el)return;const now=Date.now();if(now>=sp.go&&$('#spBox').dataset.sig.endsWith('|0')){renderSpeed();return}
   if(now<sp.go){el.textContent=Math.ceil((sp.go-now)/1000);el.classList.remove('low')}else{const s=Math.ceil(Math.max(0,sp.end-now)/1000);el.textContent=s;el.classList.toggle('low',s<=5);if(s<=5&&s>0&&el.dataset.s!==String(s))SND.tick();el.dataset.s=s;if(now>=sp.end){SND.out();spEnd();return}}
   spT=setTimeout(spTick,200)}
-$('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-spt],[data-spd],[data-spp]');if(!b)return;A();const d=b.dataset;
-  if(d.spt!=null){spTeam=+d.spt;spBy='';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
+$('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-spt],[data-spd],[data-spp],[data-spm2]');if(!b)return;A();const d=b.dataset;
+  if(d.spm2!=null){spBody=d.spm2==='1';spBy=spBody?'__none':'';renderSpeed();return}
+  if(d.spt!=null){spTeam=+d.spt;spBy=spBody?'__none':'';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
   const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
   else if(a==='ok'){spMark('ok');SND.blip()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
   else if(a==='award')spAward();else if(a==='next')spNext()});
@@ -1588,7 +1602,8 @@ let sSpSig='';
 function stuSpeed(){const box=$('#sSpeed'),sp=SPD(),ph=sp.phase||'',my=me.team===+sp.team,isBy=sp.by===me.id,now=Date.now();
   const okN=(sp.ok||[]).length,t=tm(+sp.team||0);let h,sig;
   if(ph==='run'){const cd=now<sp.go;sig=['run',sp.go,okN,(sp.pass||[]).length,sp.cur,isBy,my,cd,sp.img?1:0].join('|');
-    if(isBy)h=cd?`<h3>준비! 내가 설명해요</h3><div class="sptime">${Math.ceil((sp.go-now)/1000)}</div><p>제시어를 말로 설명해요. 제시어를 직접 말하면 안 돼요!</p>`:`<h3>설명해요!</h3><div class="spword">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div><div class="spbtns"><button class="ok" data-spm="ok">맞았어요 ✓</button><button class="ps" data-spm="pass">패스 →</button></div><p>맞힌 개수 ${okN}</p>`;
+    if(sp.body)h=isBy?`<h3>${cd?'준비!':'큰 화면을 보고<br>몸으로 설명해요!'}</h3><p>🤐 말하면 안 돼요. 맞힌 개수 ${okN}</p>`:my?`<h3>화면을 등지고<br>친구의 몸짓을 보고 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`:`<h3>${esc(t.name)} 차례예요</h3><p>🤫 정답을 말하지 말고 조용히 응원해요 · 지금 ${okN}개 맞힘</p>`;
+    else if(isBy)h=cd?`<h3>준비! 내가 설명해요</h3><div class="sptime">${Math.ceil((sp.go-now)/1000)}</div><p>제시어를 말로 설명해요. 제시어를 직접 말하면 안 돼요!</p>`:`<h3>설명해요!</h3><div class="spword">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div><div class="spbtns"><button class="ok" data-spm="ok">맞았어요 ✓</button><button class="ps" data-spm="pass">패스 →</button></div><p>맞힌 개수 ${okN}</p>`;
     else if(my)h=`<h3>${esc(sp.byName||'친구')}의 설명을 듣고<br>큰 소리로 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`;
     else h=`<h3>${esc(t.name)} 차례예요</h3><p>조용히 응원해요 · 지금 ${okN}개 맞힘</p>`}
   else if(ph==='done'){sig='done|'+okN+'|'+my;h=`<h3>${esc(t.name)} 끝!</h3><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div></div>`}
