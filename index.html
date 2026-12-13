@@ -273,6 +273,56 @@ button.bmc:disabled{cursor:default}
 .mcb button{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;text-align:left;font:inherit;font-size:clamp(20px,4.6vw,28px);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:6px 16px;box-shadow:0 5px 0 var(--ink)}
 .mcb button i{font-style:normal;color:var(--pinkD);font-size:1.2em}
 .mcb button.on{background:var(--gold);transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+/* 폭탄 게임 아이템 연출 */
+#itemFx{position:fixed;inset:0;z-index:47;pointer-events:none;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,rgba(255,250,240,.8),rgba(91,63,78,.6));animation:ifBg .3s both}
+#itemFx.bye{animation:ifOut .35s both}
+@keyframes ifBg{from{opacity:0}}@keyframes ifOut{to{opacity:0}}
+.ifw{position:relative;display:grid;justify-items:center;gap:min(2.2vmin,20px);font-family:'Ssurround','Jua',sans-serif}
+.ifw.shake{animation:ifShake .55s}.ifw.shake2{animation:ifShake 1s}
+@keyframes ifShake{10%,50%,90%{transform:translate(-14px,6px) rotate(-1.5deg)}30%,70%{transform:translate(14px,-6px) rotate(1.5deg)}}
+.if-ic{position:relative;width:min(32vmin,290px);aspect-ratio:1;display:grid;place-items:center;font-size:min(24vmin,220px);line-height:1;animation:ifPop .65s cubic-bezier(.2,1.7,.4,1) both;filter:drop-shadow(0 9px 0 rgba(91,63,78,.22))}
+.if-ic img{width:100%;height:100%;object-fit:contain}
+.if-ic.bounce{animation:ifPop .65s cubic-bezier(.2,1.7,.4,1) both,ifBob .9s .65s ease-in-out infinite}
+.if-ic.fuse{animation:ifPop .5s cubic-bezier(.2,1.7,.4,1) both,ifFuse .12s .5s linear infinite}
+.if-ic.boom{animation:ifBoom .45s forwards}
+.if-ic.sad{animation:ifPop .6s cubic-bezier(.2,1.7,.4,1) both,ifSad 1.6s .6s ease-in-out forwards}
+.if-ic.spin{animation:ifPop .6s cubic-bezier(.2,1.7,.4,1) both,ifSpin 1.2s .5s cubic-bezier(.3,1.4,.5,1)}
+.if-ic.zoom{animation:ifPop .5s cubic-bezier(.2,1.7,.4,1) both,ifZoom .7s .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes ifPop{0%{transform:scale(0) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ifBob{50%{transform:translateY(-14px) rotate(4deg)}}
+@keyframes ifFuse{50%{transform:translate(3px,-2px) rotate(3deg)}}
+@keyframes ifBoom{60%{transform:scale(1.5);opacity:1;filter:brightness(2)}100%{transform:scale(2.4);opacity:0}}
+@keyframes ifSad{30%{transform:scaleY(.8) scaleX(1.1)}60%{transform:scaleY(.7) scaleX(1.15) rotate(-6deg) translateY(16px)}100%{transform:scaleY(.72) scaleX(1.12) translateY(18px)}}
+@keyframes ifSpin{to{transform:rotate(360deg) scale(1.08)}}
+@keyframes ifZoom{50%{transform:scale(1.45)}}
+.if-tt{position:relative;font-size:clamp(54px,10vw,140px);line-height:1;color:var(--tc,#ff4d7d);-webkit-text-stroke:.13em #fff;paint-order:stroke fill;text-shadow:0 .07em 0 rgba(91,63,78,.3);animation:ifPop .5s .15s cubic-bezier(.2,1.7,.4,1) both}
+.if-sb{font-size:clamp(20px,3vw,40px);background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:.06em .9em;box-shadow:0 5px 0 var(--ink);animation:ifPop .45s .3s both}
+.if-ts{display:flex;gap:min(2vmin,18px);flex-wrap:wrap;justify-content:center;max-width:96vw;margin-top:min(1.5vmin,14px)}
+.if-tc{position:relative;display:grid;justify-items:center;min-width:min(15vmin,140px);background:#fff;border:4px solid var(--ink);border-top:12px solid var(--c);border-radius:22px;padding:.4em 1em .3em;box-shadow:0 6px 0 var(--ink);transition:filter .4s,opacity .4s}
+.if-tc img{width:min(8vmin,72px);height:min(8vmin,72px);object-fit:contain;margin-top:-4vmin}
+.if-tc span{font-size:clamp(14px,1.8vw,22px);color:var(--ink)}
+.if-tc b{font-size:clamp(30px,5vw,64px);line-height:1.05;color:var(--c2,var(--ink));font-variant-numeric:tabular-nums}
+.if-tc.me{transform:scale(1.12);box-shadow:0 6px 0 var(--ink),0 0 0 6px var(--c),0 0 30px 8px color-mix(in srgb,var(--c) 70%,#fff)}
+.if-tc.dim{opacity:.55}
+.if-tc.dead{filter:grayscale(1) brightness(.85);animation:ifShake .5s}
+.if-tc.up{animation:ifUp .5s cubic-bezier(.2,1.8,.4,1)}
+.if-tc.flip{animation:ifFlip .9s ease-in-out}
+@keyframes ifUp{40%{transform:scale(1.25) translateY(-10px)}}
+@keyframes ifFlip{50%{transform:rotateY(180deg) scale(1.15)}100%{transform:rotateY(360deg)}}
+.if-fl{position:fixed;z-index:48;left:0;top:0;font-size:min(7vmin,60px);line-height:1;will-change:transform;animation:ifFly var(--d,.8s) var(--dl,0s) cubic-bezier(.4,-.3,.5,1) both}
+@keyframes ifFly{0%{transform:translate(var(--x0),var(--y0)) scale(.4);opacity:0}15%{opacity:1;transform:translate(var(--x0),var(--y0)) scale(1)}100%{transform:translate(var(--x1),var(--y1)) scale(.8) rotate(var(--r,0deg));opacity:1}}
+.if-fall{position:fixed;z-index:48;left:0;top:0;font-size:min(8vmin,70px);animation:ifFall var(--d,.9s) var(--dl,0s) cubic-bezier(.5,0,.7,1.3) both}
+@keyframes ifFall{0%{transform:translate(var(--x1),-15vh) rotate(-30deg)}85%{transform:translate(var(--x1),calc(var(--y1) + 8px)) rotate(8deg)}100%{transform:translate(var(--x1),var(--y1)) scale(0);opacity:0}}
+.if-puff{position:absolute;left:50%;top:38%;width:var(--s);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ddd3d9 60%,#b9adb4);animation:ifPuff 1.6s var(--dl,0s) ease-out both}
+@keyframes ifPuff{0%{transform:translate(-50%,-50%) scale(.2);opacity:.95}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.4);opacity:0}}
+.if-kab{position:absolute;left:50%;top:38%;width:min(80vmin,700px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0 18%,#ffe27a 30%,#ff9f6b 48%,rgba(255,111,145,.7) 60%,transparent 70%);animation:ifKab .7s ease-out both}
+@keyframes ifKab{0%{transform:translate(-50%,-50%) scale(.1);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.if-cd{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:'Ssurround','Jua',sans-serif;font-size:min(45vmin,420px);line-height:1;color:#ff4d4d;-webkit-text-stroke:.08em #fff;paint-order:stroke fill;text-shadow:0 .05em 0 rgba(91,63,78,.35);animation:ifCd .9s both}
+@keyframes ifCd{0%{transform:translate(-50%,-50%) scale(2.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.if-x2{position:absolute;right:-6%;top:-6%;font-size:min(14vmin,130px);color:#ffb300;-webkit-text-stroke:.1em #fff;paint-order:stroke fill;animation:ifPop .5s .75s cubic-bezier(.2,2,.4,1) both}
+.if-red{position:fixed;inset:0;background:rgba(255,60,60,.0);animation:ifRed .45s 3 alternate}
+@keyframes ifRed{to{background:rgba(255,60,60,.28)}}
+.bic{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle}
 #bigFx{position:fixed;inset:0;z-index:46;pointer-events:none;display:grid;place-items:center;overflow:hidden}
 #bigFx[hidden]{display:none}
 .bfx{position:relative;display:grid;justify-items:center;text-align:center;animation:bfxIn .55s cubic-bezier(.2,1.6,.4,1) both;font-family:'Ssurround','Jua',sans-serif}
@@ -878,7 +928,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 </div>
 <div class="ov" id="sAward" hidden><div class="aw" id="awBox"><img id="awImg" alt="" hidden><div class="awT" id="awT"></div><p id="awS"></p></div></div>
 <div id="flash"></div>
-<div id="bigFx" hidden aria-hidden="true"></div>
+<div id="bigFx" hidden aria-hidden="true"></div><div id="itemFx" hidden aria-hidden="true"></div>
 <div id="joinFx" aria-live="polite"></div>
 <canvas id="fx"></canvas>
 <div class="toast" id="toast" role="status"></div>
@@ -996,6 +1046,22 @@ function decode(a,buf){return new Promise(res=>{try{const r=a.decodeAudioData(bu
 function loadSnd(names,prefix){const a=A();if(!a)return Promise.resolve();return Promise.all(names.map(n=>SFX[prefix+n]?0:fetch('assets/snd/'+prefix+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&decode(a,b)).then(x=>{if(x)SFX[prefix+n]=x}).catch(()=>{})))}
 function loadSfx(){if(!sfxP&&A())sfxP=loadSnd(SFX_LIST,'');return sfxP}
 function play(n,vol){const a=A();if(!a)return false;loadSfx();const b=SFX[n];if(!b)return false;const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=vol==null?.9:vol;s.connect(g).connect(a.destination);s.start();if(BGM.g&&n!=='tick'&&n!=='pop'&&n!=='blip'){const t=a.currentTime,v=BGM_VOL[BGM.cur]||.3;BGM.g.gain.cancelScheduledValues(t);BGM.g.gain.setValueAtTime(BGM.g.gain.value,t);BGM.g.gain.linearRampToValueAtTime(v*.35,t+.08);BGM.g.gain.linearRampToValueAtTime(v,t+Math.min(3,b.duration)+.4)}return true}
+function noise(d,v,at,type,f0,f1){const a=A();if(!a)return;const t=a.currentTime+(at||0),n=Math.ceil(a.sampleRate*d),buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type=type||'lowpass';f.frequency.setValueAtTime(f0||1200,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
+const ISND={
+  coin(at){tone(1976,.07,'square',.06,at||0);tone(2637,.16,'square',.05,(at||0)+.06)},
+  candy(){[784,988,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.16,i*.06));tone(2093,.3,'sine',.1,.28)},
+  whoosh(at){noise(.45,.16,at||0,'bandpass',400,3000)},
+  fuse(d){for(let i=0;i<d*14;i++)noise(.05,.05+Math.random()*.05,i/14,'highpass',3000+Math.random()*3000)},
+  boom(big){noise(big?2.2:1.4,big?.7:.5,0,'lowpass',big?1800:1400,60);tone(110,big?1.4:.9,'sine',.45,0,32);play('crash',.8)},
+  beep(last){tone(last?1320:880,last?.4:.14,'square',.1)},
+  jingle(){[1568,2093,2637,2093,3136,2637].forEach((f,i)=>tone(f,.18,'triangle',.12,i*.09));[4186,5274].forEach((f,i)=>tone(f,.1,'sine',.05,.1+i*.2))},
+  deflate(){tone(620,1,'sawtooth',.05,0,110);noise(.9,.06,0,'bandpass',1500,300);tone(196,.5,'triangle',.12,1)},
+  magic(){[1047,1319,1568,2093,2637,3136,4186].forEach((f,i)=>tone(f,.25,'sine',.09,i*.07))},
+  swap(){tone(392,.7,'triangle',.12,0,988);tone(988,.7,'triangle',.12,0,392);noise(.5,.1,0,'bandpass',600,2400)},
+  dbl(){tone(523,.12,'square',.08);tone(1047,.35,'square',.08,.12);[1319,1568,2093].forEach((f,i)=>tone(f,.3,'triangle',.12,.25+i*.08))},
+  evil(){[392,370,349].forEach((f,i)=>tone(f,.18,'square',.07,i*.16));tone(1568,.12,'triangle',.08,.6)}
+};
 const SND={
   open(){play('open',.75)||SYN.open()},buzz(){play('buzz')||SYN.buzz()},ok(){play('ok')||SYN.ok()},no(){play('no')||SYN.no()},
   tick(){play('tick',.7)||SYN.tick()},blip(){play('blip',.7)||SYN.blip()},out(){play('out',.8)||SYN.out()},fs(){play('fs')||SYN.fs()},
@@ -1874,6 +1940,10 @@ $('#sSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spm]')
 const BM=()=>room.bm||{};
 const BITEMS=[['p10','+10점','🍬'],['p20','+20점','🍭'],['p30','+30점','🍫'],['p50','+50점','🎂'],['dbl','두 배','✨'],['steal','20점 뺏기','😈'],['swap','점수 바꾸기','🔄'],['bomb','폭탄 (우리 팀 0점)','💣'],['nuke','대폭발 (모든 팀 0점)','💥'],['gift','모두에게 +10','🎁'],['again','보너스 (한 장 더 열기)','🍀'],['blank','꽝','😶']];
 const BI=k=>BITEMS.find(x=>x[0]===k)||BITEMS[0];
+/* 아이템 그림: assets/items/{id}.webp 가 있으면 그림, 없으면 이모지 */
+const ITEMOK={};let itemsTried=false;
+function loadItemImgs(){if(itemsTried)return;itemsTried=true;BITEMS.forEach(([k])=>{const im=new Image();im.onload=()=>{ITEMOK[k]=im.src;['bmBox','sBomb'].forEach(id=>{const b=document.getElementById(id);if(b)b.dataset.sig=''})};im.src='assets/items/'+k+'.webp'})}
+const bIc=k=>ITEMOK[k]?`<img class="bic" src="${ITEMOK[k]}" alt="">`:BI(k)[2];
 let bmSet='',bmHow='board',bmCnt={dbl:1,steal:1,swap:1,bomb:1,nuke:1,gift:1,again:1,blank:1},bmKeys=[];
 function bmSets(){return SETS.filter(x=>x.items.some(it=>it.ans||it.text))}
 function bmStart(){const x=setOf(bmSet);if(!x){toast('문제 세트를 골라 주세요');return}const idx=x.items.map((it,k)=>(it.ans||it.text||it.img)?k:-1).filter(k=>k>=0).slice(0,30);if(idx.length<2){toast('문제가 2개 이상 있어야 해요');return}
@@ -1894,36 +1964,67 @@ let bmBonusK=-1;
 function bmDecide(winT,bonus){const b=BM();if(winT==null){api.update({'bm/phase':'reveal','bm/win':null,['bm/cards/'+b.cur+'/st']:'gone','bm/ansShow':bmAnsText()});SND.out();fxBig('no',{title:'아무도 못 맞혔어요',sub:'정답: '+bmAnsText(),ms:2200});setTimeout(()=>bmNextTurn(null),2800);return}
   const it=b.cards[b.cur].it;api.update({'bm/phase':'reveal','bm/win':winT,['bm/cards/'+b.cur+'/st']:'open',['bm/cards/'+b.cur+'/t']:winT,'bm/ansShow':bonus?'🍀 보너스 카드':bmAnsText()});
   setTimeout(()=>{if(it==='steal'||it==='swap')api.update({'bm/phase':'target'});else bmApply(it,winT,null)},1400)}
+/* ---------- 폭탄 게임 아이템 연출 (교사 화면) ---------- */
+let ifT=[];
+function itemFx(it,t,tg,before,after){const box=$('#itemFx');ifT.forEach(clearTimeout);ifT=[];const n=before.length,I=BI(it),T=(f,ms)=>ifT.push(setTimeout(f,ms));
+  if(RM){fxBig(['bomb','nuke','blank'].includes(it)?'no':'ok',{title:I[2]+' '+I[1],ms:2000});return 2200}
+  const ic=ITEMOK[it]?`<img src="${ITEMOK[it]}" alt="">`:I[2];
+  const ttl={p10:'+10점!',p20:'+20점!',p30:'+30점!',p50:'+50점!',dbl:'두 배!',steal:'뺏기!',swap:'점수 바꾸기!',bomb:'폭탄!',nuke:'대폭발!',gift:'모두 +10!',again:'보너스!',blank:'꽝!'}[it]||I[1];
+  const sub=it==='steal'?`${tm(tg).name} → ${tm(t).name}`:it==='swap'?`${tm(t).name} ⇄ ${tm(tg).name}`:it==='again'?`${tm(t).name}, 문제 없이 한 장 더!`:it==='blank'?'아무 일도 없어요':it==='nuke'?'모든 팀 0점!':it==='gift'?'모든 팀에게 선물':tm(t).name;
+  const bad=['bomb','nuke','blank'].includes(it),tc=bad?'#5376d6':it==='steal'?'#9b5de5':'#ff4d7d';
+  const cls={bomb:'fuse',nuke:'fuse',blank:'sad',again:'spin',dbl:'zoom',swap:'spin'}[it]||'bounce';
+  box.innerHTML=`<div class="ifw"><div class="if-ic ${cls}">${ic}${it==='dbl'?'<span class="if-x2">×2</span>':''}</div><div class="if-tt" style="--tc:${tc}">${esc(ttl)}</div><div class="if-sb">${esc(sub)}</div>
+    <div class="if-ts">${range(n).map(i=>`<div class="if-tc${i===t?' me':''}${(it==='steal'||it==='swap')&&i!==t&&i!==tg?' dim':''}" data-i="${i}" style="--c:${tm(i).color};--c2:color-mix(in srgb,${tm(i).color} 70%,#5b3f4e)">${tm(i).img?`<img src="${tm(i).img}" alt="">`:''}<span>${esc(tm(i).name)}</span><b>${before[i]}</b></div>`).join('')}</div></div>`;
+  box.classList.remove('bye');box.hidden=false;
+  const W=box.firstChild,ICN=W.querySelector('.if-ic'),C=i=>W.querySelector(`.if-tc[data-i="${i}"]`),B=i=>C(i)&&C(i).querySelector('b');
+  const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  const setScore=(i,cls)=>{if(before[i]!==after[i])countTo(B(i),before[i],after[i]);if(cls)anim(C(i),cls)};
+  const fly=(ch,from,to,k,d)=>{const e=document.createElement('div');e.className='if-fl';e.textContent=ch;const[a,b]=ctr(from),[c,dd]=ctr(to);
+    e.style.cssText=`--x0:${a-25}px;--y0:${b-25}px;--x1:${c-25}px;--y1:${dd-25}px;--dl:${k*.09}s;--d:${d||.8}s;--r:${(Math.random()*80-40)|0}deg`;box.appendChild(e);T(()=>e.remove(),(d||.8)*1000+k*90+150)};
+  let dur=3300;
+  if(it[0]==='p'){ISND.candy();T(()=>{for(let k=0;k<6;k++)fly('⭐',ICN,C(t),k,.7)},700);T(()=>{setScore(t,'up');ISND.coin();burstAt(C(t),PARTY,40)},1350)}
+  else if(it==='dbl'){ISND.dbl();T(()=>{flash('rgba(255,214,90,.6)');setScore(t,'up');burstAt(C(t),['#ffd75a','#fff','#ffb300'],70)},1300)}
+  else if(it==='gift'){ISND.jingle();T(()=>range(n).forEach(i=>{const e=document.createElement('div');e.className='if-fall';e.textContent='🎁';const[c,d]=ctr(C(i));e.style.cssText=`--x1:${c-30}px;--y1:${d-40}px;--dl:${i*.12}s`;box.appendChild(e);T(()=>{setScore(i,'up');ISND.coin()},950+i*120);T(()=>e.remove(),1300+i*120)}),600);T(()=>burst(innerWidth/2,innerHeight*.3,PARTY,80),1500)}
+  else if(it==='steal'){ISND.evil();T(()=>{const m=Math.max(3,Math.min(8,after[t]-before[t]>0?Math.ceil((after[t]-before[t])/3):3));for(let k=0;k<m;k++){fly('🪙',C(tg),C(t),k,.75);ISND.coin(.75+k*.09)}anim(C(tg),'dead');countTo(B(tg),before[tg],after[tg])},900);T(()=>{countTo(B(t),before[t],after[t]);anim(C(t),'up')},1700);dur=3500}
+  else if(it==='swap'){ISND.swap();T(()=>{anim(C(t),'flip');anim(C(tg),'flip');ISND.whoosh()},700);T(()=>{B(t).textContent=after[t];B(tg).textContent=after[tg]},1150);T(()=>{burstAt(C(t),PARTY,25);burstAt(C(tg),PARTY,25)},1600)}
+  else if(it==='again'){ISND.magic();T(()=>burst(innerWidth/2,innerHeight*.32,['#7bd88f','#b4ecd2','#fff','#ffd75a'],90),500)}
+  else if(it==='blank'){ISND.deflate();T(()=>{const e=document.createElement('div');e.className='if-puff';e.style.cssText='--s:80px;--x:0px;--y:-60px';W.appendChild(e)},700)}
+  else if(it==='bomb'){ISND.fuse(1.1);T(()=>{ICN.className='if-ic boom';ISND.boom();flash('#fff');W.insertAdjacentHTML('beforeend','<div class="if-kab"></div>'+Array.from({length:9},(_,k)=>{const a=k/9*6.28;return`<div class="if-puff" style="--s:${90+Math.random()*80}px;--x:${Math.cos(a)*260|0}px;--y:${Math.sin(a)*200|0}px;--dl:${k*.03}s"></div>`}).join(''));anim(W,'shake');C(t).classList.add('dead');countTo(B(t),before[t],0)},1150);dur=3700}
+  else if(it==='nuke'){box.insertAdjacentHTML('afterbegin','<div class="if-red"></div>');ISND.fuse(3);
+    [3,2,1].forEach((k,j)=>T(()=>{W.querySelectorAll('.if-cd').forEach(e=>e.remove());W.insertAdjacentHTML('beforeend',`<div class="if-cd">${k}</div>`);ISND.beep(false)},500+j*900));
+    T(()=>{W.querySelectorAll('.if-cd').forEach(e=>e.remove());ICN.className='if-ic boom';ISND.beep(true);ISND.boom(true);flash('#fff');W.insertAdjacentHTML('beforeend','<div class="if-kab"></div><div class="if-kab" style="animation-delay:.2s"></div>'+Array.from({length:14},(_,k)=>{const a=k/14*6.28;return`<div class="if-puff" style="--s:${110+Math.random()*100}px;--x:${Math.cos(a)*380|0}px;--y:${Math.sin(a)*260|0}px;--dl:${k*.03}s"></div>`}).join(''));anim(W,'shake2');range(n).forEach(i=>{C(i).classList.add('dead');countTo(B(i),before[i],0)})},3200);dur=5400}
+  T(()=>box.classList.add('bye'),dur-350);T(()=>{box.hidden=true;box.innerHTML=''},dur);return dur}
 function bmApply(it,t,tg){const n=N(),u={};pushHist();const tn=tm(t).name,img=tm(t).img;let fx;
   const add=(i,d)=>{u['teams/'+i+'/score']=(u['teams/'+i+'/score']!=null?u['teams/'+i+'/score']:sc(i))+d};
-  if(it[0]==='p'){const d=+it.slice(1);add(t,d);fx=['ok',`+${d}점!`,tn];SND.ok()}
-  else if(it==='dbl'){u['teams/'+t+'/score']=sc(t)*2;fx=['ok','✨ 두 배!',`${tn} ${sc(t)} → ${sc(t)*2}`];SND.fanfare()}
-  else if(it==='gift'){range(n).forEach(i=>add(i,10));fx=['ok','🎁 모두 +10!','모든 팀에게 10점'];SND.ok()}
-  else if(it==='again'){fx=['ok','🍀 보너스!',`${tn}이 문제 없이 한 장 더 열어요`];SND.place()}
-  else if(it==='blank'){fx=['no','😶 꽝!','아무 일도 없어요'];SND.out()}
-  else if(it==='bomb'){u['teams/'+t+'/score']=0;fx=['no','💣 폭탄!',`${tn} 0점…`];SND.no();SND.crash()}
-  else if(it==='nuke'){range(n).forEach(i=>u['teams/'+i+'/score']=0);fx=['no','💥 대폭발!','모든 팀 0점!'];SND.no();SND.crash()}
-  else if(it==='steal'&&tg!=null){const d=Math.min(20,Math.max(0,sc(tg)));u['teams/'+tg+'/score']=sc(tg)-d;add(t,d);fx=['ok','😈 뺏기!',`${tm(tg).name} → ${tn} ${d}점`];SND.fanfare()}
-  else if(it==='swap'&&tg!=null){u['teams/'+t+'/score']=sc(tg);u['teams/'+tg+'/score']=sc(t);fx=['ok','🔄 점수 바꾸기!',`${tn} ⇄ ${tm(tg).name}`];SND.reveal()}
+  if(it[0]==='p'){const d=+it.slice(1);add(t,d);fx=['ok',`+${d}점!`,tn]}
+  else if(it==='dbl'){u['teams/'+t+'/score']=sc(t)*2;fx=['ok','✨ 두 배!',`${tn} ${sc(t)} → ${sc(t)*2}`]}
+  else if(it==='gift'){range(n).forEach(i=>add(i,10));fx=['ok','🎁 모두 +10!','모든 팀에게 10점']}
+  else if(it==='again'){fx=['ok','🍀 보너스!',`${tn}이 문제 없이 한 장 더 열어요`]}
+  else if(it==='blank'){fx=['no','😶 꽝!','아무 일도 없어요']}
+  else if(it==='bomb'){u['teams/'+t+'/score']=0;fx=['no','💣 폭탄!',`${tn} 0점…`]}
+  else if(it==='nuke'){range(n).forEach(i=>u['teams/'+i+'/score']=0);fx=['no','💥 대폭발!','모든 팀 0점!']}
+  else if(it==='steal'&&tg!=null){const d=Math.min(20,Math.max(0,sc(tg)));u['teams/'+tg+'/score']=sc(tg)-d;add(t,d);fx=['ok','😈 뺏기!',`${tm(tg).name} → ${tn} ${d}점`]}
+  else if(it==='swap'&&tg!=null){u['teams/'+t+'/score']=sc(tg);u['teams/'+tg+'/score']=sc(t);fx=['ok','🔄 점수 바꾸기!',`${tn} ⇄ ${tm(tg).name}`]}
   const b=BM(),nr=(b.round||0)+1,on=teamIds(t);
   const picker=on.length?{t,id:on[(nr)%on.length]}:null;
-  u['bm/phase']='after';u['bm/applied']=it;u['bm/tgt']=tg==null?null:tg;u['bm/bonus']=null;api.update(u);if(fx)fxBig(fx[0],{title:fx[1],sub:fx[2],img:fx[0]==='ok'?img:'',ms:2400});
-  setTimeout(()=>bmNextTurn(picker,it==='again'?t:null),2600)}
+  u['bm/phase']='after';u['bm/applied']=it;u['bm/tgt']=tg==null?null:tg;u['bm/bonus']=null;
+  const before=range(n).map(sc),after=range(n).map(i=>u['teams/'+i+'/score']!=null?u['teams/'+i+'/score']:sc(i));api.update(u);const dur=itemFx(it,t,tg,before,after);
+  setTimeout(()=>bmNextTurn(picker,it==='again'?t:null),dur+250)}
 function bmNextTurn(picker,bonus){const b=BM();const left=(b.cards||[]).filter(c=>!c.st).length;
   if(!left){api.update({'bm/phase':'done'});SND.fanfare();return}
   api.update({'bm/phase':'pick','bm/bonus':bonus==null?null:bonus,'bm/round':(b.round||0)+(bonus==null?1:0),'bm/picker':picker||null,'bm/cur':null,'bm/q':null,'bm/qk':null,'bm/order':null,'bm/ans':null,'bm/judge':null,'bm/win':null,'bm/ansShow':null})}
-function renderBomb(){const box=$('#bmBox'),b=BM(),n=N();box.hidden=false;
+function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidden=false;
   if(!b.phase){const sets=bmSets();if(!setOf(bmSet)&&sets[0])bmSet=sets[0].id;const x=setOf(bmSet),cnt=x?Math.min(30,x.items.filter(it=>it.ans||it.text||it.img).length):0;const sp=Object.values(bmCnt).reduce((a,v)=>a+v,0);
     const sig=['bs',bmSet,bmHow,JSON.stringify(bmCnt),sets.length,cnt].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임</span></div>
       <div class="sprow"><span>문제 세트</span><select id="bmSet" aria-label="문제 세트">${sets.map(y=>`<option value="${y.id}" ${y.id===bmSet?'selected':''}>${esc(y.name)} (${y.items.length}문제)</option>`).join('')||'<option value="">문제 세트를 먼저 만들어 주세요</option>'}</select><span>카드 ${cnt}장</span></div>
       <div class="sprow"><span>답하는 방법</span><button class="spchip${bmHow==='board'?' on':''}" data-bmh="board">정답판 (먼저 낸 정답이 이김)</button><button class="spchip${bmHow==='buzzer'?' on':''}" data-bmh="buzzer">부저 (먼저 누른 사람이 답)</button></div>
-      <div class="bmitems">${BITEMS.filter(i=>i[0][0]!=='p').map(i=>`<div class="bmit"><span>${i[2]} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 줄이기">−</button><b>${bmCnt[i[0]]||0}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 늘리기">+</button></div>`).join('')}</div>
+      <div class="bmitems">${BITEMS.filter(i=>i[0][0]!=='p').map(i=>`<div class="bmit"><span>${bIc(i[0])} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 줄이기">−</button><b>${bmCnt[i[0]]||0}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 늘리기">+</button></div>`).join('')}</div>
       <p class="kdesc">아이템 ${sp}개 + 나머지 ${Math.max(0,cnt-sp)}장은 점수 카드(🍬+10 🍭+20 🍫+30 🎂+50)로 채워서 무작위로 섞어요${sp>cnt?' · ⚠️ 아이템이 카드보다 많아요':''}</p>
       <p class="kdesc">각 팀의 같은 순서 학생끼리 대결해요 (1번끼리 → 2번끼리 …). 맞힌 팀이 카드를 열고, 그 팀의 다음 학생이 다음 번호를 골라요.</p>
       <button class="spgo" data-bm="start" ${cnt>=2?'':'disabled'}>폭탄 게임 시작!</button>`;return}
   const cards=b.cards||[],grid=`<div class="bmgrid" style="--cols:${cards.length>20?6:cards.length>12?5:4}">${cards.map((c,k)=>{const st=c.st,t=c.t!=null?tm(+c.t):null,I=BI(c.it);
-      return st==='open'?`<div class="bmc open" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<i>${I[2]}</i></div>`:st==='gone'?`<div class="bmc gone">${k+1}</div>`:`<button class="bmc${b.cur===k?' cur':''}" data-bmk="${k}" ${b.phase==='pick'?'':'disabled'}>${k+1}</button>`}).join('')}</div>`;
+      return st==='open'?`<div class="bmc open" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<i>${bIc(I[0])}</i></div>`:st==='gone'?`<div class="bmc gone">${k+1}</div>`:`<button class="bmc${b.cur===k?' cur':''}" data-bmk="${k}" ${b.phase==='pick'?'':'disabled'}>${k+1}</button>`}).join('')}</div>`;
   const pk=b.picker,pTxt=b.bonus!=null?`🍀 ${esc(tm(+b.bonus).name)} 보너스! ${pk?esc(nameOf(pk.id))+'이(가) ':''}한 장 더 골라요 (문제 없음)`:pk?`${esc(tm(+pk.t).name)} <b>${esc(nameOf(pk.id))}</b>이(가) 번호를 골라요 (태블릿)`:'선생님이 번호를 골라요';
   const repsTxt=b.reps?Object.keys(b.reps).map(t=>`<span class="bmrep" style="--c:${tm(+t).color}">${esc(tm(+t).name)} ${esc(nameOf(b.reps[t]))}</span>`).join(''):'';
   if(b.phase==='bonus'){if(bmBonusK!==b.cur){bmBonusK=b.cur;setTimeout(()=>bmDecide(+b.bonus,true),400)}return}
@@ -1942,7 +2043,7 @@ function renderBomb(){const box=$('#bmBox'),b=BM(),n=N();box.hidden=false;
       ${b.how==='board'?'<p class="kdesc">정답과 같으면 자동으로 ⭕가 붙어요. 답 카드를 누르면 ⭕/❌를 바꿀 수 있어요</p>':''}`;return}
   if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){const w=b.win,cd=cards[b.cur],I=BI(cd.it);const sig=['br',b.phase,b.cur,w].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=w==null?`<div class="sprow cphead"><b>${b.cur+1}번 카드</b></div><p class="st-sub">정답: <b>${esc(b.ansShow||'')}</b></p><div class="bmflip gone"><span>사라졌어요</span></div>`:
-      `<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div><div class="bmflip" style="--c:${tm(+w).color}"><i>${I[2]}</i><span>${I[1]}</span></div>
+      `<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div><div class="bmflip" style="--c:${tm(+w).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>
       ${b.phase==='target'?`<p class="st-sub">${cd.it==='steal'?'누구에게서 20점을 뺏을까요?':'누구와 점수를 바꿀까요?'}</p><div class="sprow">${range(n).filter(i=>i!==+w).map(i=>`<button class="spchip t" data-bmt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} (${sc(i)}점)</button>`).join('')}</div>`:''}`;
     return}
   if(b.phase==='done'){const sig='bd';if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임 끝!</span></div>${grid}<div class="sprow"><button class="spgo" data-bm="cere">시상식 하기</button><button class="spchip" data-bm="end">새 게임</button></div>`}}
@@ -1960,15 +2061,15 @@ $('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[d
 $('#bmBox').addEventListener('change',e=>{if(e.target.id==='bmSet'){bmSet=e.target.value;renderBomb()}});
 /* 학생 화면 */
 let sBmSig='';
-function stuBomb(){const box=$('#sBomb'),b=BM(),t=me.team;let h,sig;
+function stuBomb(){loadItemImgs();const box=$('#sBomb'),b=BM(),t=me.team;let h,sig;
   const isRep=b.reps&&b.reps[t]===me.id,isPick=b.picker&&b.picker.id===me.id,q=b.q||{},mine=(b.ans||{})[t],inOrd=(b.order||[]).indexOf(t);
   if(b.phase==='pick'){sig=['p',b.round,isPick,JSON.stringify((b.cards||[]).map(c=>c.st||''))].join('|');
-    h=isPick?`<h3 class="myturn">내가 번호를 골라요!</h3><div class="bmgrid sm">${(b.cards||[]).map((c,k)=>c.st?`<div class="bmc ${c.st}">${c.st==='open'?BI(c.it)[2]:k+1}</div>`:`<button class="bmc" data-sbk="${k}">${k+1}</button>`).join('')}</div>`:`<h3>${b.picker?esc(tm(+b.picker.t).name)+' '+esc(nameOf(b.picker.id))+'이(가) 번호를 골라요':'선생님이 번호를 골라요'}</h3><p>다음 대결: ${b.reps?'':''}각 팀 ${(b.round||0)+1}번째 친구들</p>`}
+    h=isPick?`<h3 class="myturn">내가 번호를 골라요!</h3><div class="bmgrid sm">${(b.cards||[]).map((c,k)=>c.st?`<div class="bmc ${c.st}">${c.st==='open'?bIc(c.it):k+1}</div>`:`<button class="bmc" data-sbk="${k}">${k+1}</button>`).join('')}</div>`:`<h3>${b.picker?esc(tm(+b.picker.t).name)+' '+esc(nameOf(b.picker.id))+'이(가) 번호를 골라요':'선생님이 번호를 골라요'}</h3><p>다음 대결: ${b.reps?'':''}각 팀 ${(b.round||0)+1}번째 친구들</p>`}
   else if(b.phase==='q'){sig=['q',b.cur,b.qk,isRep,mine?1:0,inOrd,(b.judge||{})[t]].join('|');
     if(!isRep)h=`<h3>${b.cur+1}번 문제</h3><p>우리 팀 대표: <b>${esc(nameOf((b.reps||{})[t]))}</b><br>응원해요!</p>`;
     else if(b.how==='buzzer')h=`<h3 class="myturn">내가 대표! ${b.cur+1}번 문제</h3>${q.text?`<p class="bmqs">${esc(q.text)}</p>`:''}${inOrd>=0?`<h3>${inOrd+1}번째로 눌렀어요!</h3>`:`<button class="bmbz" data-sbz="1">부저!</button>`}`;
     else h=`<h3 class="myturn">내가 대표! ${b.cur+1}번 문제</h3>${q.text?`<p class="bmqs">${esc(q.text)}</p>`:''}${mine?`<h3>${inOrd+1}번째로 냈어요!</h3><p>낸 답: ${esc(q.mc&&/^[1-4]$/.test(mine.text)?['①','②','③','④'][+mine.text-1]+' '+(q.mc[+mine.text-1]||''):mine.text)}</p>`:q.mc?`<div class="mcb">${q.mc.map((c,k)=>`<button type="button" data-sbm="${k+1}"><i>${['①','②','③','④'][k]}</i><span>${esc(c)}</span></button>`).join('')}</div>`:`<form id="bmForm" class="bmform"><input class="fi" id="bmIn" maxlength="40" autocomplete="off" placeholder="정답을 적어요" aria-label="정답"><button class="big go" type="submit">제출!</button></form>`}`}
-  else if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){sig=['r',b.cur,b.win,b.phase].join('|');const I=b.cur!=null?BI(b.cards[b.cur].it):null;h=b.win==null?`<h3>아무도 못 맞혔어요</h3><p>정답: ${esc(b.ansShow||'')}</p>`:`<h3>${esc(tm(+b.win).name)} 정답!</h3><div class="bmflip sm" style="--c:${tm(+b.win).color}"><i>${I[2]}</i><span>${I[1]}</span></div>`}
+  else if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){sig=['r',b.cur,b.win,b.phase].join('|');const I=b.cur!=null?BI(b.cards[b.cur].it):null;h=b.win==null?`<h3>아무도 못 맞혔어요</h3><p>정답: ${esc(b.ansShow||'')}</p>`:`<h3>${esc(tm(+b.win).name)} 정답!</h3><div class="bmflip sm" style="--c:${tm(+b.win).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>`}
   else if(b.phase==='done'){sig='d';h=`<h3>💣 폭탄 게임 끝!</h3>`}
   else{sig='w';h=`<h3>💣 폭탄 게임</h3><p>팀마다 같은 순서 친구끼리 대결해요!</p>`}
   if(sig!==sBmSig){sBmSig=sig;box.innerHTML=h;const f=$('#bmIn');if(f)setTimeout(()=>f.focus(),50)}}
