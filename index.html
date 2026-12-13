@@ -406,12 +406,13 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .podium{position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,3vw,44px);padding-top:6px}
 .pod{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;width:clamp(150px,22vw,240px);transition:transform .25s,opacity .25s,filter .25s}
 .pod.p1{order:2}.pod.p2{order:1}.pod.p3{order:3}
-.ppet{position:relative;z-index:1;width:150px;height:140px;margin-bottom:-16px}
-.p1 .ppet{width:176px;height:164px}
+.ppet{position:relative;z-index:1;width:160px;height:150px;margin-bottom:-32px}
+.ppet::before{content:"";position:absolute;z-index:-1;left:50%;bottom:14px;width:136px;height:104px;transform:translateX(-50%);background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent 55%),color-mix(in srgb,var(--c) 72%,#5b3f4e);border:4px solid var(--ink);border-radius:50px 50px 14px 14px}
+.ppet::after{content:"";position:absolute;z-index:-1;left:50%;bottom:98px;width:60px;height:12px;transform:translateX(-50%);background:rgba(255,255,255,.55);border-radius:10px}
+.pod.empty .ppet::before{opacity:.4}
 .ppet img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite}
 .ppet .crown{display:block;position:absolute;top:-14px;left:50%;width:54px;transform:translateX(-50%) rotate(-8deg);z-index:2;filter:drop-shadow(0 2px 0 var(--ink))}
-.pedestal{position:relative;z-index:0;width:100%;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 40%,#fff) 0 20px,var(--ink) 20px 24px,var(--c) 24px);border:4px solid var(--ink);border-radius:16px 16px 6px 6px;box-shadow:0 8px 0 var(--ink);padding:30px 10px 10px;text-align:center}
-.p1 .pedestal{min-height:214px}.p2 .pedestal{min-height:180px}.p3 .pedestal{min-height:156px}
+.pedestal{position:relative;z-index:2;width:100%;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 40%,#fff) 0 22px,var(--ink) 22px 26px,var(--c) 26px);border:4px solid var(--ink);border-radius:18px 18px 26px 26px;box-shadow:0 8px 0 var(--ink),0 18px 18px rgba(91,63,78,.25);padding:34px 12px 12px;text-align:center}
 .pod .rk{position:absolute;top:-20px;left:-14px;z-index:3;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;border:4px solid var(--ink);background:#ffd75e;box-shadow:0 3px 0 var(--ink)}
 .pod.p2 .rk{background:#e6e9f2}.pod.p3 .rk{background:#f3b98c}
 .pod.empty .pedestal{opacity:.45}.pod.empty .tname{opacity:.6}
