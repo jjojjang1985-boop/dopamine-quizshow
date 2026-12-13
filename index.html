@@ -1589,7 +1589,7 @@ function renderCho(){const c=room.cho,box=$('#stCho');if(!c||!c.s){box.hidden=tr
 
 /* ---------- 스피드 퀴즈 ---------- */
 const SPD=()=>room.sp||{};
-let spSrc='__typed',spTyped='',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={},spBody=false;
+let spSrc=store.get('dq-spSrc')||'__typed',spTyped=store.get('dq-spTyped')||'',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={},spBody=false;
 const GK=()=>['speed','body','relay','chain'].includes(room.gk)?room.gk:'speed';
 function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,\t]+/).map(w=>w.trim()).filter(w=>w&&w!=='제시어').slice(0,200).map(w=>({w}));
   const x=setOf(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
@@ -1624,7 +1624,7 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
   const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
   box.innerHTML=gkChips()+`
-    <div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select></div>
+    <div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><span class="kdesc">${SETS.length?'미리 만든 문제 세트를 고르면 정답들이 제시어가 돼요':'[문제 세트]에서 미리 만들어 둘 수 있어요'}</span></div>
     ${spSrc==='__typed'?`<textarea id="spTyped" placeholder="제시어를 줄마다 하나씩 (또는 쉼표로) 적어요&#10;예: 사과, 기린, 무지개, 소방관">${esc(spTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-sp="load">제시어 ${sp.pool?'다시 ':''}섞기</button><span>${sp.pool?`남은 제시어 ${left}개 / ${sp.pool.length}개`:'아직 제시어를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===spTeam?' on':''}" data-spt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}</button>`).join('')}</div>
@@ -1642,8 +1642,8 @@ $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[da
   const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
   else if(a==='ok'){spMark('ok');SND.blip()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
   else if(a==='award')spAward();else if(a==='next')spNext()});
-$('#spBox').addEventListener('change',e=>{if(e.target.id==='spSrc'){spSrc=e.target.value;renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
-$('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped')spTyped=e.target.value});
+$('#spBox').addEventListener('change',e=>{if(e.target.id==='spSrc'){spSrc=e.target.value;store.set('dq-spSrc',spSrc);renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
+$('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped'){spTyped=e.target.value;store.set('dq-spTyped',spTyped)}});
 
 /* ---------- 인물 릴레이 (타임어택) ---------- */
 const RL=()=>room.rl||{};
@@ -1714,7 +1714,7 @@ function stuRelay(){const box=$('#sSpeed'),r=RL(),now=Date.now();let h,sig;
 
 /* ---------- 줄줄이 말해요 ---------- */
 const CH=()=>room.ch||{};
-let chSrc='__typed',chTyped='',chTeam=0,chGoal='lap',chSec=3,chT=0;
+let chSrc=store.get('dq-chSrc')||'__typed',chTyped=store.get('dq-chTyped')||'',chTeam=0,chGoal='lap',chSec=3,chT=0;
 function chTopics(){if(chSrc==='__typed')return chTyped.split(/\n+/).map(w=>w.trim()).filter(Boolean).slice(0,100);const x=setOf(chSrc);return x?x.items.map(it=>String(it.text||it.ans||'').trim()).filter(Boolean):[]}
 function chLoad(){const L=chTopics();if(!L.length){toast('주제를 먼저 넣어 주세요');return}api.update({chPool:spShuffle(L.slice()),chPos:0});SND.reveal();toast(`주제 ${L.length}개를 섞었어요`)}
 function chStart(){const pool=room.chPool||[],pos=room.chPos||0;if(pos>=pool.length){toast('남은 주제가 없어요. [주제 섞기]를 다시 눌러요');return}const mem=teamIds(chTeam);
@@ -1738,7 +1738,7 @@ function renderChain(){const box=$('#spBox'),c=CH(),n=N(),now=Date.now();box.hid
       <div class="sprow"><button class="spgo" data-ch="next">다음 팀 ▶</button><button class="spchip" data-ch="clear">기록 모두 지우기</button></div>`;return}
   const pool=room.chPool||[],left=Math.max(0,pool.length-(room.chPos||0)),mem=teamIds(chTeam);
   const sig=['chr',n,chTeam,chSrc,chGoal,chSec,left,pool.length,SETS.length,mem.length,Object.keys(room.chRes||{}).join(',')].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select></div>
+  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><span class="kdesc">${SETS.length?'문제 세트를 고르면 문제 글이 주제가 돼요':'[문제 세트]에서 미리 만들어 둘 수 있어요'}</span></div>
     ${chSrc==='__typed'?`<textarea id="chTyped" placeholder="주제를 한 줄에 하나씩 적어요&#10;예: 빨간색인 것&#10;바다에 사는 동물&#10;ㄱ으로 시작하는 과일">${esc(chTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-ch="load">주제 ${pool.length?'다시 ':''}섞기</button><span>${pool.length?`남은 주제 ${left}개 / ${pool.length}개 (팀마다 다른 주제가 나와요)`:'아직 주제를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===chTeam?' on':''}" data-cht="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}${(room.chRes||{})[i]?((room.chRes[i].ok)?' ⭕':' ❌'):''}</button>`).join('')}</div>
@@ -1755,8 +1755,8 @@ $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-ch],[da
   if(d.cht!=null){chTeam=+d.cht;renderChain();return}if(d.chg!=null){chGoal=d.chg;renderChain();return}if(d.chs!=null){chSec=+d.chs;renderChain();return}
   const a=d.ch;if(a==='load'){if($('#chTyped'))chTyped=$('#chTyped').value;chLoad()}else if(a==='start')chStart();else if(a==='ok')chAct(true);else if(a==='fail')chAct(false);
   else if(a==='next'){chTeam=((+CH().team||0)+1)%N();api.update({ch:null})}else if(a==='clear'){api.update({ch:null,chRes:null});toast('기록을 지웠어요')}});
-$('#spBox').addEventListener('change',e=>{if(e.target.id==='chSrc'){chSrc=e.target.value;renderChain()}});
-$('#spBox').addEventListener('input',e=>{if(e.target.id==='chTyped')chTyped=e.target.value});
+$('#spBox').addEventListener('change',e=>{if(e.target.id==='chSrc'){chSrc=e.target.value;store.set('dq-chSrc',chSrc);renderChain()}});
+$('#spBox').addEventListener('input',e=>{if(e.target.id==='chTyped'){chTyped=e.target.value;store.set('dq-chTyped',chTyped)}});
 let sChSig='';
 function stuChain(){const box=$('#sSpeed'),c=CH(),now=Date.now();let h,sig;
   if(c.phase==='run'){const mem=c.mem||[],k=c.turn||0,cd=now<c.go,mine=me.team===+c.team,myTurn=!cd&&mem.length&&mem[k%mem.length]===me.id;sig=['c',c.go,k,cd,myTurn,c.cnt].join('|');
