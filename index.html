@@ -1979,13 +1979,13 @@ function itemFx(it,t,tg,before,after){const box=$('#itemFx');ifT.forEach(clearTi
   const W=box.firstChild,ICN=W.querySelector('.if-ic'),C=i=>W.querySelector(`.if-tc[data-i="${i}"]`),B=i=>C(i)&&C(i).querySelector('b');
   const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
   const setScore=(i,cls)=>{if(before[i]!==after[i])countTo(B(i),before[i],after[i]);if(cls)anim(C(i),cls)};
-  const fly=(ch,from,to,k,d)=>{const e=document.createElement('div');e.className='if-fl';e.textContent=ch;const[a,b]=ctr(from),[c,dd]=ctr(to);
+  const fly=(ch,from,to,k,d)=>{const e=document.createElement('div');e.className='if-fl';e.innerHTML=ch;const[a,b]=ctr(from),[c,dd]=ctr(to);
     e.style.cssText=`--x0:${a-25}px;--y0:${b-25}px;--x1:${c-25}px;--y1:${dd-25}px;--dl:${k*.09}s;--d:${d||.8}s;--r:${(Math.random()*80-40)|0}deg`;box.appendChild(e);T(()=>e.remove(),(d||.8)*1000+k*90+150)};
   let dur=3300;
   if(it[0]==='p'){ISND.candy();T(()=>{for(let k=0;k<6;k++)fly('⭐',ICN,C(t),k,.7)},700);T(()=>{setScore(t,'up');ISND.coin();burstAt(C(t),PARTY,40)},1350)}
   else if(it==='dbl'){ISND.dbl();T(()=>{flash('rgba(255,214,90,.6)');setScore(t,'up');burstAt(C(t),['#ffd75a','#fff','#ffb300'],70)},1300)}
-  else if(it==='gift'){ISND.jingle();T(()=>range(n).forEach(i=>{const e=document.createElement('div');e.className='if-fall';e.textContent='🎁';const[c,d]=ctr(C(i));e.style.cssText=`--x1:${c-30}px;--y1:${d-40}px;--dl:${i*.12}s`;box.appendChild(e);T(()=>{setScore(i,'up');ISND.coin()},950+i*120);T(()=>e.remove(),1300+i*120)}),600);T(()=>burst(innerWidth/2,innerHeight*.3,PARTY,80),1500)}
-  else if(it==='steal'){ISND.evil();T(()=>{const m=Math.max(3,Math.min(8,after[t]-before[t]>0?Math.ceil((after[t]-before[t])/3):3));for(let k=0;k<m;k++){fly('🪙',C(tg),C(t),k,.75);ISND.coin(.75+k*.09)}anim(C(tg),'dead');countTo(B(tg),before[tg],after[tg])},900);T(()=>{countTo(B(t),before[t],after[t]);anim(C(t),'up')},1700);dur=3500}
+  else if(it==='gift'){ISND.jingle();T(()=>range(n).forEach(i=>{const e=document.createElement('div');e.className='if-fall';e.innerHTML=ITEMOK.gift?`<img src="${ITEMOK.gift}" style="width:1.3em" alt="">`:'🎁';const[c,d]=ctr(C(i));e.style.cssText=`--x1:${c-30}px;--y1:${d-40}px;--dl:${i*.12}s`;box.appendChild(e);T(()=>{setScore(i,'up');ISND.coin()},950+i*120);T(()=>e.remove(),1300+i*120)}),600);T(()=>burst(innerWidth/2,innerHeight*.3,PARTY,80),1500)}
+  else if(it==='steal'){ISND.evil();T(()=>{const m=Math.max(3,Math.min(8,after[t]-before[t]>0?Math.ceil((after[t]-before[t])/3):3));for(let k=0;k<m;k++){fly(ITEMOK.steal?`<img src="${ITEMOK.steal}" style="width:1.2em" alt="">`:'🪙',C(tg),C(t),k,.75);ISND.coin(.75+k*.09)}anim(C(tg),'dead');countTo(B(tg),before[tg],after[tg])},900);T(()=>{countTo(B(t),before[t],after[t]);anim(C(t),'up')},1700);dur=3500}
   else if(it==='swap'){ISND.swap();T(()=>{anim(C(t),'flip');anim(C(tg),'flip');ISND.whoosh()},700);T(()=>{B(t).textContent=after[t];B(tg).textContent=after[tg]},1150);T(()=>{burstAt(C(t),PARTY,25);burstAt(C(tg),PARTY,25)},1600)}
   else if(it==='again'){ISND.magic();T(()=>burst(innerWidth/2,innerHeight*.32,['#7bd88f','#b4ecd2','#fff','#ffd75a'],90),500)}
   else if(it==='blank'){ISND.deflate();T(()=>{const e=document.createElement('div');e.className='if-puff';e.style.cssText='--s:80px;--x:0px;--y:-60px';W.appendChild(e)},700)}
