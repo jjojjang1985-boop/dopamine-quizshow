@@ -235,6 +235,11 @@ button.bmc:disabled{cursor:default}
 .slist button{font:inherit;text-align:left;font-size:17px;min-height:48px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:4px 12px;overflow-wrap:anywhere}
 .slist button.on{background:var(--ink);color:#fff}.slist button small{display:block;font-size:13px;opacity:.7}
 .slist .add{border-style:dashed;background:#fff8fb}
+.items.lk .it{grid-template-columns:32px 1fr auto}.items.lk .it .itq{grid-column:auto}
+.slist .bi{background:#fff6dc;border-style:double;border-width:4px}.slist .bi.on{background:#7a5a2e;color:#fff}.slist h5{margin:6px 2px 0;font-size:14px;color:var(--ink);opacity:.7}
+.bitag{display:inline-block;font-size:13px;background:#ffcf4d;color:var(--ink);border-radius:999px;padding:0 .6em;margin-right:4px;vertical-align:middle}
+.biview{columns:3 180px;gap:18px;margin:8px 0;padding:12px 16px;background:#fffaf0;border:3px dashed #e6cf9a;border-radius:16px;font-size:17px}.biview div{break-inside:avoid;padding:2px 0}.biview b{display:inline-block;min-width:1.8em;opacity:.55;font-weight:400}
+.uselbl{display:inline-block;margin:2px 0 6px;font-size:15px;background:#e9f5ff;border:2px solid #9cc7ee;border-radius:999px;padding:1px 12px}
 .sedit{background:#fff8fb;border:3px solid var(--line);border-radius:18px;padding:14px;min-width:0}
 .sedit h3{margin:12px 0 6px;font-size:18px;font-weight:400}
 .kinds{display:flex;flex-wrap:wrap;gap:6px}
@@ -1516,12 +1521,15 @@ twoStep($('#bShuffle2'),'고르게 다시 섞기','한 번 더 누르면 섞어�
 const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('mjq',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))},
   async get(k){try{const d=await this.open();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}};
-const KINDS=[['plain','주관식·일반','문제 글이나 사진을 보여 주고 답을 맞혀요. 정답을 적어 두면 정답판 자동 채점에 쓰여요'],['mc','객관식','보기를 4개까지 넣고 정답 번호를 골라요. 정답판에서는 학생 태블릿에 보기 버튼이 떠요'],['flash','인물·사진','부저나 정답판이 열리는 순간 사진이 짠! 먼저 맞히는 빠르기 대결이에요'],['tiles','칸 열기','번호 칸으로 그림을 덮고 하나씩 열어요'],['scratch','긁어 지우기','마우스로 문질러 덮개를 조금씩 지워요'],['blur','흐림 풀기','흐린 그림이 단계별로 선명해져요'],['cho','초성','정답의 초성(ㅅㅈㄷㅇ)을 크게 보여 주고 한 글자씩 힌트를 줘요'],['song','노래 듣고 맞히기','음원 파일을 3·5·10초씩 들려주고 부저로 맞혀요. 시작·끝 지점을 정할 수 있어요 (끝 지점: 다음 가사 맞히기)'],['tts','읽어 주는 문제','문제 글(가사 등)은 화면에 숨기고 컴퓨터 목소리로 읽어 줘요. 읽는 중에도 부저를 누를 수 있어요']];
+const KINDS=[['plain','주관식·일반','문제 글이나 사진을 보여 주고 답을 맞혀요. 정답을 적어 두면 정답판 자동 채점에 쓰여요'],['mc','객관식','보기를 4개까지 넣고 정답 번호를 골라요. 정답판에서는 학생 태블릿에 보기 버튼이 떠요'],['flash','인물·사진','부저나 정답판이 열리는 순간 사진이 짠! 먼저 맞히는 빠르기 대결이에요'],['tiles','칸 열기','번호 칸으로 그림을 덮고 하나씩 열어요'],['scratch','긁어 지우기','마우스로 문질러 덮개를 조금씩 지워요'],['blur','흐림 풀기','흐린 그림이 단계별로 선명해져요'],['cho','초성','정답의 초성(ㅅㅈㄷㅇ)을 크게 보여 주고 한 글자씩 힌트를 줘요'],['song','노래 듣고 맞히기','음원 파일을 3·5·10초씩 들려주고 부저로 맞혀요. 시작·끝 지점을 정할 수 있어요 (끝 지점: 다음 가사 맞히기)'],['tts','읽어 주는 문제','문제 글(가사 등)은 화면에 숨기고 컴퓨터 목소리로 읽어 줘요. 읽는 중에도 부저를 누를 수 있어요'],['words','스피드 퀴즈 제시어','스피드 퀴즈·몸으로 말해요에 쓰는 제시어 목록이에요. 한 칸에 낱말 하나만 적어요. 정답은 적지 않아요'],['chain','줄줄이 말해요 주제','줄줄이 말해요에 쓰는 주제 목록이에요. 한 칸에 주제 하나만 적어요. 정답은 적지 않아요']];
+const LISTK=['words','chain'];
+const USE={words:'스피드 퀴즈 · 몸으로 말해요',chain:'줄줄이 말해요',flash:'부저 · 정답판 · 인물 릴레이 · 폭탄 게임'};const useOf=k=>USE[k]||'부저 · 정답판 · 폭탄 게임';
 const GRIDS=[[3,4],[4,5],[5,6]];const MCN=['①','②','③','④'];
 const mcLabel=t=>{const m=room.mc;const k=+String(t||'').trim()-1;return Array.isArray(m)&&m[k]!=null&&/^[1-4]$/.test(String(t).trim())?MCN[k]+' '+m[k]:String(t||'')};const BLUR=[30,20,13,8,4,0];
 let SETS=[],selSet='',qcur=store.get('dq-cur')||{},curAns='',setSaveT=0;
 const setOf=id=>SETS.find(x=>x.id===id);
-async function loadSets(){const v=await IDB.get('sets');SETS=Array.isArray(v)?v:(store.get('dq-sets-lite')||[]);renderSetBar();if(vault)setTimeout(vaultPull,300)}
+let BUILTIN=[];const biOf=id=>BUILTIN.find(x=>x.id===id);const setAny=id=>setOf(id)||biOf(id);
+async function loadSets(){const v=await IDB.get('sets');SETS=Array.isArray(v)?v:(store.get('dq-sets-lite')||[]);SETS.forEach(x=>{if(x.name==='줄줄이 말해요 주제 1'&&x.kind==='plain'){x.kind='chain';x.items.forEach(it=>it.ans='')}});renderSetBar();if(vault)setTimeout(vaultPull,300)}
 function saveSets(){clearTimeout(setSaveT);setSaveT=setTimeout(()=>IDB.set('sets',SETS).catch(()=>toast('저장 공간이 부족해요. 사진 수를 줄이거나 파일로 저장해 주세요')),250);vaultSync()}
 function imgToData(file,max){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);let d=c.toDataURL('image/webp',.8);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/jpeg',.82);res(d)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
@@ -1529,15 +1537,19 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const choOf=ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CHO[Math.floor((c-0xAC00)/588)]:ch};
 function openSets(){$('#setsM').hidden=false;renderVault();if(!selSet&&SETS[0])selSet=SETS[0].id;renderSets()}
 function renderSets(){
-  $('#sList').innerHTML=SETS.map(x=>`<button class="${x.id===selSet?'on':''}" data-sel="${x.id}">${esc(x.name||'이름 없는 세트')}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}문제</small></button>`).join('')+`<button class="add" id="bSetNew">+ 새 문제 세트</button>`;
+  $('#sList').innerHTML=`<h5>📦 기본 세트</h5>`+BUILTIN.map(x=>`<button class="bi${x.id===selSet?' on':''}" data-sel="${x.id}">${esc(x.name)}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}개</small></button>`).join('')+`<h5>✏️ 내 세트</h5>`+SETS.map(x=>`<button class="${x.id===selSet?'on':''}" data-sel="${x.id}">${esc(x.name||'이름 없는 세트')}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}${LISTK.includes(x.kind)?'개':'문제'}</small></button>`).join('')+`<button class="add" id="bSetNew">+ 새 문제 세트</button>`;
+  const bi=biOf(selSet);if(bi){$('#sEdit').innerHTML=`<h3 style="margin-top:0"><span class="bitag">📦 기본</span>${esc(bi.name)}</h3><span class="uselbl">쓰는 곳: ${useOf(bi.kind)}</span>
+    <p class="kdesc">앱에 들어 있는 기본 세트예요. 언제든 그대로 쓸 수 있고, 지우거나 고칠 수 없어서 원래 내용이 항상 남아 있어요. 고치고 싶으면 [복사해서 고치기]를 눌러 내 세트로 만들어요.</p>
+    <div class="biview">${bi.items.map((it,k)=>`<div><b>${k+1}</b>${esc(it.text||it.ans)}</div>`).join('')}</div>
+    <div class="sefoot"><button class="btn hot" id="bBiCopy">복사해서 고치기</button></div>`;return}
   const x=setOf(selSet);if(!x){$('#sEdit').innerHTML='<p class="sempty">왼쪽에서 [+ 새 문제 세트]를 눌러 시작해요</p>';return}
   const kd=KINDS.find(k=>k[0]===x.kind)||KINDS[0],gi=x.grid||1;
   $('#sEdit').innerHTML=`<label class="muted" for="setName">세트 이름</label><input class="fi" id="setName" maxlength="30" value="${esc(x.name)}">
-    <h3>퀴즈 종류</h3><div class="kinds">${KINDS.map(k=>`<button type="button" data-kind="${k[0]}" class="${k[0]===x.kind?'on':''}">${k[1]}</button>`).join('')}</div><p class="kdesc">${kd[2]}</p>
+    <h3>퀴즈 종류</h3><div class="kinds">${KINDS.filter(k=>!LISTK.includes(k[0])).map(k=>`<button type="button" data-kind="${k[0]}" class="${k[0]===x.kind?'on':''}">${k[1]}</button>`).join('')}</div><div class="kinds" style="margin-top:6px">${KINDS.filter(k=>LISTK.includes(k[0])).map(k=>`<button type="button" data-kind="${k[0]}" class="${k[0]===x.kind?'on':''}">🎲 ${k[1]}</button>`).join('')}</div><p class="kdesc">${kd[2]}</p><span class="uselbl">쓰는 곳: ${useOf(x.kind)}</span>
     ${x.kind==='tiles'?`<h3>칸 수</h3><div class="kinds">${GRIDS.map((g,i)=>`<button type="button" data-grid="${i}" class="${i===gi?'on':''}">${g[0]}×${g[1]} (${g[0]*g[1]}칸)</button>`).join('')}</div>`:''}
-    <h3>문제 ${x.items.length}개</h3>
-    <div class="items">${x.items.map((it,k)=>`<div class="it" data-k="${k}"><span class="no">${k+1}</span>${x.kind==='song'?`<button type="button" class="th aud${it.aud?' has':''}" data-aud="${k}" aria-label="${k+1}번 음원 넣기">${it.aud?'🎵<small>'+esc((it.an||'음원').slice(0,14))+'</small>':'🎵 음원<br>넣기'}</button>`:x.kind==='tts'?`<span class="th tts">🔊</span>`:`<button type="button" class="th" data-pick="${k}" aria-label="${k+1}번 사진 넣기">${it.img?`<img src="${it.img}" alt="">`:'사진 넣기'}</button>`}<input class="itq" data-f="text" value="${esc(it.text||'')}" maxlength="${x.kind==='tts'?400:140}" placeholder="${x.kind==='tts'?'읽어 줄 글 (가사 등)':x.kind==='song'?'힌트 (선택)':'문제 글 (선택)'}" aria-label="${k+1}번 문제 글"><input class="ita" data-f="ans" value="${esc(it.ans||'')}" maxlength="40" placeholder="정답" aria-label="${k+1}번 정답"><span class="itb">${k?`<button type="button" data-up="${k}" aria-label="위로">▲</button>`:''}<button type="button" data-del="${k}" aria-label="${k+1}번 지우기">✕</button></span>${x.kind==='song'&&it.aud?`<div class="auds"><label>시작 <input type="number" min="0" step="0.5" data-as value="${+it.as||0}" aria-label="${k+1}번 시작 지점(초)">초</label><label>끝 <input type="number" min="0" step="0.5" data-ae value="${it.ae!=null&&it.ae!==''?+it.ae:''}" placeholder="선택" aria-label="${k+1}번 끝 지점(초)">초</label><button type="button" data-prev="${k}">▶ 3초 미리 듣기</button><span class="kdesc">끝 지점을 적으면 "끝 지점까지 듣기"로 다음 가사 맞히기를 할 수 있어요</span></div>`:''}${x.kind==='mc'?`<div class="mcs">${[0,1,2,3].map(c=>`<label><input type="radio" name="cans${k}" data-cans="${c}" ${(+it.cans||0)===c?'checked':''} aria-label="${c+1}번 보기가 정답">${MCN[c]}</label><input data-ch="${c}" value="${esc((it.ch||[])[c]||'')}" maxlength="40" placeholder="보기 ${c+1}" aria-label="${k+1}번 문제 보기 ${c+1}">`).join('')}</div>`:''}</div>`).join('')||'<p class="sempty">아직 문제가 없어요</p>'}</div>
-    <div class="sefoot"><button class="btn" id="bItemAdd">+ 문제 추가</button>${x.kind==='song'?'<button class="btn" id="bItemAuds">음원 여러 개 한 번에 넣기</button>':'<button class="btn" id="bItemImgs">사진 여러 장 한 번에 넣기</button>'}<button class="btn" id="bPasteOpen">표 붙여넣기 · AI로 만들기</button></div>
+    <h3>${x.kind==='words'?'제시어':x.kind==='chain'?'주제':'문제'} ${x.items.length}개</h3>
+    <div class="items${LISTK.includes(x.kind)?' lk':''}">${x.items.map((it,k)=>`<div class="it" data-k="${k}"><span class="no">${k+1}</span>${LISTK.includes(x.kind)?'':x.kind==='song'?`<button type="button" class="th aud${it.aud?' has':''}" data-aud="${k}" aria-label="${k+1}번 음원 넣기">${it.aud?'🎵<small>'+esc((it.an||'음원').slice(0,14))+'</small>':'🎵 음원<br>넣기'}</button>`:x.kind==='tts'?`<span class="th tts">🔊</span>`:`<button type="button" class="th" data-pick="${k}" aria-label="${k+1}번 사진 넣기">${it.img?`<img src="${it.img}" alt="">`:'사진 넣기'}</button>`}<input class="itq" data-f="text" value="${esc(it.text||'')}" maxlength="${x.kind==='tts'?400:140}" placeholder="${x.kind==='words'?'제시어':x.kind==='chain'?'주제':x.kind==='tts'?'읽어 줄 글 (가사 등)':x.kind==='song'?'힌트 (선택)':'문제 글 (선택)'}" aria-label="${k+1}번 ${x.kind==='words'?'제시어':x.kind==='chain'?'주제':'문제 글'}"><input class="ita" data-f="ans" value="${esc(it.ans||'')}" maxlength="40" placeholder="정답" aria-label="${k+1}번 정답" ${LISTK.includes(x.kind)?'type="hidden"':''}><span class="itb">${k?`<button type="button" data-up="${k}" aria-label="위로">▲</button>`:''}<button type="button" data-del="${k}" aria-label="${k+1}번 지우기">✕</button></span>${x.kind==='song'&&it.aud?`<div class="auds"><label>시작 <input type="number" min="0" step="0.5" data-as value="${+it.as||0}" aria-label="${k+1}번 시작 지점(초)">초</label><label>끝 <input type="number" min="0" step="0.5" data-ae value="${it.ae!=null&&it.ae!==''?+it.ae:''}" placeholder="선택" aria-label="${k+1}번 끝 지점(초)">초</label><button type="button" data-prev="${k}">▶ 3초 미리 듣기</button><span class="kdesc">끝 지점을 적으면 "끝 지점까지 듣기"로 다음 가사 맞히기를 할 수 있어요</span></div>`:''}${x.kind==='mc'?`<div class="mcs">${[0,1,2,3].map(c=>`<label><input type="radio" name="cans${k}" data-cans="${c}" ${(+it.cans||0)===c?'checked':''} aria-label="${c+1}번 보기가 정답">${MCN[c]}</label><input data-ch="${c}" value="${esc((it.ch||[])[c]||'')}" maxlength="40" placeholder="보기 ${c+1}" aria-label="${k+1}번 문제 보기 ${c+1}">`).join('')}</div>`:''}</div>`).join('')||'<p class="sempty">아직 문제가 없어요</p>'}</div>
+    <div class="sefoot"><button class="btn" id="bItemAdd">+ ${x.kind==='words'?'제시어':x.kind==='chain'?'주제':'문제'} 추가</button>${LISTK.includes(x.kind)?'':x.kind==='song'?'<button class="btn" id="bItemAuds">음원 여러 개 한 번에 넣기</button>':'<button class="btn" id="bItemImgs">사진 여러 장 한 번에 넣기</button>'}<button class="btn" id="bPasteOpen">표 붙여넣기 · AI로 만들기</button></div>
     <div class="pastep" id="pasteP" ${pasteOpen?'':'hidden'}>
       <h4>1. AI에게 부탁하기 (선택)</h4>
       <div class="row"><input id="aiTopic" placeholder="주제 (예: 조선의 왕, 4학년 식물의 한살이)" style="flex:1;min-width:220px" value="${esc(aiTopic)}"><input id="aiGrade" placeholder="학년 (예: 4학년)" style="width:140px" value="${esc(aiGrade)}"><select id="aiN">${[5,10,15,20,30].map(v=>`<option ${v===aiN?'selected':''}>${v}</option>`).join('')}</select><span>문제</span><button class="btn" id="bAiCopy">AI에게 부탁할 문장 복사</button></div>
@@ -1547,12 +1559,13 @@ function renderSets(){
       <textarea id="pasteIn" placeholder="여기에 붙여 넣어요 (Ctrl+V)"></textarea>
       <div class="row"><button class="btn hot" id="bPasteGo">문제로 넣기</button><span class="kdesc" id="pasteMsg"></span></div>
     </div>
-    <p class="kdesc">사진 여러 장을 한 번에 넣으면 파일 이름이 정답으로 들어가요 (예: 세종대왕.jpg → 세종대왕). 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>
-    <div class="sefoot"><button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button><button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
+    ${LISTK.includes(x.kind)?'':`<p class="kdesc">사진 여러 장을 한 번에 넣으면 파일 이름이 정답으로 들어가요 (예: 세종대왕.jpg → 세종대왕). 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>`}
+    <div class="sefoot">${LISTK.includes(x.kind)?`<span class="kdesc" style="flex:1">이 세트는 [스피드 퀴즈] 탭의 ${x.kind==='words'?'스피드 퀴즈·몸으로 말해요':'줄줄이 말해요'}에서 골라 써요</span>`:'<button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button>'}<button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
   twoStep($('#bSetDel'),'세트 지우기','한 번 더 누르면 지워요',()=>{SETS=SETS.filter(y=>y.id!==selSet);if(qcur.set===selSet)endSet();selSet=SETS[0]?SETS[0].id:'';saveSets();renderSets()})}
 let pickK=-1;
 $('#setsM').addEventListener('click',async e=>{const t=e.target;let b;
-  if(b=t.closest('[data-sel]')){selSet=b.dataset.sel;renderSets();return}
+  if(b=t.closest('[data-sel]')){syncInputs();selSet=b.dataset.sel;renderSets();return}
+  if(t.closest('#bBiCopy')){const bi=biOf(selSet);if(!bi)return;const y={id:rid(8),name:(bi.name+' (내 것)').slice(0,30),kind:bi.kind,grid:1,items:bi.items.map(it=>({id:rid(6),text:it.text||'',ans:it.ans||'',img:''}))};SETS.push(y);selSet=y.id;saveSets();renderSets();toast('내 세트로 복사했어요. 마음껏 고쳐요');return}
   if(t.closest('#bSetNew')){const x={id:rid(8),name:'새 문제 세트',kind:'plain',grid:1,items:[{id:rid(6),text:'',ans:'',img:''}]};SETS.push(x);selSet=x.id;saveSets();renderSets();setTimeout(()=>{const n=$('#setName');n&&n.select()},30);return}
   const x=setOf(selSet);if(!x)return;
   if(b=t.closest('[data-kind]')){x.kind=b.dataset.kind;saveSets();renderSets();return}
@@ -1565,7 +1578,7 @@ $('#setsM').addEventListener('click',async e=>{const t=e.target;let b;
   if(t.closest('#bSetStart')){syncInputs();if(!x.items.length){toast('문제를 먼저 넣어 주세요');return}$('#setsM').hidden=true;startSet(x.id,0);return}
   if(t.closest('#bSetExport')){syncInputs();const blob=new Blob([JSON.stringify({app:'먼작퀴',v:1,set:x})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`먼작퀴-${(x.name||'문제세트').replace(/[\\/:*?"<>|]/g,'')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
 });
-function syncInputs(){const x=setOf(selSet);if(!x)return;const n=$('#setName');if(n)x.name=n.value.trim().slice(0,30)||'이름 없는 세트';
+function syncInputs(){const x=setOf(selSet);if(!x||!$('#setName'))return;const n=$('#setName');if(n)x.name=n.value.trim().slice(0,30)||'이름 없는 세트';
   for(const row of document.querySelectorAll('#sEdit .it')){const it=x.items[+row.dataset.k];if(!it)continue;it.text=row.querySelector('.itq').value.trim().slice(0,140);it.ans=row.querySelector('.ita').value.trim().slice(0,40);
     if(row.querySelector('[data-as]')){it.as=Math.max(0,+row.querySelector('[data-as]').value||0);const ae=row.querySelector('[data-ae]').value;it.ae=ae===''?null:Math.max(0,+ae)}
     if(row.querySelector('[data-ch]')){it.ch=[0,1,2,3].map(c=>row.querySelector(`[data-ch="${c}"]`).value.trim().slice(0,40));const r=row.querySelector('[data-cans]:checked');it.cans=r?+r.dataset.cans:0;if(it.ch[it.cans])it.ans=it.ch[it.cans]}}saveSets()}
@@ -1624,8 +1637,8 @@ $('#vBar').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vIn
 
 /* --- 표 붙여넣기 / AI 요청문 --- */
 let pasteOpen=false,aiTopic='',aiGrade='',aiN=10;
-function pasteFmt(k){return k==='mc'?'한 줄에 한 문제 · 칸 순서: 문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답 번호\n예) 우리나라의 수도는?  부산  서울  대구  광주  2':k==='cho'?'한 줄에 한 문제 · 칸 순서: 정답 | 힌트(선택)\n예) 세종대왕  한글을 만든 조선의 왕':k==='flash'||k==='tiles'||k==='scratch'||k==='blur'?'한 줄에 한 문제 · 칸 순서: 정답 | 문제 글(선택)\n사진은 붙여 넣은 뒤 각 문제의 [사진 넣기]로 넣어요':'한 줄에 한 문제 · 칸 순서: 문제 | 정답\n예) 물이 얼면 무엇이 될까요?  얼음'}
-function aiPrompt(k,topic,grade,n){const g=grade?`${grade} 학생`:'초등학생';const base=`${g}을 위한 "${topic}" 퀴즈 문제를 ${n}개 만들어 줘. 학생 눈높이에 맞는 쉬운 말로, 정답이 하나로 분명한 문제만 만들어 줘. 사실이 정확한지 꼭 확인해 줘.\n결과는 설명 없이 표 하나로만 보여 줘. 머리글 줄 없이,`;
+function pasteFmt(k){return LISTK.includes(k)?'한 줄에 하나씩 (또는 쉼표로 띄어서) · 엑셀에서 한 줄이나 한 칸을 통째로 복사해도 돼요\n예) '+(k==='words'?'사과, 기린, 무지개, 소방관':'악기 이름\n바다에 사는 동물'):k==='mc'?'한 줄에 한 문제 · 칸 순서: 문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답 번호\n예) 우리나라의 수도는?  부산  서울  대구  광주  2':k==='cho'?'한 줄에 한 문제 · 칸 순서: 정답 | 힌트(선택)\n예) 세종대왕  한글을 만든 조선의 왕':k==='flash'||k==='tiles'||k==='scratch'||k==='blur'?'한 줄에 한 문제 · 칸 순서: 정답 | 문제 글(선택)\n사진은 붙여 넣은 뒤 각 문제의 [사진 넣기]로 넣어요':'한 줄에 한 문제 · 칸 순서: 문제 | 정답\n예) 물이 얼면 무엇이 될까요?  얼음'}
+function aiPrompt(k,topic,grade,n){const g=grade?`${grade} 학생`:'초등학생';if(k==='words')return `${g}이 몸짓이나 설명으로 맞히기 좋은 "${topic}" 관련 제시어를 ${n}개 골라 줘. 학생들이 잘 아는 짧은 낱말로만. 설명 없이 한 줄에 하나씩 낱말만 적어 줘.`;if(k==='chain')return `${g}이 '줄줄이 말해요' 놀이(주제를 보고 팀원이 돌아가며 3초 안에 하나씩 말하기)에 쓸 주제를 ${n}개 만들어 줘. 주제는 "${topic}"와 관련 있게, 답이 여러 개 떠오르는 쉬운 주제로 (예: 과일 이름, '리'로 끝나는 말). 설명 없이 한 줄에 하나씩 주제만 적어 줘.`;const base=`${g}을 위한 "${topic}" 퀴즈 문제를 ${n}개 만들어 줘. 학생 눈높이에 맞는 쉬운 말로, 정답이 하나로 분명한 문제만 만들어 줘. 사실이 정확한지 꼭 확인해 줘.\n결과는 설명 없이 표 하나로만 보여 줘. 머리글 줄 없이,`;
   if(k==='mc')return base+` 칸은 순서대로 [문제 | 보기1 | 보기2 | 보기3 | 보기4 | 정답 번호(1~4)]. 오답 보기도 그럴듯하게, 정답 번호는 골고루 섞어 줘.`;
   if(k==='cho')return base+` 칸은 순서대로 [정답 | 힌트]. 정답은 한글 낱말이나 이름(2~6글자)으로, 힌트는 한 문장으로.`;
   if(k==='flash'||k==='tiles'||k==='scratch'||k==='blur')return base+` 칸은 순서대로 [정답 | 짧은 힌트]. 정답은 사진으로 보여 줄 수 있는 인물·사물·장소 이름으로 해 줘.`;
@@ -1639,7 +1652,7 @@ function parseTable(t){t=String(t||'').replace(/\r\n?/g,'\n').trim();if(!t)retur
   row.push(cell);rows.push(row);
   if(rows.every(r=>r.length===1)&&rows.some(r=>/,/.test(r[0])))return rows.map(r=>r[0].split(',').map(c=>c.trim()));
   return rows.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean))}
-function rowsToItems(rows,k){if(!rows.length)return[];let map=null;const h=rows[0].map(c=>c.replace(/\s/g,''));
+function rowsToItems(rows,k){if(!rows.length)return[];if(LISTK.includes(k))return rows.flat().flatMap(c=>String(c||'').split(',')).map(c=>c.replace(/^\s*(\d+[.)]|[-*•])\s*/,'').trim()).filter(c=>c&&!/^(제시어|주제|번호)$/.test(c)).slice(0,300).map(t=>({id:rid(6),img:'',text:t.slice(0,140),ans:''}));let map=null;const h=rows[0].map(c=>c.replace(/\s/g,''));
   if(h.some(c=>/^(문제|질문|정답|답|보기|힌트|제시어|①|②)/.test(c))){map={};h.forEach((c,i)=>{if(/^(문제|질문)/.test(c))map.text=i;else if(/^(정답번호|번호)/.test(c))map.no=i;else if(/^(정답|답|제시어)/.test(c))map.ans=i;else if(/^힌트/.test(c))map.hint=i;else{const m=c.match(/^보기([1-4])|^([①②③④])/);if(m){const k2=m[1]?+m[1]-1:'①②③④'.indexOf(m[2]);(map.ch=map.ch||[])[k2]=i}}});rows=rows.slice(1)}
   return rows.map(r=>{const it={id:rid(6),img:'',text:'',ans:''};const g=i=>i==null?'':String(r[i]||'').trim();
     if(map){it.text=g(map.text)||g(map.hint);it.ans=g(map.ans);if(map.ch){it.ch=[0,1,2,3].map(c=>g(map.ch[c]));const no=g(map.no)||it.ans;const n=+String(no).replace(/[^0-9]/g,'');let ci=n>=1&&n<=4?n-1:it.ch.indexOf(it.ans);if(ci<0)ci=0;it.cans=ci;it.ans=it.ch[ci]||it.ans}}
@@ -1747,7 +1760,7 @@ const SPD=()=>room.sp||{};
 let spSrc=store.get('dq-spSrc')||'__typed',spTyped=store.get('dq-spTyped')||'',spTeam=0,spBy='',spDur=60,spPer=5,spImgs={},spRot={},spBody=false;
 const GK=()=>['speed','body','relay','chain'].includes(room.gk)?room.gk:'speed';
 function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,\t]+/).map(w=>w.trim()).filter(w=>w&&w!=='제시어').slice(0,200).map(w=>({w}));
-  const x=setOf(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
+  const x=setAny(spSrc);if(!x)return[];return x.items.map(it=>({w:String(it.ans||it.text||'').trim(),img:it.img||''})).filter(o=>o.w||o.img)}
 function spShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function spLoad(){const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
 function spDefaultBy(t){const on=teamIds(t);if(!on.length)return'';const k=(spRot[t]||0)%on.length;return on[k]}
@@ -1779,7 +1792,7 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
   const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
   box.innerHTML=gkChips()+`
-    <div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><span class="kdesc">${SETS.length?'미리 만든 문제 세트를 고르면 정답들이 제시어가 돼요':'[문제 세트]에서 미리 만들어 둘 수 있어요'}</span></div>
+    <div class="sprow"><span>제시어</span><select id="spSrc" aria-label="제시어 가져올 곳"><option value="__typed">직접 입력</option>${SETS.filter(x=>x.kind==='words').map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>🎲 ${esc(x.name)} (${x.items.length})</option>`).join('')}${SETS.some(x=>!LISTK.includes(x.kind))?`<optgroup label="다른 문제 세트 (정답이 제시어가 돼요)">${SETS.filter(x=>!LISTK.includes(x.kind)).map(x=>`<option value="${x.id}" ${x.id===spSrc?'selected':''}>${esc(x.name)} (${x.items.length})</option>`).join('')}</optgroup>`:''}</select><span class="kdesc">${SETS.length?'미리 만든 문제 세트를 고르면 정답들이 제시어가 돼요':'[문제 세트]에서 미리 만들어 둘 수 있어요'}</span></div>
     ${spSrc==='__typed'?`<textarea id="spTyped" placeholder="제시어를 줄마다 하나씩 (또는 쉼표로) 적어요&#10;예: 사과, 기린, 무지개, 소방관">${esc(spTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-sp="load">제시어 ${sp.pool?'다시 ':''}섞기</button><span>${sp.pool?`남은 제시어 ${left}개 / ${sp.pool.length}개`:'아직 제시어를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===spTeam?' on':''}" data-spt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}</button>`).join('')}</div>
@@ -1869,10 +1882,9 @@ function stuRelay(){const box=$('#sSpeed'),r=RL(),now=Date.now();let h,sig;
 
 /* ---------- 줄줄이 말해요 ---------- */
 const CH=()=>room.ch||{};
-let chSrc=store.get('dq-chSrc')||'__typed',chTyped=store.get('dq-chTyped')||'',chTeam=0,chGoal=(v=>v&&v!=='set'?v:'lap')(store.get('dq-chGoal')),chSec=3,chT=0;
-const CH_STARTER=["악기 이름","'리'로 끝나는 말","가수, 아이돌 이름","알 낳는 동물","전자기기","과자 이름","분식점 메뉴","포켓몬 종류","'사'로 끝나는 말","이름에 'ㅇ'이 들어가는 우리 반 친구","나라 이름","책 제목","짱구 캐릭터 이름","꽃 이름","'탕'이 들어가는 말","치킨 브랜드","아이스크림 종류","스포츠 종류","과일 이름","세 글자 단어","산리오 캐릭터","다리가 4개인 동물","새 종류","우리나라 지역","면 요리 종류","'장'으로 끝나는 말","이름에 'ㅅ'이 들어가는 우리 반 친구","라면 종류","야채 종류","곤충 이름","한 글자 단어"];
-function chAddStarter(){let x=SETS.find(y=>y.name==='줄줄이 말해요 주제 1');if(!x){x={id:rid(8),name:'줄줄이 말해요 주제 1',kind:'plain',grid:1,items:CH_STARTER.map(t=>({id:rid(6),text:t,ans:'',img:''}))};SETS.push(x);saveSets();toast('주제 31개를 문제 세트로 넣었어요')}else toast('이미 들어 있어요');chSrc=x.id;store.set('dq-chSrc',chSrc);$('#spBox').dataset.sig='';renderChain()}
-function chTopics(){if(chSrc==='__typed')return chTyped.split(/\n+/).map(w=>w.trim()).filter(Boolean).slice(0,100);const x=setOf(chSrc);return x?x.items.map(it=>String(it.text||it.ans||'').trim()).filter(Boolean):[]}
+let chSrc=store.get('dq-chSrc')||'bi-chain1',chTyped=store.get('dq-chTyped')||'',chTeam=0,chGoal=(v=>v&&v!=='set'?v:'lap')(store.get('dq-chGoal')),chSec=3,chT=0;
+BUILTIN.push({id:'bi-chain1',name:'줄줄이 말해요 주제',kind:'chain',builtin:1,items:null});const CH_STARTER=["악기 이름","'리'로 끝나는 말","가수, 아이돌 이름","알 낳는 동물","전자기기","과자 이름","분식점 메뉴","포켓몬 종류","'사'로 끝나는 말","이름에 'ㅇ'이 들어가는 우리 반 친구","나라 이름","책 제목","짱구 캐릭터 이름","꽃 이름","'탕'이 들어가는 말","치킨 브랜드","아이스크림 종류","스포츠 종류","과일 이름","세 글자 단어","산리오 캐릭터","다리가 4개인 동물","새 종류","우리나라 지역","면 요리 종류","'장'으로 끝나는 말","이름에 'ㅅ'이 들어가는 우리 반 친구","라면 종류","야채 종류","곤충 이름","한 글자 단어"];BUILTIN[0].items=CH_STARTER.map((t,k)=>({id:'b'+k,text:t,ans:'',img:''}));
+function chTopics(){if(chSrc==='__typed')return chTyped.split(/\n+/).map(w=>w.trim()).filter(Boolean).slice(0,100);const x=setAny(chSrc);return x?x.items.map(it=>String(it.text||it.ans||'').trim()).filter(Boolean):[]}
 const chT_=p=>typeof p==='string'?p:(p&&p.t)||'',chG_=p=>p&&typeof p==='object'&&p.g?+p.g:0;
 function chLoad(){const L=chTopics();if(!L.length){toast('주제를 먼저 넣어 주세요');return}api.update({chPool:spShuffle(L.slice()),chPos:0});SND.reveal();toast(`주제 ${L.length}개를 섞었어요`)}
 function chStart(){const pool=room.chPool||[],pos=room.chPos||0;if(pos>=pool.length){toast('남은 주제가 없어요. [주제 섞기]를 다시 눌러요');return}const mem=teamIds(chTeam);
@@ -1896,7 +1908,7 @@ function renderChain(){const box=$('#spBox'),c=CH(),n=N(),now=Date.now();box.hid
       <div class="sprow"><button class="spgo" data-ch="next">다음 팀 ▶</button><button class="spchip" data-ch="clear">기록 모두 지우기</button></div>`;return}
   const pool=room.chPool||[],left=Math.max(0,pool.length-(room.chPos||0)),mem=teamIds(chTeam);
   const sig=['chr',n,chTeam,chSrc,chGoal,chSec,left,pool.length,SETS.length,mem.length,Object.keys(room.chRes||{}).join(',')].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳"><option value="__typed">직접 입력</option>${SETS.map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>문제 세트: ${esc(x.name)} (${x.items.length})</option>`).join('')}</select><button class="spchip" data-ch="starter">📦 기본 주제 31개 넣기</button></div><p class="kdesc">문제 세트를 고르면 문제 칸에 적은 글이 주제가 돼요</p>
+  box.innerHTML=gkChips()+`<div class="sprow"><span>주제</span><select id="chSrc" aria-label="주제 가져올 곳">${BUILTIN.filter(x=>x.kind==='chain').map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>📦 기본: ${esc(x.name)} (${x.items.length})</option>`).join('')}${SETS.filter(x=>x.kind==='chain'||x.id===chSrc).map(x=>`<option value="${x.id}" ${x.id===chSrc?'selected':''}>✏️ ${esc(x.name)} (${x.items.length})</option>`).join('')}<option value="__typed" ${chSrc==='__typed'?'selected':''}>직접 입력</option></select></div><p class="kdesc">주제 세트는 [문제 세트]에서 종류를 '🎲 줄줄이 말해요 주제'로 골라 만들어요</p>
     ${chSrc==='__typed'?`<textarea id="chTyped" placeholder="주제를 한 줄에 하나씩 적어요&#10;예: 빨간색인 것&#10;바다에 사는 동물&#10;ㄱ으로 시작하는 과일">${esc(chTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-ch="load">주제 ${pool.length?'다시 ':''}섞기</button><span>${pool.length?`남은 주제 ${left}개 / ${pool.length}개 (팀마다 다른 주제가 나와요)`:'아직 주제를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===chTeam?' on':''}" data-cht="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}${(room.chRes||{})[i]?((room.chRes[i].ok)?' ⭕':' ❌'):''}</button>`).join('')}</div>
@@ -1911,7 +1923,7 @@ function chTickFn(){clearTimeout(chT);const c=CH(),el=$('#chTime');if(c.phase!==
   chT=setTimeout(chTickFn,100)}
 $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-ch],[data-cht],[data-chg],[data-chs]');if(!b||GK()!=='chain')return;A();const d=b.dataset;
   if(d.cht!=null){chTeam=+d.cht;renderChain();return}if(d.chg!=null){chGoal=d.chg;store.set('dq-chGoal',chGoal);renderChain();return}if(d.chs!=null){chSec=+d.chs;renderChain();return}
-  const a=d.ch;if(a==='starter'){chAddStarter();return}if(a==='load'){if($('#chTyped'))chTyped=$('#chTyped').value;chLoad()}else if(a==='start')chStart();else if(a==='ok')chAct(true);else if(a==='fail')chAct(false);
+  const a=d.ch;if(a==='load'){if($('#chTyped'))chTyped=$('#chTyped').value;chLoad()}else if(a==='start')chStart();else if(a==='ok')chAct(true);else if(a==='fail')chAct(false);
   else if(a==='next'){chTeam=((+CH().team||0)+1)%N();api.update({ch:null})}else if(a==='clear'){api.update({ch:null,chRes:null});toast('기록을 지웠어요')}});
 $('#spBox').addEventListener('change',e=>{if(e.target.id==='chSrc'){chSrc=e.target.value;store.set('dq-chSrc',chSrc);renderChain()}});
 $('#spBox').addEventListener('input',e=>{if(e.target.id==='chTyped'){chTyped=e.target.value;store.set('dq-chTyped',chTyped)}});
@@ -1948,7 +1960,7 @@ const ITEMOK={};let itemsTried=false;
 function loadItemImgs(){if(itemsTried)return;itemsTried=true;BITEMS.forEach(([k])=>{const im=new Image();im.onload=()=>{ITEMOK[k]=im.src;['bmBox','sBomb'].forEach(id=>{const b=document.getElementById(id);if(b)b.dataset.sig=''})};im.src='assets/items/'+k+'.webp'})}
 const bIc=k=>ITEMOK[k]?`<img class="bic" src="${ITEMOK[k]}" alt="">`:BI(k)[2];
 let bmSet='',bmHow='board',bmCnt={dbl:1,steal:1,swap:1,bomb:1,nuke:1,gift:1,again:1,blank:1},bmKeys=[];
-function bmSets(){return SETS.filter(x=>x.items.some(it=>it.ans||it.text))}
+function bmSets(){return SETS.filter(x=>!LISTK.includes(x.kind)&&x.items.some(it=>it.ans||it.text))}
 function bmStart(){const x=setOf(bmSet);if(!x){toast('문제 세트를 골라 주세요');return}const idx=x.items.map((it,k)=>(it.ans||it.text||it.img)?k:-1).filter(k=>k>=0).slice(0,30);if(idx.length<2){toast('문제가 2개 이상 있어야 해요');return}
   const n=idx.length;let items=[];for(const k in bmCnt)for(let i=0;i<bmCnt[k];i++)items.push(k);items=spShuffle(items).slice(0,n);const pts=['p10','p20','p30','p10','p20','p30','p50'];let j=0;while(items.length<n)items.push(pts[j++%pts.length]);
   api.update({bm:{phase:'pick',set:x.id,name:x.name,how:bmHow,cards:spShuffle(idx.slice()).map((q,k)=>({q,it:spShuffle(items)[0]})).map((c,k)=>({q:c.q,it:items[k]})),round:0,picker:null},evt:null});SND.reveal();toast('폭탄 게임 시작! 첫 번호는 선생님이 골라요')}
