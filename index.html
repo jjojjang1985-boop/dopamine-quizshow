@@ -446,6 +446,19 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .zoom{position:absolute;left:8px;bottom:6px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:14px;min-height:34px;padding:0 10px;z-index:2}
 #imgM .panel{text-align:center}
 #imgM img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#fff;border:3px solid var(--ink);border-radius:16px}
+
+/* ---- 발표 화면: 문제 세트·게임 중에는 그림과 문제를 화면 가득 ---- */
+body.present .setbar,body.present .acts{position:sticky;z-index:20}
+body.present .acts{bottom:0;margin:10px -12px 0;padding:8px 12px;min-height:0;background:linear-gradient(rgba(255,248,240,0),rgba(255,248,240,.96) 22%);}
+body.present .setbar{bottom:calc(var(--actsH,90px) + 4px)}
+body.present .qrow{display:none}
+body.present .st-label{margin-bottom:2px}
+body.present .stpic{margin:2px 0}
+body.present .pw img{height:max(220px,calc(100vh - var(--chrome,380px)));max-height:none;width:auto;max-width:100%;object-fit:contain}
+body.present .st-in:not(.haspic) .st-big{font-size:clamp(48px,min(8.5vw,14vh),150px)}
+body.present .st-in.haspic .st-big{font-size:clamp(30px,min(4.6vw,7vh),72px);margin:4px 0}
+body.present .rlpic img{height:max(220px,calc(100vh - 330px));max-height:none;width:auto;max-width:100%;object-fit:contain}
+body.present .sppic img{height:max(220px,calc(100vh - 330px))}
 </style>
   <div class="setbar" id="setBar" hidden></div>
   <div class="acts" id="acts"></div>
@@ -1473,6 +1486,7 @@ function hostRender(){
   renderSetBar();
   if(cheer&&Date.now()<cheer.until&&ph==='idle'){st.classList.add('cheer');Lb.textContent='정답!';B.textContent=cheer.text;U.textContent='다음 문제를 준비해요';if(cheer.img){PI.src=cheer.img;PI.hidden=false}}
   renderActs(mode,ph,s,g,n,solo);
+  try{presentSync()}catch(e){}
   /* 타이머 */
   const wkey=solo?g.wp:g.winner;
   if(mode==='buzzer'&&ph==='won'&&s.time>0){const end=Number(g.wonAt)||Date.now();ring(end+s.time*1000,s.time*1000,()=>{$('#stSub').textContent='시간 끝! 맞았는지 틀렸는지 골라 주세요'},'b'+g.round+'-'+wkey+'-'+Object.keys((solo?g.lp:g.locked)||{}).length)}
@@ -1725,7 +1739,22 @@ function goQ(i){const x=setOf(qcur.set);if(!x)return;i=Math.max(0,Math.min(x.ite
   mediaStop();u.media=null;if(x.kind==='song'||x.kind==='tts'){u.media={k:x.kind};u.q=x.kind==='song'?(it.text||''):'';u.pic=null;ttsPos=0}
   u.mc=null;if(x.kind==='mc'){const ch=(it.ch||[]).map(c=>String(c||'').trim());let last=ch.length;while(last>0&&!ch[last-1])last--;if(last>=2){u.mc=ch.slice(0,last).map(c=>c||'-');curAns=String((+it.cans||0)+1)}}
   api.update(u);$('#qIn').value=x.kind==='tts'?'':(it.text||'');qDraft=false;scrKey='';SND.pop();renderSetBar()}
-function endSet(){qcur={};store.set('dq-cur',qcur);curAns='';mediaStop();api.update({qs:null,pic:null,cho:null,mc:null,mcOk:null,media:null,q:''});$('#qIn').value='';renderSetBar()}
+function endSet(){qcur={};store.set('dq-cur',qcur);curAns='';mediaStop();api.update({qs:null,pic:null,cho:null,mc:null,mcOk:null,media:null,q:''});$('#qIn').value='';renderSetBar();presentSync()}
+/* 발표 화면 켜고 끄기 + 무대를 화면 맨 위로 */
+let presOn=false,presKey='';
+function presentSync(){if(document.body.dataset.view!=='host')return;const m=MODE(),g=GK();
+  const sp=room.sp||{},rl=room.rl||{},ch=room.ch||{},bm=room.bm||{};
+  const on=!!(room.qs&&setOf(qcur.set)&&(m==='buzzer'||m==='board'))||(m==='speed'&&((g==='relay'&&rl.phase==='run')||(g==='chain'&&ch.phase==='run')||((g==='speed'||g==='body'||g==='pic')&&sp.phase==='run')))||(m==='bomb'&&bm.phase&&bm.phase!=='setup');
+  document.body.classList.toggle('present',on);
+  $('#stIn')&&$('#stIn').classList.toggle('haspic',!$('#stPic').hidden);
+  const a=$('#acts');if(a)document.body.style.setProperty('--actsH',(a.offsetHeight||90)+'px');
+  const bar=$('#setBar');const dock=(a?a.offsetHeight:0)+(bar&&!bar.hidden?bar.offsetHeight+8:0);
+  /* 무대 안 그림 말고 차지하는 높이: 위쪽 여백·이름표 + 문제 글 + 아래 여백 + 아래 버튼들 */
+  const si=$('#stIn'),sp2=$('#stPic');if(on&&si){const rest=si.offsetHeight-(sp2.hidden?0:sp2.offsetHeight);document.body.style.setProperty('--chrome',Math.round(rest+56+dock)+'px')}
+  const key=on?[m,g,room.qs&&room.qs.name,room.qs&&room.qs.i].join('|'):'';if(on&&key!==presKey){presOn=false}presKey=key;
+  if(on&&!presOn){const st=$('#stage');setTimeout(()=>{const r=st.getBoundingClientRect();if(Math.abs(r.top)>4)scrollTo({top:scrollY+r.top-6,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},60)}
+  presOn=on}
+addEventListener('resize',()=>{try{presentSync()}catch(e){}});
 function renderSetBar(){const bar=$('#setBar'),x=setOf(qcur.set);if(!x||!room.qs){bar.hidden=true;return}bar.hidden=false;const p=room.pic,c=room.cho,i=qcur.i||0,k=x.kind;
   let tools='';
   if(p&&!p.all){if(k==='tiles')tools+=`<button class="go" data-pt="one">칸 하나 열기</button>`;if(k==='blur')tools+=`<button class="go" data-pt="clear">더 선명하게</button>`;if(k==='scratch')tools+=`<span class="n">그림을 문질러 지워요</span>`;tools+=`<button data-pt="all">다 보여 주기</button>`}
