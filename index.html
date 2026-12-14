@@ -163,6 +163,9 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .spcnt b{font-weight:400;font-size:clamp(70px,11vw,150px);line-height:1;color:var(--ok)}.spcnt small{font-size:clamp(20px,2.4vw,30px);opacity:.75}
 .sptime{font-size:clamp(60px,9vw,120px);line-height:1;color:var(--pinkD)}.sptime.low{animation:shake .5s infinite}
 .spword.w2{font-size:clamp(34px,min(5vw,9vh),76px)!important;text-wrap:balance}.spword.w3{font-size:clamp(28px,min(3.8vw,7vh),58px)!important;text-wrap:balance}
+.tpickT{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;width:100%}.tpickT>span{flex:1 1 100%;text-align:center;font-size:18px}.big.tw{background:#fff;color:var(--ink);border-left:16px solid var(--c);min-width:min(100%,180px)}.big.tw[disabled]{opacity:.4}
+.bmteach .spchip{font-size:clamp(20px,2.2vw,30px);min-height:64px;padding:0 1.1em}
+.spword.hid{font-size:clamp(26px,3vw,40px);border-style:solid;background:#f6eef2;color:#8a6f7d}.spword.peek{animation:ifPop .35s cubic-bezier(.2,1.7,.4,1) both;box-shadow:0 0 0 6px #ffd75a}
 .spword{font-size:clamp(40px,6.5vw,90px);line-height:1.1;background:#fff;border:5px dashed var(--ink);border-radius:24px;padding:.1em .6em;max-width:100%;overflow-wrap:anywhere}
 .spchip.gk{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 14px}.spchip.gk small{font-size:12px;opacity:.75}
 .cphead{font-size:clamp(20px,2.2vw,28px);gap:12px}.cphead img{height:52px}.cphead>b{font-weight:400}.cphead .now{background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:2px 16px}.cphead .now b{font-weight:400;color:var(--pinkD)}
@@ -487,6 +490,7 @@ body.present .stpic{margin:2px 0}
 body.present .pw img{height:max(220px,calc(100vh - var(--chrome,380px)));max-height:none;width:auto;max-width:100%;object-fit:contain}
 body.present .st-in:not(.haspic) .st-big{font-size:clamp(48px,min(8.5vw,14vh),150px)}
 body.present .st-in.haspic .st-big{font-size:clamp(30px,min(4.6vw,7vh),72px);margin:4px 0}
+body.present #bmBox .rlpic img{height:max(170px,calc(100vh - 480px))!important}
 body.present .rlpic img{height:max(220px,calc(100vh - 330px));max-height:none;width:auto;max-width:100%;object-fit:contain}
 body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 </style>
@@ -630,6 +634,8 @@ body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 
 <!-- ================= 학생 태블릿 화면 ================= -->
 <style>
+.cluev{min-height:90vh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;font-family:'Ssurround','Jua',sans-serif;color:var(--ink)}.cluev h2{font-size:clamp(30px,6vw,52px);margin:0}.cluev p{font-size:clamp(18px,3.4vw,26px);margin:0}.cluecd{font-size:clamp(90px,24vw,200px);color:var(--pinkD);line-height:1}.cluet{opacity:.75}
+.clueword{font-size:clamp(64px,16vw,170px);line-height:1.1;background:#fff;border:6px solid var(--ink);border-radius:30px;padding:.15em .5em;max-width:94vw;overflow-wrap:anywhere;text-wrap:balance}.clueword.w2{font-size:clamp(40px,9vw,96px)}.clueword.w3{font-size:clamp(30px,6.5vw,70px)}.clueword img{display:block;max-height:40vh;max-width:100%;margin:8px auto 0}
 #pvBar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:-12px calc(-1 * max(3vw,12px)) 10px;padding:8px 12px;background:#5b3f4e;color:#fff;font-size:16px}
 #pvBar b{background:#ffd75a;color:#5b3f4e;border-radius:999px;padding:1px 10px}
 #pvBar button{font:inherit;font-size:15px;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
@@ -722,6 +728,7 @@ body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 </style>
 <div id="scEd" hidden role="dialog" aria-label="점수 고치기"></div>
 <div id="introM" hidden role="dialog" aria-modal="true" aria-label="게임 방법"></div>
+<div id="clueM" class="ov" hidden role="dialog" aria-label="문제용 태블릿 연결"></div>
 <div id="sIntro" hidden aria-live="polite"></div>
 <main id="stu" class="view">
   <div id="pvBar" hidden></div>
@@ -1405,13 +1412,14 @@ function renderActs(mode,ph,s,g,n,solo){
   const total=solo?Math.max(onlineIds().length,sub):n;
   const anyOut=solo?Object.keys(g.lp||{}).length>0:range(n).some(lockOf(g));
   const allO=mode==='buzzer'&&anyOut&&allOut(g);
-  const key=[solo,REPM(),GK(),room.bkind,mode,ph,s.pts,mode==='board'&&ph==='open'?sub+'/'+total:'',anyOut,allO].join('|');if(key===actKey)return;
+  const noStu=false,L0=lockOf(g);const key=[solo,REPM(),GK(),room.bkind,mode,ph,s.pts,noStu,range(n).map(i=>L0(i)?1:0).join(''),mode==='board'&&ph==='open'?sub+'/'+total:'',anyOut,allO].join('|');if(key===actKey)return;
   const keep=$('#keyIn')?$('#keyIn').value:'';actKey=key;let h='',hint='';
   if(mode==='bomb'){$('#acts').innerHTML='';$('#hint').textContent='카드를 눌러 문제를 열어요';return}
   if(mode==='speed'){$('#acts').innerHTML='';$('#hint').textContent=GK()==='relay'?'Space: 맞음 · X: 틀림 · P: 패스':GK()==='chain'?'Space: 성공 · X: 실패':'Space: 맞음 · P: 패스';return}
   const who=solo?'학생':'팀';
   if(mode==='buzzer'){
     if(ph==='idle'&&allO){h=`<button class="big go" data-act="retry">다시 기회 주기 ${KB('R')}</button><button class="big rst" data-act="next">다음 문제 ${KB('Esc')}</button>`;hint=`모든 ${who}이 한 번씩 틀렸어요. 같은 문제로 모두에게 부저를 다시 열 수 있어요`}
+    else if((ph==='idle'||ph==='armed')&&noStu){h=`<div class="tpickT"><span>🙋 손을 먼저 든 팀을 눌러요</span>${range(n).map(i=>`<button class="big tw" data-act="tw" data-t="${i}" style="--c:${tm(i).color}" ${L0(i)?'disabled':''}>${esc(tm(i).name)}${L0(i)?' (쉬는 중)':''}</button>`).join('')}</div>`+(anyOut?`<button class="lnk" data-act="retry">쉬는 팀도 다시 기회 ${KB('R')}</button>`:'')+`<button class="lnk" data-act="next">다음 문제로 ${KB('Esc')}</button>`;hint='학생 접속 없이 선생님이 진행해요. 맞음/틀림을 누르면 점수가 들어가요'}
     else if(ph==='idle'){h=`<button class="big go" data-act="open">부저 열기 ${KB('Space')}</button>`+(anyOut?`<button class="lnk" data-act="retry">쉬는 ${who}도 다시 기회 ${KB('R')}</button><button class="lnk" data-act="next">다음 문제로 ${KB('Esc')}</button>`:'');hint='문제를 읽어 준 다음 부저를 열어요'}
     else if(ph==='armed'){h=`<div class="waitb">학생들이 누르기를 기다리는 중…</div>`+(anyOut?`<button class="lnk" data-act="retry">쉬는 ${who}도 다시 기회 ${KB('R')}</button>`:'')+`<button class="lnk" data-act="next">취소하고 다음 문제로 ${KB('Esc')}</button>`}
     else{h=`<button class="big ok" data-act="ok">맞았어요 +${s.pts} ${KB('Enter')}</button><button class="big no" data-act="no">틀렸어요 ${KB('Backspace')}</button>`;hint=`틀리면 그 ${who}은 쉬고 다른 ${who}에게 부저가 다시 열려요`}
@@ -1793,7 +1801,7 @@ function endSet(){qcur={};store.set('dq-cur',qcur);curAns='';mediaStop();api.upd
 const INTRO={
   buzzer:['🔔','부저 퀴즈',[['👂','문제를 잘 들어요'],['🔔','부저가 열리면 가장 먼저 누른 팀이 대답해요'],['⭕','맞히면 점수! 틀리면 다른 팀에게 기회가 가요']]],
   board:['📝','정답판 퀴즈',[['👀','문제를 보고 태블릿에 답을 써요'],['📮','[제출]을 누르면 답을 바꿀 수 없어요'],['🎉','선생님이 마감하면 정답 공개!']]],
-  speed:['⚡','스피드 퀴즈',[['📱','설명하는 친구만 태블릿에서 제시어를 봐요'],['🗣️','말로 설명하고 팀원이 맞혀요'],['🙅','제시어를 그대로 말하면 안 돼요! 어려우면 패스']]],
+  speed:['⚡','스피드 퀴즈',[['🔄','맞히는 친구들은 화면을 등지고 서요'],['🗣️','말로 설명하고 팀원이 맞혀요'],['🙅','제시어를 그대로 말하면 안 돼요! 어려우면 패스']]],
   body:['🤸','몸으로 말해요',[['🔄','맞히는 친구는 화면을 등지고 서요'],['🤸','팀원은 말없이 몸으로만 표현해요'],['🤫','소리 내면 안 돼요!']]],
   pic:['🖼️','그림 보고 말하기',[['🚶','줄을 서요'],['📢','팀원이 함께 질문을 읽어요'],['🖼️','그림이 나오면 맨 앞 친구가 대답하고 맨 뒤로!']]],
   relay:['👤','인물 릴레이',[['🖼️','사진이 나오면 차례인 친구가 이름을 말해요'],['⏭️','모르면 패스! (2번까지)'],['⏱️','다 맞히는 데 걸린 시간으로 순위를 정해요']]],
@@ -1932,9 +1940,9 @@ function picLoad(){if(!setOf(picSrc)){const o=SPD().src;picSrc=setOf(o)?o:((picS
   spImgs={};spAsk={};spIxN=seq.length;seq.forEach((o,k)=>{spImgs[k]=o.img;spAsk[k]=o.q});api.update({sp:{pool:seq.map(o=>o.w||'(그림)'),ix:seq.map(o=>o.k),pos:0,phase:'ready',src:picSrc,loop:true,n0:L.length}});SND.reveal();toast(`그림 ${L.length}장을 섞었어요. 시간 동안 계속 반복돼요`)}
 function spLoad(){if(GK()==='pic')return picLoad();const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc,loop:null}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
 function spDefaultBy(t){const on=teamIds(t);if(!on.length)return'';const k=(spRot[t]||0)%on.length;return on[k]}
-function spStart(){const k0=GK();if(SPD().pool&&!introSeen(k0)&&!store.get('dq-intro-off')&&$('#introM').hidden){withIntro(k0,spStart);return}const sp=SPD();if(!sp.pool||sp.pos>=sp.pool.length){toast('남은 제시어가 없어요. [제시어 다시 섞기]를 눌러요');return}const on=teamIds(spTeam);const by=GK()==='pic'||(spBy==='__none'&&spBody)?'':on.includes(spBy)?spBy:spDefaultBy(spTeam);if(!by&&!spBody){toast('이 팀에 들어온 학생이 없어요');return}
+function spStart(){const k0=GK();if(SPD().pool&&!introSeen(k0)&&!store.get('dq-intro-off')&&$('#introM').hidden){withIntro(k0,spStart);return}const sp=SPD();if(!sp.pool||sp.pos>=sp.pool.length){toast('남은 제시어가 없어요. [제시어 다시 섞기]를 눌러요');return}const on=teamIds(spTeam);const by='';const g0=GK(),clue=g0==='speed'&&spClue==='tab';
   if(by)spRot[spTeam]=(on.indexOf(by)+1)%on.length;const go=Date.now()+3200;
-  api.update({'sp/phase':'run','sp/body':spBody,'sp/show':spBody,'sp/team':spTeam,'sp/by':by||null,'sp/byName':by?nameOf(by):'','sp/go':go,'sp/end':go+spDur*1000,'sp/dur':spDur,'sp/per':spPer,'sp/cur':sp.pos,'sp/ok':null,'sp/pass':null,'sp/no':null,'sp/pmax':sp.loop&&picPass!=='inf'?+picPass:null,'sp/img':sp.loop?null:spImgs[sp.pos]||null,'sp/paid':null,'sp/stage':sp.loop?'ask':null,'sp/nth':1});SND.open()}
+  spPeek=0;api.update({'sp/phase':'run','sp/body':g0==='body','sp/clue':clue||null,'sp/show':!clue,'sp/team':spTeam,'sp/by':by||null,'sp/byName':by?nameOf(by):'','sp/go':go,'sp/end':go+spDur*1000,'sp/dur':spDur,'sp/per':spPer,'sp/cur':sp.pos,'sp/ok':null,'sp/pass':null,'sp/no':null,'sp/pmax':sp.loop&&picPass!=='inf'?+picPass:null,'sp/img':sp.loop?null:spImgs[sp.pos]||null,'sp/paid':null,'sp/stage':sp.loop?'ask':null,'sp/nth':1});SND.open()}
 function spMark(kind){return api.tx('sp',c=>{if(!c||c.phase!=='run'||Date.now()<(c.go||0)||Date.now()>(c.end||0)+400)return undefined;const w=c.pool&&c.pool[c.cur];if(w==null)return undefined;
   if(c.loop&&c.stage!=='pic')return undefined;const k=kind==='ok'?'ok':kind==='no'?'no':'pass';
   if(k==='pass'&&c.loop&&c.pmax!=null&&(c.pass||[]).length>=c.pmax)return undefined;
@@ -1945,7 +1953,7 @@ function spEnd(){api.tx('sp',c=>{if(!c||c.phase!=='run')return undefined;c.phase
 function spAward(){const sp=SPD();if(sp.phase!=='done'||sp.paid)return;const n=(sp.ok||[]).length,d=n*(+sp.per||0),t=+sp.team;if(!(t>=0&&t<N()))return;pushHist();
   api.update({['teams/'+t+'/score']:sc(t)+d,'sp/paid':true,evt:{id:rid(8),type:d?'ok':'board',teams:d?[t]:[],pts:d}})}
 function spNext(){spTeam=((+SPD().team||0)+1)%N();spBy=spBody?'__none':'';$('#spBox').dataset.sig='';if(SPD().loop){$('#spBox').dataset.sig='';picLoad();return}api.update({'sp/phase':'ready','sp/ok':null,'sp/pass':null,'sp/by':null,'sp/img':null,'sp/paid':null})}
-function gkChips(){const g=GK();return`<div class="sprow gkrow"><span>방식</span>${[['speed','스피드 퀴즈','설명하는 친구 태블릿에 제시어'],['body','몸으로 말해요','큰 화면에만 제시어'],['pic','그림 보고 말하기','질문 → 그림 · 시간 동안 계속 반복'],['relay','인물 릴레이','사진 보고 차례로 맞히기 · 스톱워치'],['chain','줄줄이 말해요','주제 보고 3초 안에 차례로']].map(k=>`<button class="spchip gk${k[0]===g?' on':''}" data-gk="${k[0]}" title="${k[2]}">${k[1]}<small>${k[2]}</small></button>`).join('')}</div>`}
+function gkChips(){const g=GK();return`<div class="sprow gkrow"><span>방식</span>${[['speed','스피드 퀴즈','말로 설명 · 큰 화면 또는 문제용 태블릿'],['body','몸으로 말해요','큰 화면에만 제시어'],['pic','그림 보고 말하기','질문 → 그림 · 시간 동안 계속 반복'],['relay','인물 릴레이','사진 보고 차례로 맞히기 · 스톱워치'],['chain','줄줄이 말해요','주제 보고 3초 안에 차례로']].map(k=>`<button class="spchip gk${k[0]===g?' on':''}" data-gk="${k[0]}" title="${k[2]}">${k[1]}<small>${k[2]}</small></button>`).join('')}</div>`}
 function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='chain')return renderChain();spBody=g==='body'||g==='pic';if(g==='pic'){const s0=SPD();if(s0.loop&&(!spImgs[s0.cur||0]||(Array.isArray(s0.ix)&&s0.ix.length!==spIxN)))picRestore(s0)}const box=$('#spBox'),sp=SPD(),n=N(),ph=sp.phase||'',now=Date.now();box.hidden=false;
   const t=tm(+sp.team||0),okN=(sp.ok||[]).length,psN=(sp.pass||[]).length,left=sp.pool?Math.max(0,sp.pool.length-(sp.pos||0)):0;
   if(ph==='run'&&sp.loop){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.no||[]).length+'|'+sp.cur+'|'+sp.stage+'|'+(spImgs[sp.cur]?1:0)+'|'+(now<sp.go?0:1);
@@ -1957,20 +1965,21 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
       ${sp.stage==='pic'&&now>=sp.go?`<div class="spbtns pbt"><button class="ok" data-sp="ok">⭕ 맞음 <small>Space</small></button><button class="no" data-sp="no">❌ 틀림 <small>X</small></button><button class="ps" data-sp="pass" ${sp.pmax!=null&&psN>=sp.pmax?'disabled':''}>⏭️ 패스 <small>P</small></button></div>`:''}
       </div></div>`}
     spTick();return}
-  if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(now<sp.go?0:1);
+  const peekOn=Date.now()<spPeek;if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(peekOn?1:0)+'|'+(now<sp.go?0:1);
     if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}${sp.byName?` · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName)}</b>`:''} ${sp.body?'몸으로 말해요!':'설명 중'}</span></div>
       ${sp.show?(now<sp.go?`<p class="st-sub">${sp.body?'맞히는 친구들은 화면을 등지고 서요!':'곧 시작해요'}</p>`:`<div class="spword${sp.body?' body':''}${wlen(sp.pool[sp.cur])}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`):''}
       <div class="sprun"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div></div>
-      ${sp.show?(sp.body&&now>=sp.go?'<p class="st-sub">🤐 말하지 않고 몸으로만!</p>':''):`<p class="st-sub">제시어는 설명하는 친구 태블릿에만 보여요</p>`}
+      ${!sp.show&&now>=sp.go?(peekOn?`<div class="spword peek${wlen(sp.pool[sp.cur])}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`:`<div class="spword hid">📱 제시어는 문제용 태블릿에!</div>`):''}
+      ${now>=sp.go?(sp.body?'<p class="st-sub">🤐 말하지 않고 몸으로만!</p>':'<p class="st-sub">🗣️ 말로 설명해요! 제시어를 그대로 말하면 안 돼요</p>'):''}
       <div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓</button><button class="ps" data-sp="pass">패스 →</button></div>
-      <div class="sprow">${sp.body?'':`<button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button>`}</div>`}
+      <div class="sprow">${!sp.show?`<button class="spchip" data-sp="peek">👀 정답 살짝 보기 <small>S</small></button>`:''}</div>`}
     spTick();return}
   if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.no||[]).length+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div>${sp.loop?`<div><small>틀림 ${(sp.no||[]).length}</small></div>`:''}<div><small>패스 ${psN}</small></div></div>
       <div class="splist">${sp.loop?(()=>{const c={},p={};(sp.ok||[]).forEach(w=>c[w]=(c[w]||0)+1);(sp.pass||[]).concat(sp.no||[]).forEach(w=>p[w]=(p[w]||0)+1);return Object.keys(c).map(w=>`<span>${esc(w)}${c[w]>1?' ×'+c[w]:''}</span>`).join('')+Object.keys(p).map(w=>`<span class="x">${esc(w)}${p[w]>1?' ×'+p[w]:''}</span>`).join('')})():(sp.ok||[]).map(w=>`<span>${esc(w)}</span>`).join('')+(sp.pass||[]).map(w=>`<span class="x">${esc(w)}</span>`).join('')}</div>
       <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button></div>`;return}
   /* 준비 */
-  const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+picSrc+'|'+picPass+'|'+(sp.loop?1:0)+'|'+(sp.src||'')+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+spClue+'|'+(clueLive()?1:0)+'|'+picSrc+'|'+picPass+'|'+(sp.loop?1:0)+'|'+(sp.src||'')+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
   if(g==='pic'){const ps=picSets();if(!setOf(picSrc)&&ps[0])picSrc=ps[0].id;const ready=sp.pool&&sp.loop&&sp.src===picSrc&&spImgs[0];
     box.innerHTML=gkChips()+`<div class="sprow"><span>그림 세트</span>${ps.length?`<select id="picSrc" aria-label="그림 세트">${ps.map(x=>`<option value="${x.id}" ${x.id===picSrc?'selected':''}>${esc(x.name)} (그림 ${x.items.filter(it=>it.img).length}장)</option>`).join('')}</select>`:'<span class="kdesc">[문제 세트]에서 사진을 넣은 세트를 먼저 만들어요</span>'}</div>
@@ -1985,20 +1994,29 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
     ${spSrc==='__typed'?`<textarea id="spTyped" placeholder="제시어를 줄마다 하나씩 (또는 쉼표로) 적어요&#10;예: 사과, 기린, 무지개, 소방관">${esc(spTyped)}</textarea>`:''}
     <div class="sprow"><button class="spchip" data-sp="load">제시어 ${sp.pool?'다시 ':''}섞기</button><span>${sp.pool?`남은 제시어 ${left}개 / ${sp.pool.length}개`:'아직 제시어를 섞지 않았어요'}</span></div>
     <div class="sprow"><span>차례</span>${range(n).map(i=>`<button class="spchip t${i===spTeam?' on':''}" data-spt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)}</button>`).join('')}</div>
-    <div class="sprow"><span>${spBody?'나올 친구':'설명할 친구'}</span><select id="spBy" aria-label="설명할 친구">${spBody?`<option value="__none" ${spBy==='__none'?'selected':''}>정하지 않음</option>`:''}${on.map(id=>`<option value="${id}" ${id===def&&spBy!=='__none'?'selected':''}>${esc(nameOf(id))}</option>`).join('')||(spBody?'':'<option value="">팀원이 없어요</option>')}</select></div>
+    ${g==='speed'?`<div class="sprow"><span>제시어 보이는 곳</span><button class="spchip${spClue!=='tab'?' on':''}" data-spc="big">📺 큰 화면 <small>(맞히는 친구는 화면을 등져요)</small></button><button class="spchip${spClue==='tab'?' on':''}" data-spc="tab">📱 문제용 태블릿</button></div>
+    ${spClue==='tab'?`<div class="sprow"><span>문제용 태블릿</span><b style="font-weight:400;color:${clueLive()?'var(--ok)':'var(--pinkD)'}">${clueLive()?'✓ 연결됐어요':'아직 연결 안 됨'}</b><button class="spchip" data-sp="clueqr">QR · 링크 보기</button></div><p class="kdesc">태블릿 한 대만 연결해서 모든 팀이 같이 써요. 설명하는 친구가 그 태블릿을 들고 설명해요. 큰 화면에는 제시어가 안 나와요 ([👀 살짝 보기]로 잠깐 보여 줄 수 있어요).</p>`:''}`:''}
     <div class="sprow"><span>시간</span>${[30,60,90,120].map(v=>`<button class="spchip${v===spDur?' on':''}" data-spd="${v}">${v}초</button>`).join('')}<span style="margin-left:10px">한 개당</span>${[1,2,5,10].map(v=>`<button class="spchip${v===spPer?' on':''}" data-spp="${v}">${v}점</button>`).join('')}</div>
     <button class="spgo" data-sp="start" ${sp.pool&&left?'':'disabled'}>${esc(tm(spTeam).name)} 시작!</button>`}
+let spClue=store.get('dq-spClue')||'big',spPeek=0;
+function speedPeek(){const sp=SPD();if(sp.phase!=='run'||sp.show||Date.now()<sp.go)return;spPeek=Date.now()+2500;SND.pop();renderSpeed();setTimeout(()=>{if(Date.now()>=spPeek)renderSpeed()},2600)}
+const clueLive=()=>Date.now()-(+room.clueAt||0)<25000;
+function clueQR(){const url=joinURL+'&clue=1',m=$('#clueM');m.innerHTML=`<div class="panel" style="text-align:center"><h3 style="margin-top:0">📱 문제용 태블릿 연결</h3><p class="kdesc">이 QR을 태블릿 한 대로 찍으면 그 태블릿이 문제용 태블릿이 돼요. 학생 명단에는 들어가지 않아요.</p><div id="clueQrBox" style="display:grid;place-items:center;margin:10px 0"></div><input class="fi" readonly value="${esc(url)}" style="width:100%;text-align:center"><div class="brow" style="margin-top:12px;justify-content:center"><button class="btn" id="clueCopy">링크 복사</button><button class="btn" id="clueOpen">이 컴퓨터에서 열어 보기</button><button class="btn hot" id="clueClose">닫기</button></div></div>`;
+  const im=qrImg(url,7);if(im)$('#clueQrBox').appendChild(im);m.hidden=false;
+  $('#clueCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(url).then(()=>toast('링크를 복사했어요'))};$('#clueOpen').onclick=()=>window.open(url,'_blank');$('#clueClose').onclick=()=>{m.hidden=true}}
+
 let spT=0;function spTick(){clearTimeout(spT);const sp=SPD(),el=$('#spTime');if(sp.phase!=='run'||!el)return;const now=Date.now();if(sp.loop&&GK()==='pic'&&!spImgs[sp.cur||0]&&setOf(sp.src)){renderSpeed();return}if(now>=sp.go&&$('#spBox').dataset.sig.endsWith('|0')){renderSpeed();return}
   if(now<sp.go){el.textContent=Math.ceil((sp.go-now)/1000);el.classList.remove('low')}else{const s=Math.ceil(Math.max(0,sp.end-now)/1000);el.textContent=s;el.classList.toggle('low',s<=5);if(s<=5&&s>0&&el.dataset.s!==String(s))SND.tick();el.dataset.s=s;if(now>=sp.end){SND.out();spEnd();return}}
   spT=setTimeout(spTick,200)}
-$('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-spt],[data-spd],[data-spp],[data-gk],[data-ppass]');if(!b)return;A();const d=b.dataset;
+$('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[data-spt],[data-spd],[data-spp],[data-gk],[data-ppass],[data-spc]');if(!b)return;A();const d=b.dataset;
+  if(d.spc){spClue=d.spc;store.set('dq-spClue',spClue);renderSpeed();return}
   if(d.gk){if(SPD().phase==='run'||(room.rl&&room.rl.phase==='run')||(room.ch&&room.ch.phase==='run')){toast('진행 중인 게임을 먼저 끝내 주세요');return}spBody=d.gk==='body';spBy=spBody?'__none':'';$('#spBox').dataset.sig='';const u={gk:d.gk};if((d.gk==='pic')!==!!SPD().loop)u.sp=null;api.update(u);return}
   if(GK()==='relay'||GK()==='chain')return;
 
   if(d.ppass!=null){picPass=d.ppass==='inf'?'inf':+d.ppass;store.set('dq-picPass',picPass);renderSpeed();return}
   if(d.spt!=null){spTeam=+d.spt;spBy=spBody?'__none':'';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
   const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
-  else if(a==='reveal')spReveal();else if(a==='no'){spMark('no');SND.no&&SND.no()}else if(a==='ok'){spMark('ok');SND.yay()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
+  else if(a==='peek')speedPeek();else if(a==='clueqr')clueQR();else if(a==='reveal')spReveal();else if(a==='no'){spMark('no');SND.no&&SND.no()}else if(a==='ok'){spMark('ok');SND.yay()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
   else if(a==='award')spAward();else if(a==='next')spNext();else if(a==='end'){$('#spBox').dataset.sig='';spTeam=0;api.update({sp:null});toast('게임을 끝냈어요. 처음 화면으로 돌아왔어요')}});
 $('#spBox').addEventListener('change',e=>{if(e.target.id==='picSrc'){picSrc=e.target.value;store.set('dq-picSrc',picSrc);renderSpeed();return}if(e.target.id==='spSrc'){spSrc=e.target.value;store.set('dq-spSrc',spSrc);renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
 $('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped'){spTyped=e.target.value;store.set('dq-spTyped',spTyped)}});
@@ -2146,10 +2164,10 @@ function stuSpeed(){if(GK()==='relay')return stuRelay();if(GK()==='chain')return
     if(sp.loop)h=my?`<h3>줄을 서서<br>큰 화면을 봐요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`:`<h3>${esc(t.name)} 차례예요</h3><p>큰 화면을 보고 응원해요 · 지금 ${okN}개 맞힘</p>`;
     else if(sp.body)h=isBy?`<h3>${cd?'준비!':'큰 화면을 보고<br>몸으로 설명해요!'}</h3><p>🤐 말하면 안 돼요. 맞힌 개수 ${okN}</p>`:my?`<h3>화면을 등지고<br>친구의 몸짓을 보고 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`:`<h3>${esc(t.name)} 차례예요</h3><p>🤫 정답을 말하지 말고 조용히 응원해요 · 지금 ${okN}개 맞힘</p>`;
     else if(isBy)h=cd?`<h3>준비! 내가 설명해요</h3><div class="sptime">${Math.ceil((sp.go-now)/1000)}</div><p>제시어를 말로 설명해요. 제시어를 직접 말하면 안 돼요!</p>`:`<h3>설명해요!</h3><div class="spword${wlen(sp.pool[sp.cur])}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div><div class="spbtns"><button class="ok" data-spm="ok">맞았어요 ✓</button><button class="ps" data-spm="pass">패스 →</button></div><p>맞힌 개수 ${okN}</p>`;
-    else if(my)h=`<h3>${esc(sp.byName||'친구')}의 설명을 듣고<br>큰 소리로 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`;
+    else if(my)h=`<h3>${sp.clue?'설명하는 친구의 말을 듣고':'화면을 등지고 친구 설명을 듣고'}<br>큰 소리로 맞혀요!</h3><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div></div>`;
     else h=`<h3>${esc(t.name)} 차례예요</h3><p>조용히 응원해요 · 지금 ${okN}개 맞힘</p>`}
   else if(ph==='done'){sig='done|'+okN+'|'+my;h=`<h3>${esc(t.name)} 끝!</h3><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div></div>`}
-  else{sig='ready';h=`<h3>스피드 퀴즈</h3><p>선생님이 차례를 정하고 있어요.<br>설명하는 친구 태블릿에만 제시어가 보여요!</p>`}
+  else{sig='ready';h=`<h3>스피드 퀴즈</h3><p>선생님이 차례를 정하고 있어요.<br>내 차례가 오면 앞으로 나가요!</p>`}
   if(sig!==sSpSig){sSpSig=sig;box.innerHTML=h}
   if(ph==='run'&&now<(sp.go||0)+200){clearTimeout(spT);spT=setTimeout(stuSpeed,250)}}
 $('#sSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spm]');if(!b)return;A();spMark(b.dataset.spm).then(ok=>{if(ok){if(b.dataset.spm==='ok'){SND.blip();vib(30)}else{SND.pop();vib(15)}}})});
@@ -2172,10 +2190,10 @@ function bmRepOf(t,round){const on=teamIds(t);return on.length?on[round%on.lengt
 function bmPick(k,who){return api.tx('bm',c=>{if(!c||c.phase!=='pick')return undefined;const cd=c.cards&&c.cards[k];if(!cd||cd.st)return undefined;if(who&&(!c.picker||c.picker.id!==who))return undefined;
   if(c.bonus!=null){c.cur=k;c.phase='bonus';c.reps=null;c.order=null;c.ans=null;c.judge=null;c.q=null;c.win=null;return c}
   const reps={};range(N()).forEach(t=>{const r=bmRepOf(t,c.round||0);if(r)reps[t]=r});c.cur=k;c.phase='q';c.reps=reps;c.order=null;c.ans=null;c.judge=null;c.q=null;c.win=null;c.tgt=null;return c})}
-function bmFillQ(){const b=BM();if(b.phase!=='q'||b.qk===b.cur)return;const x=setOf(b.set);if(!x)return;const cd=b.cards[b.cur],it=x.items[cd.q]||{};
+function bmFillQ(){const b=BM();if(b.phase!=='q'||b.qk===b.cur)return false;const x=setOf(b.set);if(!x)return false;const cd=b.cards[b.cur],it=x.items[cd.q]||{};
   const mc=x.kind==='mc'?(it.ch||[]).map(c=>String(c||'').trim()):null;let mcOk=null;if(mc){let L=mc.length;while(L>0&&!mc[L-1])L--;mc.length=L;mcOk=String((+it.cans||0)+1)}
   bmKeys=mc?[mcOk,norm(mc[+mcOk-1]||'')].map(norm).filter(Boolean):String(it.ans||'').split(',').map(norm).filter(Boolean);
-  api.update({'bm/qk':b.cur,'bm/q':{text:it.text||'',img:it.img||'',mc:mc&&mc.length>=2?mc.map(c=>c||'-'):null,kind:x.kind}});SND.open()}
+  api.update({'bm/qk':b.cur,'bm/q':{text:it.text||'',img:it.img||'',mc:mc&&mc.length>=2?mc.map(c=>c||'-'):null,kind:x.kind}});SND.open();return true}
 function bmKeysNow(){const b=BM(),x=setOf(b.set);if(!x||b.cur==null)return[];const it=x.items[b.cards[b.cur].q]||{};if(x.kind==='mc'){const n=String((+it.cans||0)+1);return[norm(n),norm((it.ch||[])[+it.cans||0]||'')].filter(Boolean)}return String(it.ans||'').split(',').map(norm).filter(Boolean)}
 function bmAnsText(){const b=BM(),x=setOf(b.set);if(!x||b.cur==null)return'';const it=x.items[b.cards[b.cur].q]||{};return x.kind==='mc'?((['①','②','③','④'][+it.cans||0])+' '+((it.ch||[])[+it.cans||0]||'')):(it.ans||'')}
 function bmJudgeAuto(){const b=BM();if(b.how!=='board')return{};const K=bmKeysNow(),J={};(b.order||[]).forEach(t=>{const a=(b.ans||{})[t];J[t]=!!(a&&K.includes(norm(a.text)))});return J}
@@ -2237,7 +2255,7 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
     const sig=['bs',bmSet,bmHow,JSON.stringify(bmCnt),sets.length,cnt].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임</span></div>
       <div class="sprow"><span>문제 세트</span><select id="bmSet" aria-label="문제 세트">${sets.map(y=>`<option value="${y.id}" ${y.id===bmSet?'selected':''}>${esc(y.name)} (${y.items.length}문제)</option>`).join('')||'<option value="">문제 세트를 먼저 만들어 주세요</option>'}</select><span>카드 ${cnt}장</span></div>
-      <div class="sprow"><span>답하는 방법</span><button class="spchip${bmHow==='board'?' on':''}" data-bmh="board">정답판 (먼저 낸 정답이 이김)</button><button class="spchip${bmHow==='buzzer'?' on':''}" data-bmh="buzzer">부저 (먼저 누른 사람이 답)</button></div>
+      <div class="sprow"><span>답하는 방법</span><button class="spchip${bmHow==='board'?' on':''}" data-bmh="board">정답판 (먼저 낸 정답이 이김)</button><button class="spchip${bmHow==='buzzer'?' on':''}" data-bmh="buzzer">부저 (먼저 누른 사람이 답)</button><button class="spchip${bmHow==='teacher'?' on':''}" data-bmh="teacher">🧑‍🏫 선생님 진행 (접속 없이)</button></div>
       <div class="bmitems">${BITEMS.filter(i=>i[0][0]!=='p').map(i=>`<div class="bmit"><span>${bIc(i[0])} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 줄이기">−</button><b>${bmCnt[i[0]]||0}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 늘리기">+</button></div>`).join('')}</div>
       <p class="kdesc">아이템 ${sp}개 + 나머지 ${Math.max(0,cnt-sp)}장은 점수 카드(🍬+10 🍭+20 🍫+30 🎂+50)로 채워서 무작위로 섞어요${sp>cnt?' · ⚠️ 아이템이 카드보다 많아요':''}</p>
       <p class="kdesc">각 팀의 같은 순서 학생끼리 대결해요 (1번끼리 → 2번끼리 …). 맞힌 팀이 카드를 열고, 그 팀의 다음 학생이 다음 번호를 골라요.</p>
@@ -2249,13 +2267,14 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
   if(b.phase==='bonus'){if(bmBonusK!==b.cur){bmBonusK=b.cur;setTimeout(()=>bmDecide(+b.bonus,true),400)}return}
   if(b.phase==='pick'){const sig=['bp',b.round,JSON.stringify(cards.map(c=>c.st||'')),pk?pk.id:''].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sprow cphead"><b>💣 ${esc(b.name)}</b><span class="now">${pTxt}</span></div>${grid}<p class="kdesc">카드를 누르면 문제가 나와요${pk?' · 선생님이 대신 눌러도 돼요':''}</p>`;return}
-  if(b.phase==='q'){bmFillQ();const q=b.q||{},ord=b.order||[],J={...bmJudgeAuto(),...(b.judge||{})};const sig=['bq',b.cur,b.qk,ord.join(','),JSON.stringify(b.ans||{}),JSON.stringify(b.judge||{})].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  if(b.phase==='q'){if(bmFillQ()&&!(BM().q&&BM().qk===b.cur))return;const q=BM().q||{},ord=b.order||[],J={...bmJudgeAuto(),...(b.judge||{})};const sig=['bq',b.cur,b.qk,(q.text||'')+(q.img?q.img.length:0)+(q.mc?1:0),ord.join(','),JSON.stringify(b.ans||{}),JSON.stringify(b.judge||{})].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     const list=ord.map((t,i)=>{const a=(b.ans||{})[t],ok=J[t];return`<button class="bmsub ${ok===true?'ok':ok===false?'no':''}" data-bmj="${t}" style="--c:${tm(+t).color}"><b>${i+1}</b><span>${esc(tm(+t).name)} · ${esc(nameOf((b.reps||{})[t]))}</span>${b.how==='board'?`<em>${esc(a?(q.mc&&/^[1-4]$/.test(a.text)?['①','②','③','④'][+a.text-1]+' '+(q.mc[+a.text-1]||''):a.text):'')}</em>`:''}<i>${ok===true?'⭕':ok===false?'❌':''}</i></button>`}).join('');
     const firstOk=ord.find(t=>J[t]===true),curB=b.how==='buzzer'?ord.find(t=>J[t]==null):null;
     box.innerHTML=`<div class="sprow cphead"><b>${b.cur+1}번 문제</b>${repsTxt}</div>
       ${q.img?`<div class="rlpic"><img src="${q.img}" alt="문제 그림"></div>`:''}${q.text?`<div class="st-big q bmq">${esc(q.text)}</div>`:''}
       ${q.mc?`<div class="mcg">${q.mc.map((c,k)=>`<div class="mco"><i>${['①','②','③','④'][k]}</i><span>${esc(c)}</span></div>`).join('')}</div>`:''}
-      <div class="bmsubs">${list||`<p class="st-sub">${b.how==='board'?'대표들이 태블릿에 답을 내면 낸 순서대로 여기에 나와요':'대표들이 태블릿에서 부저를 누르면 순서대로 나와요'}</p>`}</div>
+      ${b.how==='teacher'?`<p class="st-sub">맞힌 팀을 눌러요</p><div class="sprow bmteach">${range(N()).map(i=>`<button class="spchip t" data-bm="bok" data-t="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} ⭕</button>`).join('')}</div>`:''}
+      <div class="bmsubs"${b.how==='teacher'?' hidden':''}>${list||`<p class="st-sub">${b.how==='board'?'대표들이 태블릿에 답을 내면 낸 순서대로 여기에 나와요':'대표들이 태블릿에서 부저를 누르면 순서대로 나와요'}</p>`}</div>
       <div class="sprow">${b.how==='buzzer'&&curB!=null?`<button class="spgo" data-bm="bok" data-t="${curB}">${esc(tm(+curB).name)} 맞음 ⭕</button><button class="spchip" data-bm="bno" data-t="${curB}">틀림 ❌ (다음 사람)</button>`:''}
         ${b.how==='board'?`<button class="spgo" data-bm="decide" ${ord.length?'':'disabled'}>${firstOk!=null?`${esc(tm(+firstOk).name)} 승리! 카드 열기`:'결과 확인'}</button>`:''}
         <button class="spchip" data-bm="none">아무도 못 맞힘</button><button class="spchip ans" data-bm="peek">정답 보기</button></div>
@@ -2280,7 +2299,7 @@ $('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[d
 $('#bmBox').addEventListener('change',e=>{if(e.target.id==='bmSet'){bmSet=e.target.value;renderBomb()}});
 /* 학생 화면 */
 let sBmSig='';
-function stuBomb(){loadItemImgs();const box=$('#sBomb'),b=BM(),t=me.team;let h,sig;
+function stuBomb(){loadItemImgs();const box=$('#sBomb'),b=BM(),t=me.team;let h,sig;if(b.how==='teacher'&&b.phase==='q'){const s2='bt'+b.cur;if(box.dataset.sig!==s2){box.dataset.sig=s2;box.innerHTML=`<h3>${b.cur+1}번 문제</h3><p>큰 화면을 보고 손을 들어 대답해요!</p>`}return}
   const isRep=b.reps&&b.reps[t]===me.id,isPick=b.picker&&b.picker.id===me.id,q=b.q||{},mine=(b.ans||{})[t],inOrd=(b.order||[]).indexOf(t);
   if(b.phase==='pick'){sig=['p',b.round,isPick,JSON.stringify((b.cards||[]).map(c=>c.st||''))].join('|');
     h=isPick?`<h3 class="myturn">내가 번호를 골라요!</h3><div class="bmgrid sm">${(b.cards||[]).map((c,k)=>c.st?`<div class="bmc ${c.st}">${c.st==='open'?bIc(c.it):k+1}</div>`:`<button class="bmc" data-sbk="${k}">${k+1}</button>`).join('')}</div>`:`<h3>${b.picker?esc(tm(+b.picker.t).name)+' '+esc(nameOf(b.picker.id))+'이(가) 번호를 골라요':'선생님이 번호를 골라요'}</h3><p>다음 대결: ${b.reps?'':''}각 팀 ${(b.round||0)+1}번째 친구들</p>`}
@@ -2368,7 +2387,7 @@ for(const id of['#setup','#qrM','#rosterM','#imgM'])$(id).addEventListener('clic
 
 /* --- 교사 버튼·키보드 --- */
 const ACT={retry:retryAll,open:openBuzz,ok:correct,no:wrong,next:nextQ,bopen:openBoard,bclose:closeBoard,auto:autoGrade,award,kindT:()=>api.update({bkind:'text'}),kindD:()=>api.update({bkind:'draw'})};
-$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){A();ACT[b.dataset.act]()}});
+$('#acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;A();if(b.dataset.act==='tw'){const t=+b.dataset.t,g=G();if(lockOf(g)(t))return;api.update({'g/phase':'won','g/winner':t,'g/by':null,'g/wonAt':Date.now()});SND.buzz();return}ACT[b.dataset.act]()});
 $('#acts').addEventListener('keydown',e=>{if(e.target.id==='keyIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();autoGrade()}});
 $('#mB').onclick=()=>setMode('buzzer');$('#mA').onclick=()=>setMode('board');$('#mS').onclick=()=>{if(PLAY()==='solo'){toast('스피드 퀴즈는 팀전에서 해요');return}setMode('speed')};$('#mX').onclick=()=>{if(PLAY()==='solo'){toast('폭탄 게임은 팀전에서 해요');return}setMode('bomb')};
 $('#bLink').onclick=()=>{const on=!linkOn();api.update({'set/link':on});toast(on?'켜졌어요! 부저는 맞힌 점수 그대로, 정답판은 팀에서 맞힌 비율만큼 팀 점수에 더해져요':'꺼졌어요. 개인 점수만 쌓여요')};
@@ -2437,7 +2456,7 @@ addEventListener('keydown',e=>{
   if(m==='bomb')return;
   if(m==='speed'&&GK()==='relay'){const r=RL();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(r.phase==='run')rlAct('ok');else if(r.phase!=='done'){const b=document.querySelector('[data-rl=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX')rlAct('no');else if(e.code==='KeyP')rlAct('pass');return}
   if(m==='speed'&&GK()==='chain'){const c=CH();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(c.phase==='run')chAct(true);else if(c.phase!=='done'){const b=document.querySelector('[data-ch=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX'&&c.phase==='run')chAct(false);return}
-  if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'&&sp.loop&&sp.stage==='ask')spReveal();else if(sp.phase==='run'){if(sp.loop&&Date.now()<sp.go)return;spMark('ok');SND.yay()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}else if(e.code==='KeyX'&&sp.phase==='run'&&sp.loop){spMark('no');SND.no&&SND.no()}return}
+  if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'&&sp.loop&&sp.stage==='ask')spReveal();else if(sp.phase==='run'){if(sp.loop&&Date.now()<sp.go)return;spMark('ok');SND.yay()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}else if(e.code==='KeyS'&&sp.phase==='run'&&!sp.show&&!sp.loop){speedPeek()}else if(e.code==='KeyX'&&sp.phase==='run'&&sp.loop){spMark('no');SND.no&&SND.no()}return}
   if(e.code==='Space'){e.preventDefault();m==='buzzer'?openBuzz():openBoard()}
   else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(m==='buzzer')correct();else ph==='open'?closeBoard():award()}
   else if(e.code==='Backspace'){if(m==='buzzer'){e.preventDefault();wrong()}}
@@ -2459,7 +2478,7 @@ $('#bDemo').onclick=()=>{store.set('dq-host',{code:rid(),local:true});startHost(
 /* =====================================================================
    학생 태블릿 화면
    ===================================================================== */
-const PREVIEW=qs.get('preview')==='1';
+const PREVIEW=qs.get('preview')==='1',CLUE=qs.get('clue')==='1';
 let meStore=null;const saveMe=()=>{if(PREVIEW)return;try{meStore.setItem('dq-me-'+code,JSON.stringify(me))}catch(e){}};
 function pvRender(){const b=$('#pvBar');if(!PREVIEW||!room.teams){b.hidden=true;return}b.hidden=false;const n=N(),noTeams=STYLE()==='solo';if(me.team>=n)me.team=0;
   const sig=n+'|'+noTeams+'|'+me.team+'|'+range(n).map(i=>tm(i).name).join(',');if(b.dataset.sig===sig)return;b.dataset.sig=sig;
@@ -2475,12 +2494,21 @@ async function startStudent(){
   me=me||{id:rid(12),name:'',team:null};saveMe();
   $('#nmIn').value=me.name||'';
   try{api=await makeApi(cfg,code,isLocal)}catch(e){$('#sWait').textContent='연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
+  if(CLUE){const no=()=>Promise.resolve(),up=api.update.bind(api);api=Object.assign({},api,{update:u=>u&&Object.keys(u).length===1&&'clueAt' in u?up(u):Promise.resolve(),tx:no,presence:no,vput:no});me={id:'__clue',name:'문제용',team:0,joined:true};const hb=()=>api.update({clueAt:Date.now()});hb();setInterval(hb,10000)}
   if(PREVIEW){/* 미리보기: 보기만 하고 방에는 아무것도 쓰지 않아요 */const no=()=>Promise.resolve();api=Object.assign({},api,{update:no,tx:no,presence:no,vput:no});me={id:'__preview',name:'미리보기',team:0,joined:true}}
   api.conn(ok=>{net(ok);if(ok&&sent&&me.team!=null)api.presence(me.id,{name:me.name||'',team:me.team})});
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   api.sub((r,err)=>{if(err){$('#sWait').textContent='방에 들어갈 수 없어요. 선생님께 알려 주세요.';return}room=r||{};stuRender()});
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvt]');if(!b||!PREVIEW)return;me.team=+b.dataset.pvt;lastState='';shownScore=null;joinSig='';stuRender()});
+function clueRender(){let el=$('#clueV');if(!el){el=document.createElement('div');el.id='clueV';el.className='cluev';$('#stu').appendChild(el)}
+  ['#sWait','#sJoin','#sMain','#pvBar'].forEach(q=>{const x=$(q);if(x)x.hidden=true});const sin=document.querySelector('#stu .sin');if(sin)sin.style.display='none';const sp=room.sp||{},now=Date.now(),t=tm(+sp.team||0);
+  let h;if(!room.teams)h='<p>선생님 화면을 기다리는 중…</p>';
+  else if(MODE()==='speed'&&GK()==='speed'&&sp.phase==='run'&&sp.clue){if(now<sp.go){h=`<h2>${esc(t.name)} 준비!</h2><div class="cluecd">${Math.ceil((sp.go-now)/1000)}</div><p>설명하는 친구가 태블릿을 들어요</p>`;setTimeout(clueRender,250)}
+    else h=`<p class="cluet">${esc(t.name)} · 설명해요!</p><div class="clueword${wlen(sp.pool&&sp.pool[sp.cur])}">${esc((sp.pool||[])[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div><p>🗣️ 제시어를 그대로 말하면 안 돼요 · 맞힘 ${(sp.ok||[]).length}</p>`}
+  else if(sp.phase==='done'&&sp.clue)h=`<h2>${esc(t.name)} 끝!</h2><p>${(sp.ok||[]).length}개 맞혔어요. 다음 팀에게 태블릿을 넘겨요</p>`;
+  else h='<h2>📱 문제용 태블릿</h2><p>선생님이 스피드 퀴즈를 시작하면<br>여기에 제시어가 크게 나와요</p>';
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 let sRepWas='',finArm=0,overArm=0;
 let shOn=false,shHeld=false,shPend={},shSig='',shTT=0;
 const shHold=()=>shOn&&me.team!=null&&shOf(me.team).pen===me.id&&!shOf(me.team).fin;
@@ -2499,6 +2527,7 @@ function shStrokes(sh,force){const L=shStrokeList(sh),keys=L.map(x=>x.key);for(c
 let lastStyle='',sent=false,joinSig='',sPrev=null,lastState='',shownScore=null,petSrc='';
 function setPet(src){if(src===petSrc)return;petSrc=src;for(const el of[$('#bzPet'),$('#sPetS')]){if(src){el.src=src;el.hidden=false}else{el.removeAttribute('src');el.hidden=true}}}
 function stuRender(){
+  if(CLUE){clueRender();return}
   try{stuIntro()}catch(e){}
   pvRender();
   if(!room.teams){$('#sWait').hidden=false;$('#sWait').textContent='선생님 화면을 기다리는 중… 선생님 화면이 켜져 있는지 확인해 주세요.';$('#sJoin').hidden=true;$('#sMain').hidden=true;return}
