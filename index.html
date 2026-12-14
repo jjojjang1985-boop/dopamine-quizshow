@@ -488,6 +488,14 @@ body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 .team.lead .crown{display:block}
 .card{position:relative;z-index:2;width:100%;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 40%,#fff) 0 22px,var(--ink) 22px 26px,var(--c) 26px);border:4px solid var(--ink);border-radius:18px 18px 26px 26px;box-shadow:0 8px 0 var(--ink),0 18px 18px rgba(91,63,78,.25);padding:34px 12px 12px;text-align:center}
 .tname{display:inline-block;max-width:100%;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:1px 14px;font-size:clamp(19px,1.9vw,24px);line-height:1.25;overflow-wrap:anywhere}
+.tscore.ed{cursor:pointer}.tscore.ed:hover{outline:3px dashed #ffd75a;outline-offset:2px}
+#scEd{position:fixed;z-index:80;width:min(330px,92vw);background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink),0 18px 40px rgba(0,0,0,.25);padding:12px 14px;color:var(--ink)}
+#scEd h4{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:6px}#scEd h4 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+#scEd input{width:100%;font:inherit;font-size:40px;text-align:center;border:3px solid var(--ink);border-radius:14px;padding:4px 8px;font-variant-numeric:tabular-nums}
+#scEd .q{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0}
+#scEd .q button,#scEd .r button{font:inherit;font-size:16px;min-height:40px;border:2px solid var(--ink);border-radius:12px;background:#fff8fb;color:var(--ink);cursor:pointer;padding:0 4px}
+#scEd .r{display:flex;gap:6px}#scEd .r button{flex:1}#scEd .r .ok{background:var(--ok);color:#fff;border-color:var(--ink)}
+#scEd small{display:block;text-align:center;opacity:.6;font-size:13px;margin-top:6px}
 .tscore{display:block;width:fit-content;min-width:66%;margin:10px auto 8px;background:radial-gradient(circle,rgba(255,255,255,.07) 0 1.5px,transparent 2px) 0 0/7px 7px,#3a2742;color:#ffe58a;border:4px solid var(--ink);border-radius:16px;padding:4px 18px 2px;font-size:clamp(48px,5.6vw,76px);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,214,90,.85),0 0 3px #fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
 .trep{position:relative;z-index:3;margin-top:6px;width:100%;font:inherit;font-size:16px;line-height:1.2;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:999px;min-height:40px;padding:3px 10px;display:flex;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere;cursor:pointer}
 .trep b{font-weight:400;font-size:13px;background:var(--gold);border:2px solid var(--ink);border-radius:999px;padding:0 7px;flex:none}
@@ -686,6 +694,7 @@ body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 .tpick small{display:block;font-size:14px;opacity:.75}
 .swait{margin:auto;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:24px;font-size:22px}
 </style>
+<div id="scEd" hidden role="dialog" aria-label="점수 고치기"></div>
 <main id="stu" class="view">
   <div id="pvBar" hidden></div>
   <div class="sin">
@@ -1399,7 +1408,7 @@ function renderSolo(g,ph,mode){
   if(sig===soloSig)return;soloSig=sig;
   const top=list.slice(0,3);
   $('#podium').innerHTML=[0,1,2].map(k=>{const p=top[k];if(!p)return`<div class="pod p${k+1} empty" style="--c:#efe6ee"><div class="ppet"></div><div class="pedestal"><b class="rk">${k+1}</b><div class="tname">빈자리</div><div class="tscore">-</div></div></div>`;
-    const c=st(p.id),r=rk(p)||k+1;return`<div class="pod p${k+1} ${c}" id="pc-${p.id}" style="--c:${p.color}"><div class="ppet">${p.img?`<img src="${p.img}" alt="">`:''}${r===1&&p.score>0?CROWN:''}</div><div class="pedestal"><span class="tag">${tagTxt(c)}</span><b class="rk">${r}</b><div class="tname">${esc(p.name)}</div>${tmTag(p.id)}<div class="tscore" id="ps-${p.id}">${p.score}</div><div class="tadj"><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button></div></div></div>`}).join('');
+    const c=st(p.id),r=rk(p)||k+1;return`<div class="pod p${k+1} ${c}" id="pc-${p.id}" style="--c:${p.color}"><div class="ppet">${p.img?`<img src="${p.img}" alt="">`:''}${r===1&&p.score>0?CROWN:''}</div><div class="pedestal"><span class="tag">${tagTxt(c)}</span><b class="rk">${r}</b><div class="tname">${esc(p.name)}</div>${tmTag(p.id)}<div class="tscore ed" id="ps-${p.id}" data-scp="${p.id}" title="눌러서 점수 고치기">${p.score}</div><div class="tadj"><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button></div></div></div>`}).join('');
   const rest=list.slice(3);
   $('#plh').textContent=list.length?(rest.length?'':''):'학생들이 QR로 들어오면 여기에 한 명씩 나타나요';
   $('#plist').innerHTML=rest.map(p=>{const c=st(p.id);return`<div class="pc ${c}" id="pc-${p.id}" style="--c:${p.color}"><span class="tag">${tagTxt(c)}</span><b class="rk">${rk(p)?rk(p)+'위':'-'}</b>${p.img?`<img src="${p.img}" alt="">`:''}<span class="pn">${esc(p.name)}${tmTag(p.id)}</span><b class="ps" id="ps-${p.id}">${p.score}</b><span class="pa"><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button></span></div>`}).join('');
@@ -1427,7 +1436,7 @@ function hostRender(){
     $('#teams').innerHTML=range(n).map(i=>{const t=tm(i);return`<div class="team" id="tm${i}" style="--c:${t.color}">
       <div class="card"><span class="badge">제출 완료</span>
         <div class="tname">${esc(t.name)}</div>
-        <div class="tscore" id="sc${i}">${t.score}</div>
+        <div class="tscore ed" id="sc${i}" data-sce="${i}" title="눌러서 점수 고치기">${t.score}</div>
         <div class="tmem" id="mem${i}"></div><button class="trep" id="rep${i}" data-rep="${i}" hidden></button>
         <div class="tadj"><button data-a="dec" data-i="${i}" aria-label="${esc(t.name)} 점수 빼기">−</button><button data-a="inc" data-i="${i}" aria-label="${esc(t.name)} 점수 더하기">+</button></div>
       </div><div class="pet">${t.img?`<img src="${t.img}" alt="${esc(t.name)} 캐릭터">`:`<button class="add" data-up="${i}">캐릭터<br>넣기</button>`}${CROWN}</div><i class="sp">✦</i><i class="sp">✦</i><i class="sp">✧</i><i class="sp">✦</i></div>`}).join('');
@@ -1851,7 +1860,7 @@ function spWords(){if(spSrc==='__typed')return spTyped.split(/[\n,\t]+/).map(w=>
 function spShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const picList=x=>x?x.items.filter(it=>it.img).map((it,k)=>({w:String(it.ans||'').trim(),img:it.img,q:String(it.text||'').trim(),k})):[];
 function picRestore(sp){if(!sp.loop||!Array.isArray(sp.ix))return;const L=picList(setOf(sp.src));if(!L.length)return;sp.ix.forEach((k,j)=>{const o=L[k];if(o){spImgs[j]=o.img;spAsk[j]=o.q}})}
-function picLoad(){const x=setOf(picSrc);const L=picList(x);if(!L.length){toast('그림이 들어 있는 문제 세트를 골라 주세요');return}
+function picLoad(){if(!setOf(picSrc)){const o=SPD().src;picSrc=setOf(o)?o:((picSets()[0]||{}).id||'')}const x=setOf(picSrc);const L=picList(x);if(!L.length){toast('그림이 들어 있는 문제 세트를 골라 주세요');return}
   const seq=[];while(seq.length<300){const r=spShuffle(L.slice());if(seq.length&&r.length>1&&r[0]===seq[seq.length-1])r.push(r.shift());seq.push(...r)}
   spImgs={};spAsk={};seq.forEach((o,k)=>{spImgs[k]=o.img;spAsk[k]=o.q});api.update({sp:{pool:seq.map(o=>o.w||'(그림)'),ix:seq.map(o=>o.k),pos:0,phase:'ready',src:picSrc,loop:true,n0:L.length}});SND.reveal();toast(`그림 ${L.length}장을 섞었어요. 시간 동안 계속 반복돼요`)}
 function spLoad(){if(GK()==='pic')return picLoad();const L=spShuffle(spWords());if(!L.length){toast('제시어를 먼저 넣어 주세요');return}spImgs={};L.forEach((o,k)=>{if(o.img)spImgs[k]=o.img});api.update({sp:{pool:L.map(o=>o.w||'(그림)'),pos:0,phase:'ready',src:spSrc,loop:null}});SND.reveal();toast(`제시어 ${L.length}개를 섞었어요`)}
@@ -1888,7 +1897,7 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
   if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
       <div class="splist">${sp.loop?(()=>{const c={},p={};(sp.ok||[]).forEach(w=>c[w]=(c[w]||0)+1);(sp.pass||[]).forEach(w=>p[w]=(p[w]||0)+1);return Object.keys(c).map(w=>`<span>${esc(w)}${c[w]>1?' ×'+c[w]:''}</span>`).join('')+Object.keys(p).map(w=>`<span class="x">${esc(w)}${p[w]>1?' ×'+p[w]:''}</span>`).join('')})():(sp.ok||[]).map(w=>`<span>${esc(w)}</span>`).join('')+(sp.pass||[]).map(w=>`<span class="x">${esc(w)}</span>`).join('')}</div>
-      <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button></div>`;return}
+      <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button><button class="spchip" data-sp="end">게임 끝내기</button></div>`;return}
   /* 준비 */
   const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+picSrc+'|'+(sp.loop?1:0)+'|'+(sp.src||'')+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
@@ -1917,7 +1926,7 @@ $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[da
   if(d.spt!=null){spTeam=+d.spt;spBy=spBody?'__none':'';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
   const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
   else if(a==='reveal')spReveal();else if(a==='ok'){spMark('ok');SND.blip()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
-  else if(a==='award')spAward();else if(a==='next')spNext()});
+  else if(a==='award')spAward();else if(a==='next')spNext();else if(a==='end'){$('#spBox').dataset.sig='';spTeam=0;api.update({sp:null});toast('게임을 끝냈어요. 처음 화면으로 돌아왔어요')}});
 $('#spBox').addEventListener('change',e=>{if(e.target.id==='picSrc'){picSrc=e.target.value;store.set('dq-picSrc',picSrc);renderSpeed();return}if(e.target.id==='spSrc'){spSrc=e.target.value;store.set('dq-spSrc',spSrc);renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
 $('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped'){spTyped=e.target.value;store.set('dq-spTyped',spTyped)}});
 
@@ -2283,6 +2292,27 @@ twoStep($('#bPrune'),'자리 비운 학생 지우기','한 번 더 누르면 지
 $('#bUndo').onclick=undo;
 function musBtn(){$('#bMus').classList.toggle('off',!bgmOn);$('#bMus').setAttribute('aria-pressed',String(bgmOn));$('#bMus').title=bgmOn?'배경음악 끄기':'배경음악 켜기'}musBtn();
 $('#bMus').onclick=()=>{bgmOn=!bgmOn;store.set('dq-bgm',bgmOn);musBtn();if(bgmOn){if(!snd){toast('효과음이 꺼져 있어요. 설정에서 효과음을 켜 주세요');return}bgmRetry();toast('배경음악을 켰어요')}else{bgm(BGM.want);toast('배경음악을 껐어요')}};
+/* ---- 점수 숫자를 눌러서 고치기 ---- */
+let scTarget=null;
+function scOpen(el,kind,key){const isT=kind==='t',cur=isT?sc(+key):spOf(key).score,name=isT?tm(+key).name:spOf(key).name,col=isT?tm(+key).color:spOf(key).color;scTarget={kind,key};
+  const box=$('#scEd');box.style.setProperty('--c',col||'#f6a');
+  box.innerHTML=`<h4><i></i>${esc(name)} 점수 고치기</h4><input id="scIn" type="number" inputmode="numeric" step="1" value="${cur}" aria-label="새 점수">
+  <div class="q">${[-10,-5,-1,1,5,10].map(d=>`<button type="button" data-scd="${d}">${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</div>
+  <div class="r"><button type="button" data-sca="zero">0점으로</button><button type="button" data-sca="no">취소</button><button type="button" class="ok" data-sca="ok">확인</button></div><small>Enter = 확인 · Esc = 취소 · 지금 ${cur}점</small>`;
+  box.hidden=false;const r=el.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;
+  let x=r.left+r.width/2-bw/2,y=r.bottom+8;if(y+bh>innerHeight-8)y=Math.max(8,r.top-bh-8);x=Math.max(8,Math.min(innerWidth-bw-8,x));box.style.left=x+'px';box.style.top=y+'px';
+  const i=$('#scIn');i.focus();i.select()}
+function scClose(){$('#scEd').hidden=true;scTarget=null}
+function scApply(){if(!scTarget)return;const v=Math.round(Number($('#scIn').value));if(!Number.isFinite(v)){toast('숫자를 적어 주세요');return}
+  const {kind,key}=scTarget;if(kind==='t'){const i=+key,d=v-sc(i);if(d)adj(i,d)}else{const d=v-spOf(key).score;if(d)adjP(key,d)}SND.pop();scClose()}
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if(b=t.closest('[data-sce]')){if(document.body.dataset.view==='host'){e.stopPropagation();scOpen(b,'t',b.dataset.sce)}return}
+  if(b=t.closest('[data-scp]')){if(document.body.dataset.view==='host'){e.stopPropagation();scOpen(b,'p',b.dataset.scp)}return}
+  if(!scTarget)return;
+  if(b=t.closest('[data-scd]')){const i=$('#scIn');i.value=(Math.round(Number(i.value))||0)+(+b.dataset.scd);i.focus();return}
+  if(b=t.closest('[data-sca]')){const a=b.dataset.sca;if(a==='zero'){$('#scIn').value=0;$('#scIn').focus()}else if(a==='ok')scApply();else scClose();return}
+  if(!t.closest('#scEd'))scClose()},true);
+$('#scEd').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();scApply()}else if(e.key==='Escape'){e.preventDefault();scClose()}});
 $('#teams').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(b)openRep(+b.dataset.rep)});
 $('#tpA').onclick=()=>setPart('all');$('#tpR').onclick=()=>setPart('rep');
 $('#bShuffle').onclick=shuffleTeams;$('#bSet').onclick=()=>{renderSetup();$('#setup').hidden=false};$('#bQR').onclick=showQR;$('#bQRClose').onclick=()=>$('#qrM').hidden=true;
