@@ -148,7 +148,7 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .stage[data-phase=closed] .st-in,.stage[data-phase=graded] .st-in{place-content:start stretch}
 .st-in::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,255,255,.45) 0 9deg,transparent 9deg 18deg);opacity:0;animation:spin 20s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(1turn)}}
-.spbox{width:min(100%,1000px);display:grid;gap:12px;justify-items:center;text-align:center}
+.spbox{width:min(calc(100vw - 150px),1000px);display:grid;gap:12px;justify-items:center;text-align:center}
 .sprow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .sprow>span{font-size:17px;opacity:.8;margin-right:4px}
 .spbox select,.spbox textarea{font:inherit;font-size:17px;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:4px 10px;max-width:100%}
@@ -167,6 +167,10 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
 .cphead{font-size:clamp(20px,2.2vw,28px);gap:12px}.cphead img{height:52px}.cphead>b{font-weight:400}.cphead .now{background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:2px 16px}.cphead .now b{font-weight:400;color:var(--pinkD)}
 .sprun.cp{flex-wrap:wrap;gap:14px 26px}.sprun.cp .sptime{font-size:clamp(44px,6vw,80px)}.cpinfo{display:flex;flex-direction:column;align-items:flex-start;font-size:clamp(20px,2.2vw,28px)}.cpinfo b{font-weight:400;font-size:2em;line-height:1;color:var(--ok)}.cpinfo small{font-size:15px;opacity:.75}
 .sprun.cp .spbtns button{min-height:60px;font-size:clamp(20px,2.2vw,26px);padding:0 22px}
+.rlframe{width:100%;height:max(240px,calc(100vh - 470px));display:grid;place-items:center;background:#fff;border:5px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 rgba(91,63,78,.25);overflow:hidden}
+.rlframe img{display:block;width:100%;height:100%;object-fit:contain}
+body.present .rlframe{height:max(240px,calc(100vh - 190px))}
+.picside .clock{font-size:clamp(40px,4.4vw,72px)}
 .rlpic img{display:block;max-width:min(100%,900px);max-height:max(200px,calc(100vh - 575px));border:5px solid var(--ink);border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(91,63,78,.25);margin:0 auto}
 .rlturn{font-size:clamp(20px,2.4vw,30px)}.rlturn .now{background:var(--gold);border:3px solid var(--ink);border-radius:999px;padding:2px 16px}.rlturn .now b{font-weight:400;color:var(--pinkD)}
 .sptime.clock{font-variant-numeric:tabular-nums;min-width:4.2em}.sptime.cd{color:var(--ink)}
@@ -220,8 +224,9 @@ button.bmc:disabled{cursor:default}
 .sppic .q{font-size:clamp(20px,2.4vw,32px);opacity:.75}
 .spgo2{font:inherit;font-family:'Ssurround','Jua',sans-serif;font-size:clamp(24px,3vw,38px);background:#ffd75a;color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:.2em 1.2em;box-shadow:0 5px 0 var(--ink);cursor:pointer}
 .spnth{font-size:clamp(18px,2vw,26px);color:var(--pinkD)}
-.picrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.5vw,36px);width:100%}.picmain{display:grid;justify-items:center;gap:10px;min-width:0}
-.picside{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:min(24vw,260px)}
+.spbox:has(.picrow){width:min(calc(100vw - 150px),1200px)}
+.picrow{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,300px);align-items:center;gap:clamp(14px,2.5vw,36px);width:100%}.picmain{display:grid;justify-items:center;gap:10px;min-width:0}
+.picside{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;width:100%}
 .picside .sptime{min-width:1.4em;padding:0 .2em;border:5px solid var(--ink);border-radius:24px;background:#fff;font-size:clamp(54px,6vw,100px)}
 .spbtns.pbt{flex-direction:column;width:100%}.spbtns .no{background:#ffe3e3;color:var(--ink)}.spbtns button[disabled]{opacity:.4}.pleft{font-size:clamp(16px,1.6vw,22px);opacity:.8}.spbtns.pbt button{width:100%;min-height:clamp(64px,10vh,96px);font-size:clamp(22px,2.4vw,32px)}
 .sppic img{max-width:100%}
@@ -1138,7 +1143,9 @@ const SND={
   open(){play('open',.75)||SYN.open()},buzz(){play('buzz')||SYN.buzz()},ok(){play('ok')||SYN.ok()},no(){play('no')||SYN.no()},
   tick(){play('tick',.7)||SYN.tick()},blip(){play('blip',.7)||SYN.blip()},out(){play('out',.8)||SYN.out()},fs(){play('fs')||SYN.fs()},
   pop(){play('pop',.7)||SYN.pop()},reveal(){play('reveal',.85)||SYN.reveal()},join(){play('join',.7)||SYN.pop()},place(){play('place')||SYN.reveal()},
-  fanfare(){play('fanfare')||SYN.ok()},drum(){return play('drum',.9)},crash(){play('crash',.8)},clap(){play('clap',.7)}
+  fanfare(){play('fanfare')||SYN.ok()},
+  /* 맞혔을 때: 짧고 신나는 '띠리링!' + 반짝 */
+  yay(){[1047,1319,1568,2093].forEach((f,i)=>tone(f,.09,'square',.07,i*.055));[1047,1319,1568].forEach(f=>tone(f,.42,'triangle',.11,.24));tone(2637,.32,'sine',.08,.27);tone(3136,.28,'sine',.06,.33);noise(.25,.05,.24,'highpass',6000)},drum(){return play('drum',.9)},crash(){play('crash',.8)},clap(){play('clap',.7)}
 };
 /* 배경음악 (교사 화면에서만) */
 let bgmOn=store.get('dq-bgm')!==false;const BGM={cur:'',want:'',src:null,g:null};
@@ -1990,7 +1997,7 @@ $('#spBox').addEventListener('click',e=>{const b=e.target.closest('[data-sp],[da
   if(d.ppass!=null){picPass=d.ppass==='inf'?'inf':+d.ppass;store.set('dq-picPass',picPass);renderSpeed();return}
   if(d.spt!=null){spTeam=+d.spt;spBy=spBody?'__none':'';renderSpeed();return}if(d.spd){spDur=+d.spd;renderSpeed();return}if(d.spp){spPer=+d.spp;renderSpeed();return}
   const a=d.sp;if(a==='load'){if($('#spTyped'))spTyped=$('#spTyped').value;spLoad()}else if(a==='start'){const se=$('#spBy');if(se)spBy=se.value;spStart()}
-  else if(a==='reveal')spReveal();else if(a==='no'){spMark('no');SND.no&&SND.no()}else if(a==='ok'){spMark('ok');SND.blip()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
+  else if(a==='reveal')spReveal();else if(a==='no'){spMark('no');SND.no&&SND.no()}else if(a==='ok'){spMark('ok');SND.yay()}else if(a==='pass'){spMark('pass');SND.pop()}else if(a==='show')api.update({'sp/show':!SPD().show});else if(a==='stop')spEnd();
   else if(a==='award')spAward();else if(a==='next')spNext();else if(a==='end'){$('#spBox').dataset.sig='';spTeam=0;api.update({sp:null});toast('게임을 끝냈어요. 처음 화면으로 돌아왔어요')}});
 $('#spBox').addEventListener('change',e=>{if(e.target.id==='picSrc'){picSrc=e.target.value;store.set('dq-picSrc',picSrc);renderSpeed();return}if(e.target.id==='spSrc'){spSrc=e.target.value;store.set('dq-spSrc',spSrc);renderSpeed()}else if(e.target.id==='spBy')spBy=e.target.value});
 $('#spBox').addEventListener('input',e=>{if(e.target.id==='spTyped'){spTyped=e.target.value;store.set('dq-spTyped',spTyped)}});
@@ -2008,7 +2015,7 @@ function rlStart(){if(setOf(rlSet)&&!introSeen('relay')&&!store.get('dq-intro-of
   api.update({rl:{phase:'run',team:rlTeam,set:x.id,name:x.name,q:idx,total:idx.length,ok:null,no:null,pass:0,pmax:rlPassMax,lim,go,mem:mem.length?mem:null,turn:0,img:x.items[idx[0]].img}});SND.open()}
 function rlAct(kind){const r=RL();if(r.phase!=='run'||Date.now()<r.go)return;const x=setOf(r.set);if(!x)return;let q=(r.q||[]).slice();if(!q.length)return;const cur=q[0],ans=(x.items[cur]||{}).ans||'(정답 없음)';
   const u={};if(kind==='pass'){if((r.pass||0)>=(r.pmax||0)){toast('패스를 다 썼어요');return}q.push(q.shift());u['rl/pass']=(r.pass||0)+1;SND.pop()}
-  else{q.shift();const k=kind==='ok'?'ok':'no';u['rl/'+k]=(r[k]||[]).concat([ans]);kind==='ok'?SND.blip():SND.fs()}
+  else{q.shift();const k=kind==='ok'?'ok':'no';u['rl/'+k]=(r[k]||[]).concat([ans]);kind==='ok'?SND.yay():SND.fs()}
   u['rl/q']=q.length?q:null;u['rl/turn']=(r.turn||0)+1;u['rl/img']=q.length?(x.items[q[0]]||{}).img||null:null;
   if(!q.length){u['rl/phase']='done';u['rl/ms']=Date.now()-r.go;u['rl/why']='all'}
   api.update(u);if(!q.length)rlFinish(Date.now()-r.go,'all')}
@@ -2019,10 +2026,11 @@ function renderRelay(){const box=$('#spBox'),r=RL(),n=N(),now=Date.now();box.hid
   if(r.phase==='run'){const t=tm(+r.team),mem=r.mem||[],k=r.turn||0,cd=now<r.go;const who=mem.length?nameOf(mem[k%mem.length]):'',nxt=mem.length>1?nameOf(mem[(k+1)%mem.length]):'';
     const sig=['rl',r.go,k,(r.q||[]).length,cd?0:1,r.pass].join('|');if(box.dataset.sig!==sig){box.dataset.sig=sig;
       box.innerHTML=`<div class="sprow cphead">${t.img?`<img src="${t.img}" alt="">`:''}<b>${esc(t.name)}</b>${who?`<span class="now">지금 차례: <b>${esc(who)}</b></span>${nxt?`<span>다음: ${esc(nxt)}</span>`:''}`:''}</div>
-        ${cd?`<p class="st-sub">사진이 나오면 차례대로 맞혀요!</p>`:`<div class="rlpic">${r.img?`<img src="${r.img}" alt="문제 사진">`:''}</div>`}
-        <div class="sprun cp"><div class="sptime clock" id="rlClock">0:00.0</div><div class="cpinfo"><b>${(r.ok||[]).length}</b> 맞힘<small>틀림 ${(r.no||[]).length} · 남은 ${(r.q||[]).length}장 · 패스 ${(r.pmax||0)-(r.pass||0)}번${r.lim?` · 제한 ${fmtSec(r.lim)}`:''}</small></div>
-          <div class="spbtns"><button class="ok" data-rl="ok">맞음 ⭕</button><button class="ng" data-rl="no">틀림 ❌</button><button class="ps" data-rl="pass" ${(r.pass||0)>=(r.pmax||0)?'disabled':''}>패스 ↪</button></div></div>
-        <div class="sprow"><button class="spchip ans" data-rl="peek">정답 보기</button></div>`}
+        <div class="picrow"><div class="rlframe">${cd?`<p class="st-sub">사진이 나오면 차례대로 맞혀요!</p>`:r.img?`<img src="${r.img}" alt="문제 사진">`:''}</div>
+        <div class="picside"><div class="sptime clock" id="rlClock">0:00.0</div><div class="cpinfo"><b>${(r.ok||[]).length}</b> 맞힘<small>틀림 ${(r.no||[]).length} · 남은 ${(r.q||[]).length}장${r.lim?` · 제한 ${fmtSec(r.lim)}`:''}</small></div>
+          <div class="pleft">${(r.pmax||0)?`패스 ${'⏭️'.repeat(Math.max(0,(r.pmax||0)-(r.pass||0)))}${(r.pass||0)>=(r.pmax||0)?' 다 썼어요':''}`:'패스 없음'}</div>
+          <div class="spbtns pbt"><button class="ok" data-rl="ok">⭕ 맞음 <small>Space</small></button><button class="no" data-rl="no">❌ 틀림 <small>X</small></button><button class="ps" data-rl="pass" ${(r.pass||0)>=(r.pmax||0)?'disabled':''}>⏭️ 패스 <small>P</small></button></div>
+          <button class="spchip ans" data-rl="peek">정답 보기</button></div></div>`}
     rlTickFn();return}
   if(r.phase==='done'){const t=tm(+r.team),sig=['rld',r.ms,Object.keys(room.rlRes||{}).join(',')].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 기록!</span></div>
@@ -2416,7 +2424,7 @@ addEventListener('keydown',e=>{
   if(m==='bomb')return;
   if(m==='speed'&&GK()==='relay'){const r=RL();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(r.phase==='run')rlAct('ok');else if(r.phase!=='done'){const b=document.querySelector('[data-rl=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX')rlAct('no');else if(e.code==='KeyP')rlAct('pass');return}
   if(m==='speed'&&GK()==='chain'){const c=CH();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(c.phase==='run')chAct(true);else if(c.phase!=='done'){const b=document.querySelector('[data-ch=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX'&&c.phase==='run')chAct(false);return}
-  if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'&&sp.loop&&sp.stage==='ask')spReveal();else if(sp.phase==='run'){if(sp.loop&&Date.now()<sp.go)return;spMark('ok');SND.blip()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}else if(e.code==='KeyX'&&sp.phase==='run'&&sp.loop){spMark('no');SND.no&&SND.no()}return}
+  if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'&&sp.loop&&sp.stage==='ask')spReveal();else if(sp.phase==='run'){if(sp.loop&&Date.now()<sp.go)return;spMark('ok');SND.yay()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}else if(e.code==='KeyX'&&sp.phase==='run'&&sp.loop){spMark('no');SND.no&&SND.no()}return}
   if(e.code==='Space'){e.preventDefault();m==='buzzer'?openBuzz():openBoard()}
   else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(m==='buzzer')correct();else ph==='open'?closeBoard():award()}
   else if(e.code==='Backspace'){if(m==='buzzer'){e.preventDefault();wrong()}}
