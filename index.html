@@ -111,6 +111,10 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
   <p class="demo" id="demoTag" hidden>체험 모드 · 이 컴퓨터의 다른 탭에서만 학생 화면이 연결돼요</p>
 
 <style>
+.stend{position:absolute;top:22px;right:26px;z-index:6;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:clamp(15px,1.4vw,18px);min-height:42px;padding:0 16px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:999px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.stend:before{content:'';width:12px;height:12px;border-radius:3px;background:#e2445c}
+.stend.arm{background:#e2445c;color:#fff}.stend.arm:before{background:#fff}
+.stend:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .stage{position:relative;padding:14px;border-radius:36px;background:radial-gradient(circle,#fff 0 4.5px,transparent 6px) 0 0/28px 28px,radial-gradient(circle,var(--gold) 0 4.5px,transparent 6px) 14px 14px/28px 28px,var(--ink);box-shadow:0 8px 0 rgba(91,63,78,.25);animation:bulbs 1.4s steps(2) infinite}
 .stage[data-phase=armed],.stage[data-phase=open]{animation-duration:.35s}
 @keyframes bulbs{50%{background-position:14px 14px,0 0}}
@@ -413,6 +417,7 @@ button.acard{cursor:pointer;font:inherit;width:100%}
 .acard.o .stamp{color:var(--ok)}.acard.x .stamp{color:var(--no)}
 </style>
   <section class="stage" id="stage" data-phase="idle" aria-live="polite">
+    <button class="stend" id="bEnd" type="button" hidden>끝내기</button>
     <div class="st-in hasq" id="stIn">
       <img class="st-pet" id="stPet" alt="" hidden>
       <div class="st-label" id="stLabel">부저 퀴즈</div>
@@ -1505,6 +1510,7 @@ function hostRender(){
   if(cheer&&Date.now()<cheer.until&&ph==='idle'){st.classList.add('cheer');Lb.textContent='정답!';B.textContent=cheer.text;U.textContent='다음 문제를 준비해요';if(cheer.img){PI.src=cheer.img;PI.hidden=false}}
   renderActs(mode,ph,s,g,n,solo);
   try{presentSync()}catch(e){}
+  try{endSync()}catch(e){}
   /* 타이머 */
   const wkey=solo?g.wp:g.winner;
   if(mode==='buzzer'&&ph==='won'&&s.time>0){const end=Number(g.wonAt)||Date.now();ring(end+s.time*1000,s.time*1000,()=>{$('#stSub').textContent='시간 끝! 맞았는지 틀렸는지 골라 주세요'},'b'+g.round+'-'+wkey+'-'+Object.keys((solo?g.lp:g.locked)||{}).length)}
@@ -1758,6 +1764,17 @@ function goQ(i){const x=setOf(qcur.set);if(!x)return;i=Math.max(0,Math.min(x.ite
   u.mc=null;if(x.kind==='mc'){const ch=(it.ch||[]).map(c=>String(c||'').trim());let last=ch.length;while(last>0&&!ch[last-1])last--;if(last>=2){u.mc=ch.slice(0,last).map(c=>c||'-');curAns=String((+it.cans||0)+1)}}
   api.update(u);$('#qIn').value=x.kind==='tts'?'':(it.text||'');qDraft=false;scrKey='';SND.pop();renderSetBar()}
 function endSet(){qcur={};store.set('dq-cur',qcur);curAns='';mediaStop();api.update({qs:null,pic:null,cho:null,mc:null,mcOk:null,media:null,q:''});$('#qIn').value='';renderSetBar();presentSync()}
+/* ---- 모든 게임에 같은 자리 [끝내기] ---- */
+function endOn(){const m=MODE();if(m==='buzzer'||m==='board'){const ph=G().phase||'idle';return!!(room.qs||room.q||ph!=='idle')}
+  if(m==='speed'){const g=GK();if(g==='relay')return!!room.rl&&!!RL().phase;if(g==='chain')return!!room.ch&&!!CH().phase;const p=SPD().phase;return p==='run'||p==='done'}
+  if(m==='bomb')return!!room.bm&&!!BM().phase;return false}
+function endGame(){const m=MODE();
+  if(m==='buzzer'||m==='board'){if(qcur.set)endSet();mediaStop();api.update({g:{phase:'idle',round:nextRound()},...CLEAR,q:'',qs:null,pic:null,cho:null,mc:null,mcOk:null,media:null});$('#qIn').value='';qDraft=false}
+  else if(m==='speed'){const g=GK();if(g==='relay'){rlSet='';api.update({rl:null})}else if(g==='chain')api.update({ch:null});else{spTeam=0;api.update({sp:null})}$('#spBox').dataset.sig=''}
+  else if(m==='bomb')api.update({bm:null});
+  SND.pop();toast('끝냈어요. 처음 화면으로 돌아왔어요 (준 점수는 그대로예요)')}
+function endSync(){const b=$('#bEnd');if(!b)return;const on=document.body.dataset.view==='host'&&endOn();if(b.hidden===!on)return;b.hidden=!on;if(!on){b.classList.remove('arm');b.textContent='끝내기'}}
+$('#bEnd').addEventListener('click',()=>{const b=$('#bEnd');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더 누르면 끝나요';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='끝내기'},3000);return}clearTimeout(b._t);b.classList.remove('arm');b.textContent='끝내기';endGame()});
 /* 발표 화면 켜고 끄기 + 무대를 화면 맨 위로 */
 let presOn=false,presKey='';
 function presentSync(){if(document.body.dataset.view!=='host')return;const m=MODE(),g=GK();
@@ -1779,7 +1796,7 @@ function renderSetBar(){const bar=$('#setBar'),x=setOf(qcur.set);if(!x||!room.qs
   if(c&&!c.all)tools+=`<button class="go" data-pt="hint">한 글자 공개</button><button data-pt="chall">정답 공개</button>`;
   if(k==='song'){const it=curItem()||{};tools+=`<button class="go" data-pt="s3">▶ 3초</button><button class="go" data-pt="s5">▶ 5초</button><button class="go" data-pt="s10">▶ 10초</button>${it.ae!=null&&it.ae>(+it.as||0)?'<button class="go" data-pt="send">▶ 끝 지점까지</button>':''}<button data-pt="smore">이어 듣기</button><button data-pt="sstop">⏹</button>`}
   if(k==='tts'){const vs=ttsVoices();tools+=`<button class="go" data-pt="tread">🔊 읽어 주기</button><button data-pt="tcont">이어서 읽기</button><button data-pt="sstop">⏹</button><select data-pt2="rate" aria-label="읽는 속도">${[[0.75,'느리게'],[1,'보통'],[1.3,'빠르게']].map(r=>`<option value="${r[0]}" ${r[0]===ttsRate?'selected':''}>${r[1]}</option>`).join('')}</select>${vs.length>1?`<select data-pt2="voice" aria-label="목소리">${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===ttsVoice?'selected':''}>${esc(v.name.replace(/Microsoft |Google |Online \(Natural\) - Korean \(Korea\)/g,'').slice(0,18))}</option>`).join('')}</select>`:''}`}
-  const html=`<b>${esc(x.name)}</b><button data-pt="prev" ${i<=0?'disabled':''} aria-label="이전 문제">◀</button><span class="n">${i+1} / ${x.items.length}</span><button data-pt="next" ${i>=x.items.length-1?'disabled':''} aria-label="다음 문제">다음 ▶</button>${tools}${curAns?`<button class="ans" data-pt="peek" title="누르면 정답이 잠깐 보여요">정답 보기</button>`:''}${room.mc&&!room.mcOk?'<button data-pt="mcok">정답 표시</button>':''}<button class="lnk2" data-pt="end">세트 끝내기</button>`;if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}}
+  const html=`<b>${esc(x.name)}</b><button data-pt="prev" ${i<=0?'disabled':''} aria-label="이전 문제">◀</button><span class="n">${i+1} / ${x.items.length}</span><button data-pt="next" ${i>=x.items.length-1?'disabled':''} aria-label="다음 문제">다음 ▶</button>${tools}${curAns?`<button class="ans" data-pt="peek" title="누르면 정답이 잠깐 보여요">정답 보기</button>`:''}${room.mc&&!room.mcOk?'<button data-pt="mcok">정답 표시</button>':''}`;if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}}
 $('#setBar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;const a=b.dataset.pt,p=room.pic,c=room.cho;A();
   if(a==='prev')goQ((qcur.i||0)-1);else if(a==='next')goQ((qcur.i||0)+1);else if(a==='end')endSet();
   else if(a==='mcok'){api.update({mcOk:+curAns||null});SND.reveal()}
@@ -1884,7 +1901,7 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
       <div class="picrow"><div class="picmain">${now<sp.go?'<p class="st-sub">줄을 서요! 곧 시작해요</p>':sp.stage==='ask'?`<span class="spnth">👉 ${sp.nth||1}번째 친구 차례</span><div class="spask">${esc(q||'준비!')}</div><button class="spgo2" data-sp="reveal">그림 보기 ▶ <small style="font-size:.6em">Space</small></button>`:`<div class="sppic">${q?`<span class="q">${esc(q)}</span>`:''}${im?`<img src="${im}" alt="">`:`<div class="spword">${esc(sp.pool[sp.cur]||'')}</div>`}</div>`}</div>
       <div class="picside"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
       ${sp.stage==='pic'&&now>=sp.go?'<div class="spbtns pbt"><button class="ok" data-sp="ok">맞음 ✓ <small>Space</small></button><button class="ps" data-sp="pass">패스 → <small>P</small></button></div>':''}
-      <button class="spchip" data-sp="stop">그만하기</button></div></div>`}
+      </div></div>`}
     spTick();return}
   if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(now<sp.go?0:1);
     if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}${sp.byName?` · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName)}</b>`:''} ${sp.body?'몸으로 말해요!':'설명 중'}</span></div>
@@ -1892,12 +1909,12 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
       <div class="sprun"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div></div>
       ${sp.show?(sp.body&&now>=sp.go?'<p class="st-sub">🤐 말하지 않고 몸으로만!</p>':''):`<p class="st-sub">제시어는 설명하는 친구 태블릿에만 보여요</p>`}
       <div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓</button><button class="ps" data-sp="pass">패스 →</button></div>
-      <div class="sprow">${sp.body?'':`<button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button>`}<button class="spchip" data-sp="stop">그만하기</button></div>`}
+      <div class="sprow">${sp.body?'':`<button class="spchip" data-sp="show">${sp.show?'제시어 가리기':'제시어 큰 화면에 보이기'}</button>`}</div>`}
     spTick();return}
   if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
       <div class="splist">${sp.loop?(()=>{const c={},p={};(sp.ok||[]).forEach(w=>c[w]=(c[w]||0)+1);(sp.pass||[]).forEach(w=>p[w]=(p[w]||0)+1);return Object.keys(c).map(w=>`<span>${esc(w)}${c[w]>1?' ×'+c[w]:''}</span>`).join('')+Object.keys(p).map(w=>`<span class="x">${esc(w)}${p[w]>1?' ×'+p[w]:''}</span>`).join('')})():(sp.ok||[]).map(w=>`<span>${esc(w)}</span>`).join('')+(sp.pass||[]).map(w=>`<span class="x">${esc(w)}</span>`).join('')}</div>
-      <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button><button class="spchip" data-sp="end">게임 끝내기</button></div>`;return}
+      <div class="sprow">${sp.paid?`<span>${esc(t.name)}에게 ${d}점을 줬어요</span>`:`<button class="spgo" data-sp="award">${esc(t.name)} +${d}점 주기</button>`}<button class="spchip" data-sp="next">다음 팀 ▶</button></div>`;return}
   /* 준비 */
   const sig='ready|'+g+'|'+n+'|'+spSrc+'|'+picSrc+'|'+(sp.loop?1:0)+'|'+(sp.src||'')+'|'+spTeam+'|'+spBy+'|'+spDur+'|'+spPer+'|'+left+'|'+(sp.pool?sp.pool.length:0)+'|'+SETS.length+'|'+teamIds(spTeam).join(',');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   const on=teamIds(spTeam),def=on.includes(spBy)?spBy:spDefaultBy(spTeam);
@@ -1957,7 +1974,7 @@ function renderRelay(){const box=$('#spBox'),r=RL(),n=N(),now=Date.now();box.hid
         ${cd?`<p class="st-sub">사진이 나오면 차례대로 맞혀요!</p>`:`<div class="rlpic">${r.img?`<img src="${r.img}" alt="문제 사진">`:''}</div>`}
         <div class="sprun cp"><div class="sptime clock" id="rlClock">0:00.0</div><div class="cpinfo"><b>${(r.ok||[]).length}</b> 맞힘<small>틀림 ${(r.no||[]).length} · 남은 ${(r.q||[]).length}장 · 패스 ${(r.pmax||0)-(r.pass||0)}번${r.lim?` · 제한 ${fmtSec(r.lim)}`:''}</small></div>
           <div class="spbtns"><button class="ok" data-rl="ok">맞음 ⭕</button><button class="ng" data-rl="no">틀림 ❌</button><button class="ps" data-rl="pass" ${(r.pass||0)>=(r.pmax||0)?'disabled':''}>패스 ↪</button></div></div>
-        <div class="sprow"><button class="spchip ans" data-rl="peek">정답 보기</button><button class="spchip" data-rl="stop">그만하기</button></div>`}
+        <div class="sprow"><button class="spchip ans" data-rl="peek">정답 보기</button></div>`}
     rlTickFn();return}
   if(r.phase==='done'){const t=tm(+r.team),sig=['rld',r.ms,Object.keys(room.rlRes||{}).join(',')].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 기록!</span></div>
@@ -2162,7 +2179,7 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
   const repsTxt=b.reps?Object.keys(b.reps).map(t=>`<span class="bmrep" style="--c:${tm(+t).color}">${esc(tm(+t).name)} ${esc(nameOf(b.reps[t]))}</span>`).join(''):'';
   if(b.phase==='bonus'){if(bmBonusK!==b.cur){bmBonusK=b.cur;setTimeout(()=>bmDecide(+b.bonus,true),400)}return}
   if(b.phase==='pick'){const sig=['bp',b.round,JSON.stringify(cards.map(c=>c.st||'')),pk?pk.id:''].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-    box.innerHTML=`<div class="sprow cphead"><b>💣 ${esc(b.name)}</b><span class="now">${pTxt}</span></div>${grid}<p class="kdesc">카드를 누르면 문제가 나와요${pk?' · 선생님이 대신 눌러도 돼요':''}</p><div class="sprow"><button class="spchip" data-bm="end">게임 끝내기</button></div>`;return}
+    box.innerHTML=`<div class="sprow cphead"><b>💣 ${esc(b.name)}</b><span class="now">${pTxt}</span></div>${grid}<p class="kdesc">카드를 누르면 문제가 나와요${pk?' · 선생님이 대신 눌러도 돼요':''}</p>`;return}
   if(b.phase==='q'){bmFillQ();const q=b.q||{},ord=b.order||[],J={...bmJudgeAuto(),...(b.judge||{})};const sig=['bq',b.cur,b.qk,ord.join(','),JSON.stringify(b.ans||{}),JSON.stringify(b.judge||{})].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     const list=ord.map((t,i)=>{const a=(b.ans||{})[t],ok=J[t];return`<button class="bmsub ${ok===true?'ok':ok===false?'no':''}" data-bmj="${t}" style="--c:${tm(+t).color}"><b>${i+1}</b><span>${esc(tm(+t).name)} · ${esc(nameOf((b.reps||{})[t]))}</span>${b.how==='board'?`<em>${esc(a?(q.mc&&/^[1-4]$/.test(a.text)?['①','②','③','④'][+a.text-1]+' '+(q.mc[+a.text-1]||''):a.text):'')}</em>`:''}<i>${ok===true?'⭕':ok===false?'❌':''}</i></button>`}).join('');
     const firstOk=ord.find(t=>J[t]===true),curB=b.how==='buzzer'?ord.find(t=>J[t]==null):null;
@@ -2179,7 +2196,7 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
       `<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div><div class="bmflip" style="--c:${tm(+w).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>
       ${b.phase==='target'?`<p class="st-sub">${cd.it==='steal'?'누구에게서 20점을 뺏을까요?':'누구와 점수를 바꿀까요?'}</p><div class="sprow">${range(n).filter(i=>i!==+w).map(i=>`<button class="spchip t" data-bmt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} (${sc(i)}점)</button>`).join('')}</div>`:''}`;
     return}
-  if(b.phase==='done'){const sig='bd';if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임 끝!</span></div>${grid}<div class="sprow"><button class="spgo" data-bm="cere">시상식 하기</button><button class="spchip" data-bm="end">새 게임</button></div>`}}
+  if(b.phase==='done'){const sig='bd';if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임 끝!</span></div>${grid}<div class="sprow"><button class="spgo" data-bm="cere">시상식 하기</button></div>`}}
 $('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[data-bmk],[data-bmh],[data-bmc],[data-bmj],[data-bmt]');if(!b0)return;A();const d=b0.dataset,b=BM();
   if(d.bmh){bmHow=d.bmh;renderBomb();return}if(d.bmc){bmCnt[d.bmc]=Math.max(0,Math.min(9,(bmCnt[d.bmc]||0)+(+d.d)));renderBomb();return}
   if(d.bmk!=null){bmPick(+d.bmk,null);return}
