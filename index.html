@@ -1965,14 +1965,14 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
       ${sp.stage==='pic'&&now>=sp.go?`<div class="spbtns pbt"><button class="ok" data-sp="ok">⭕ 맞음 <small>Space</small></button><button class="no" data-sp="no">❌ 틀림 <small>X</small></button><button class="ps" data-sp="pass" ${sp.pmax!=null&&psN>=sp.pmax?'disabled':''}>⏭️ 패스 <small>P</small></button></div>`:''}
       </div></div>`}
     spTick();return}
-  const peekOn=Date.now()<spPeek;if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(peekOn?1:0)+'|'+(now<sp.go?0:1);
+  if(spPeek&&SPD().cur!==spPeekCur)spPeek=0;const peekOn=Date.now()<spPeek;if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(peekOn?1:0)+'|'+(now<sp.go?0:1);
     if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}${sp.byName?` · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName)}</b>`:''} ${sp.body?'몸으로 말해요!':'설명 중'}</span></div>
       ${sp.show?(now<sp.go?`<p class="st-sub">${sp.body?'맞히는 친구들은 화면을 등지고 서요!':'곧 시작해요'}</p>`:`<div class="spword${sp.body?' body':''}${wlen(sp.pool[sp.cur])}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`):''}
       <div class="sprun"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div></div>
       ${!sp.show&&now>=sp.go?(peekOn?`<div class="spword peek${wlen(sp.pool[sp.cur])}">${esc(sp.pool[sp.cur]||'')}${sp.img?`<img src="${sp.img}" alt="">`:''}</div>`:`<div class="spword hid">📱 제시어는 문제용 태블릿에!</div>`):''}
       ${now>=sp.go?(sp.body?'<p class="st-sub">🤐 말하지 않고 몸으로만!</p>':'<p class="st-sub">🗣️ 말로 설명해요! 제시어를 그대로 말하면 안 돼요</p>'):''}
       <div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓</button><button class="ps" data-sp="pass">패스 →</button></div>
-      <div class="sprow">${!sp.show?`<button class="spchip" data-sp="peek">👀 정답 살짝 보기 <small>S</small></button>`:''}</div>`}
+      <div class="sprow">${!sp.show?`<button class="spchip${peekOn?' on':''}" data-sp="peek">${peekOn?'🙈 다시 가리기':'👀 정답 살짝 보기'} <small>S</small></button>`:''}</div>`}
     spTick();return}
   if(ph==='done'){const sig='done|'+okN+'|'+psN+'|'+(sp.no||[]).length+'|'+(sp.paid?1:0);if(box.dataset.sig===sig)return;box.dataset.sig=sig;const d=okN*(+sp.per||0);
     box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)} 끝!</span></div><div class="spcnt"><div><b>${okN}</b><small>개 맞힘</small></div>${sp.loop?`<div><small>틀림 ${(sp.no||[]).length}</small></div>`:''}<div><small>패스 ${psN}</small></div></div>
@@ -1999,7 +1999,7 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
     <div class="sprow"><span>시간</span>${[30,60,90,120].map(v=>`<button class="spchip${v===spDur?' on':''}" data-spd="${v}">${v}초</button>`).join('')}<span style="margin-left:10px">한 개당</span>${[1,2,5,10].map(v=>`<button class="spchip${v===spPer?' on':''}" data-spp="${v}">${v}점</button>`).join('')}</div>
     <button class="spgo" data-sp="start" ${sp.pool&&left?'':'disabled'}>${esc(tm(spTeam).name)} 시작!</button>`}
 let spClue=store.get('dq-spClue')||'big',spPeek=0;
-function speedPeek(){const sp=SPD();if(sp.phase!=='run'||sp.show||Date.now()<sp.go)return;spPeek=Date.now()+2500;SND.pop();renderSpeed();setTimeout(()=>{if(Date.now()>=spPeek)renderSpeed()},2600)}
+let spPeekCur=-1;function speedPeek(){const sp=SPD();if(sp.phase!=='run'||sp.show||Date.now()<sp.go)return;if(Date.now()<spPeek){spPeek=0;renderSpeed();return}spPeek=Date.now()+60000;spPeekCur=sp.cur;SND.pop();renderSpeed()}
 const clueLive=()=>Date.now()-(+room.clueAt||0)<25000;
 function clueQR(){const url=joinURL+'&clue=1',m=$('#clueM');m.innerHTML=`<div class="panel" style="text-align:center"><h3 style="margin-top:0">📱 문제용 태블릿 연결</h3><p class="kdesc">이 QR을 태블릿 한 대로 찍으면 그 태블릿이 문제용 태블릿이 돼요. 학생 명단에는 들어가지 않아요.</p><div id="clueQrBox" style="display:grid;place-items:center;margin:10px 0"></div><input class="fi" readonly value="${esc(url)}" style="width:100%;text-align:center"><div class="brow" style="margin-top:12px;justify-content:center"><button class="btn" id="clueCopy">링크 복사</button><button class="btn" id="clueOpen">이 컴퓨터에서 열어 보기</button><button class="btn hot" id="clueClose">닫기</button></div></div>`;
   const im=qrImg(url,7);if(im)$('#clueQrBox').appendChild(im);m.hidden=false;
