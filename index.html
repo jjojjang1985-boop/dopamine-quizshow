@@ -250,6 +250,13 @@ button.bmc:disabled{cursor:default}
 .sedit{background:#fff8fb;border:3px solid var(--line);border-radius:18px;padding:14px;min-width:0}
 .sedit h3{margin:12px 0 6px;font-size:18px;font-weight:400}
 .kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0}
+.kcard{font:inherit;text-align:left;display:grid;gap:4px;align-content:start;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 12px;color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.kcard:hover{background:#fff4f8}.kcard[disabled]{opacity:.45;cursor:default;box-shadow:none}
+.kcard .ke{font-size:30px;line-height:1}.kcard b{font-size:18px}.kcard small{font-size:13px;opacity:.75;line-height:1.35}
+.kcard .kw{font-size:13px;color:#c2410c;opacity:1}.kcard .kok{font-size:13px;color:#15803d;opacity:1}
+.kindbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
+.kbadge{font-size:19px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px}
 .kinds button{font:inherit;font-size:15px;min-height:42px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);padding:0 12px}
 .kinds button.on{background:var(--ink);color:#fff}
 .kdesc{font-size:14px;opacity:.75;margin:6px 2px 0}
@@ -1458,6 +1465,7 @@ function hostRender(){
         const cls=`acard ${a?'':'none'} ${mk}`;
         return ph==='closed'&&a?`<button class="${cls}" data-mark="${i}" style="--c:${t.color};animation-delay:${i*.08}s" aria-pressed="${mk==='o'}">${inner}</button>`:`<div class="${cls}" style="--c:${t.color};animation-delay:${i*.08}s">${inner}</div>`}).join('')}
   }
+  if(mode==='speed'||mode==='bomb'){['#stPic','#stCho','#stMc','#stMedia'].forEach(q=>$(q).hidden=true)}else
   {const hp=(ph==='closed'||ph==='graded')&&mode==='board'?(($('#stPic').hidden=true),$('#stCho').hidden=true,false):renderPic(ph),hc=(ph==='closed'||ph==='graded')&&mode==='board'?false:renderCho(),hm=renderMc(),hd=renderMedia();
     if(hp||hc||hm||hd){if(B.classList.contains('q')&&qtxt){B.classList.add('long')}else if(!(cheer&&Date.now()<cheer.until))B.hidden=true}
     if(room.media&&ph==='idle'&&!(cheer&&Date.now()<cheer.until))U.textContent=room.media.k==='song'?'아래 ▶ 버튼으로 들려주면, 노래가 멈추는 순간 부저가 열려요':'[🔊 읽어 주기]를 누르면 읽는 동안 부저가 열려요';
@@ -1530,6 +1538,34 @@ const IDB={p:null,open(){return this.p||(this.p=new Promise((res,rej)=>{try{cons
   async set(k,v){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error)})}};
 const KINDS=[['plain','주관식·일반','문제 글이나 사진을 보여 주고 답을 맞혀요. 정답을 적어 두면 정답판 자동 채점에 쓰여요'],['mc','객관식','보기를 4개까지 넣고 정답 번호를 골라요. 정답판에서는 학생 태블릿에 보기 버튼이 떠요'],['flash','인물·사진','부저나 정답판이 열리는 순간 사진이 짠! 먼저 맞히는 빠르기 대결이에요'],['tiles','칸 열기','번호 칸으로 그림을 덮고 하나씩 열어요'],['scratch','긁어 지우기','마우스로 문질러 덮개를 조금씩 지워요'],['blur','흐림 풀기','흐린 그림이 단계별로 선명해져요'],['cho','초성','정답의 초성(ㅅㅈㄷㅇ)을 크게 보여 주고 한 글자씩 힌트를 줘요'],['song','노래 듣고 맞히기','음원 파일을 3·5·10초씩 들려주고 부저로 맞혀요. 시작·끝 지점을 정할 수 있어요 (끝 지점: 다음 가사 맞히기)'],['tts','읽어 주는 문제','문제 글(가사 등)은 화면에 숨기고 컴퓨터 목소리로 읽어 줘요. 읽는 중에도 부저를 누를 수 있어요'],['words','스피드 퀴즈 제시어','스피드 퀴즈·몸으로 말해요에 쓰는 제시어 목록이에요. 한 칸에 낱말 하나만 적어요. 정답은 적지 않아요'],['chain','줄줄이 말해요 주제','줄줄이 말해요에 쓰는 주제 목록이에요. 한 칸에 주제 하나만 적어요. 정답은 적지 않아요']];
 const LISTK=['words','chain'];
+const KEMO={plain:'📝',mc:'🔢',flash:'📸',tiles:'🔲',scratch:'🪙',blur:'🌫️',cho:'🔤',song:'🎵',tts:'🔊',words:'🎲',chain:'🔗'};
+const PICK=['flash','tiles','scratch','blur'];const kName=k=>(KINDS.find(z=>z[0]===k)||KINDS[0])[1];
+let kindPick='';
+function convWarn(x,to){if(to===x.kind)return{off:1,msg:'지금 종류예요'};const its=x.items,cnt=f=>its.filter(f).length,W=[];
+  const ansOf=it=>x.kind==='mc'?((it.ch||[])[+it.cans||0]||''):LISTK.includes(x.kind)?(it.text||''):(it.ans||'');
+  if(PICK.includes(to)&&!PICK.includes(x.kind)){const n=cnt(it=>!it.img);if(n)W.push(`사진 없는 문제 ${n}개는 사진을 넣어야 해요`)}
+  if(to==='cho'){const n=cnt(it=>!String(ansOf(it)).trim());if(n)W.push(`정답 없는 문제 ${n}개`)}
+  if(to==='song'&&x.kind!=='song')W.push('음원 파일은 새로 넣어야 해요');
+  if(to==='tts'){const n=cnt(it=>!String(LISTK.includes(x.kind)?'':it.text||'').trim());if(n)W.push(`읽어 줄 글이 없는 문제 ${n}개`)}
+  if(to==='mc'&&x.kind!=='mc')W.push('정답은 보기 ①에 들어가요. 나머지 보기를 채워야 해요');
+  if(LISTK.includes(to)&&!LISTK.includes(x.kind))W.push('정답(없으면 문제 글)만 낱말로 옮겨요');
+  if(x.kind==='mc'&&to!=='mc')W.push('보기 중 정답만 정답 칸으로 옮겨요');
+  if(LISTK.includes(x.kind)&&!LISTK.includes(to))W.push('낱말이 정답 칸으로 들어가요. 문제 글은 비어 있어요');
+  return{msg:W.join(' · ')}}
+function convSet(x,to){const items=[];x.items.forEach(it=>{
+    let ans=x.kind==='mc'?((it.ch||[])[+it.cans||0]||''):LISTK.includes(x.kind)?(it.text||''):(it.ans||''),text=LISTK.includes(x.kind)?'':(it.text||'');
+    if(LISTK.includes(to)){const w=String(ans||text).trim();if(w)items.push({id:rid(6),text:w.slice(0,140),ans:'',img:''});return}
+    const y={id:rid(6),text,ans:String(ans).slice(0,40),img:it.img||''};
+    if(to==='mc'){y.ch=x.kind==='mc'?(it.ch||[]).slice():[y.ans,'','',''];y.cans=x.kind==='mc'?(+it.cans||0):0}
+    if(to==='song'&&x.kind==='song')['aud','an','as','ae'].forEach(f=>{if(it[f]!=null)y[f]=it[f]});
+    items.push(y)});
+  if(!items.length)items.push({id:rid(6),text:'',ans:'',img:''});
+  const y={id:rid(8),name:(sf=>x.name.replace(/\s*\([^)]*\)$/,'').slice(0,Math.max(4,30-sf.length))+sf)(' ('+kName(to)+')').slice(0,30),kind:to,grid:x.grid||1,items};SETS.push(y);return y}
+function kindPickHtml(x){const conv=kindPick==='conv'&&x;
+  return`<h3 style="margin-top:0">${conv?`🔁 "${esc(x.name)}"을(를) 다른 퀴즈로 바꿔 저장`:'어떤 퀴즈 세트를 만들까요?'}</h3>
+  <p class="kdesc">${conv?'원래 세트는 그대로 두고, 고른 종류로 바꾼 새 세트를 하나 더 만들어요.':'종류를 고르면 그 종류에 맞는 칸만 나와요. 나중에 [다른 퀴즈로 바꿔 저장]으로 다른 종류의 세트를 만들 수도 있어요.'}</p>
+  <div class="kpick">${KINDS.map(k=>{const w=conv?convWarn(x,k[0]):{};return`<button type="button" class="kcard" data-${conv?'convk':'newk'}="${k[0]}" ${w.off?'disabled':''}><span class="ke">${KEMO[k[0]]||''}</span><b>${k[1]}</b><small>${esc(k[2])}</small>${conv?(w.off?'<small>지금 종류예요</small>':w.msg?`<small class="kw">⚠️ ${esc(w.msg)}</small>`:'<small class="kok">✓ 그대로 옮길 수 있어요</small>'):''}</button>`}).join('')}</div>
+  <div class="sefoot"><button class="btn" id="bKindCancel">취소</button></div>`}
 const USE={words:'스피드 퀴즈 · 몸으로 말해요',chain:'줄줄이 말해요',flash:'부저 · 정답판 · 인물 릴레이 · 그림 보고 말하기 · 폭탄 게임'};const useOf=k=>USE[k]||'부저 · 정답판 · 폭탄 게임';
 const GRIDS=[[3,4],[4,5],[5,6]];const MCN=['①','②','③','④'];
 const mcLabel=t=>{const m=room.mc;const k=+String(t||'').trim()-1;return Array.isArray(m)&&m[k]!=null&&/^[1-4]$/.test(String(t).trim())?MCN[k]+' '+m[k]:String(t||'')};const BLUR=[30,20,13,8,4,0];
@@ -1544,7 +1580,8 @@ const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const choOf=ch=>{const c=ch.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3?CHO[Math.floor((c-0xAC00)/588)]:ch};
 function openSets(){$('#setsM').hidden=false;renderVault();if(!selSet&&SETS[0])selSet=SETS[0].id;renderSets()}
 function renderSets(){
-  $('#sList').innerHTML=`<h5>📦 기본 세트</h5>`+BUILTIN.map(x=>`<button class="bi${x.id===selSet?' on':''}" data-sel="${x.id}">${esc(x.name)}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}개</small></button>`).join('')+`<h5>✏️ 내 세트</h5>`+SETS.map(x=>`<button class="${x.id===selSet?'on':''}" data-sel="${x.id}">${esc(x.name||'이름 없는 세트')}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}${LISTK.includes(x.kind)?'개':'문제'}</small></button>`).join('')+`<button class="add" id="bSetNew">+ 새 문제 세트</button>`;
+  $('#sList').innerHTML=`<h5>📦 기본 세트</h5>`+BUILTIN.map(x=>`<button class="bi${x.id===selSet?' on':''}" data-sel="${x.id}">${esc(x.name)}<small>${(KINDS.find(k=>k[0]===x.kind)||KINDS[0])[1]} · ${x.items.length}개</small></button>`).join('')+`<button class="add" id="bSetNew">+ 새 문제 세트</button>`+KINDS.filter(k=>SETS.some(x=>x.kind===k[0])).map(k=>`<h5>${KEMO[k[0]]||''} ${k[1]}</h5>`+SETS.filter(x=>x.kind===k[0]).map(x=>`<button class="${x.id===selSet?'on':''}" data-sel="${x.id}">${esc(x.name||'이름 없는 세트')}<small>${x.items.length}${LISTK.includes(x.kind)?'개':'문제'}</small></button>`).join('')).join('');
+  if(kindPick==='new'||(kindPick==='conv'&&setOf(selSet))){$('#sEdit').innerHTML=kindPickHtml(setOf(selSet));return}kindPick='';
   const bi=biOf(selSet);if(bi){$('#sEdit').innerHTML=`<h3 style="margin-top:0"><span class="bitag">📦 기본</span>${esc(bi.name)}</h3><span class="uselbl">쓰는 곳: ${useOf(bi.kind)}</span>
     <p class="kdesc">앱에 들어 있는 기본 세트예요. 언제든 그대로 쓸 수 있고, 지우거나 고칠 수 없어서 원래 내용이 항상 남아 있어요. 고치고 싶으면 [복사해서 고치기]를 눌러 내 세트로 만들어요.</p>
     <div class="biview">${bi.items.map((it,k)=>`<div><b>${k+1}</b>${esc(it.text||it.ans)}</div>`).join('')}</div>
@@ -1552,7 +1589,7 @@ function renderSets(){
   const x=setOf(selSet);if(!x){$('#sEdit').innerHTML='<p class="sempty">왼쪽에서 [+ 새 문제 세트]를 눌러 시작해요</p>';return}
   const kd=KINDS.find(k=>k[0]===x.kind)||KINDS[0],gi=x.grid||1;
   $('#sEdit').innerHTML=`<label class="muted" for="setName">세트 이름</label><input class="fi" id="setName" maxlength="30" value="${esc(x.name)}">
-    <h3>퀴즈 종류</h3><div class="kinds">${KINDS.filter(k=>!LISTK.includes(k[0])).map(k=>`<button type="button" data-kind="${k[0]}" class="${k[0]===x.kind?'on':''}">${k[1]}</button>`).join('')}</div><div class="kinds" style="margin-top:6px">${KINDS.filter(k=>LISTK.includes(k[0])).map(k=>`<button type="button" data-kind="${k[0]}" class="${k[0]===x.kind?'on':''}">🎲 ${k[1]}</button>`).join('')}</div><p class="kdesc">${kd[2]}</p><span class="uselbl">쓰는 곳: ${useOf(x.kind)}</span>
+    <div class="kindbar"><span class="kbadge">${KEMO[x.kind]||''} ${kd[1]}</span><span class="uselbl" style="margin:0">쓰는 곳: ${useOf(x.kind)}</span><button class="btn" id="bConv" style="margin-left:auto">🔁 다른 퀴즈로 바꿔 저장</button></div><p class="kdesc">${kd[2]}</p>
     ${x.kind==='tiles'?`<h3>칸 수</h3><div class="kinds">${GRIDS.map((g,i)=>`<button type="button" data-grid="${i}" class="${i===gi?'on':''}">${g[0]}×${g[1]} (${g[0]*g[1]}칸)</button>`).join('')}</div>`:''}
     <h3>${x.kind==='words'?'제시어':x.kind==='chain'?'주제':'문제'} ${x.items.length}개</h3>
     <div class="items${LISTK.includes(x.kind)?' lk':''}">${x.items.map((it,k)=>`<div class="it" data-k="${k}"><span class="no">${k+1}</span>${LISTK.includes(x.kind)?'':x.kind==='song'?`<button type="button" class="th aud${it.aud?' has':''}" data-aud="${k}" aria-label="${k+1}번 음원 넣기">${it.aud?'🎵<small>'+esc((it.an||'음원').slice(0,14))+'</small>':'🎵 음원<br>넣기'}</button>`:x.kind==='tts'?`<span class="th tts">🔊</span>`:`<button type="button" class="th" data-pick="${k}" aria-label="${k+1}번 사진 넣기">${it.img?`<img src="${it.img}" alt="">`:'사진 넣기'}</button>`}<input class="itq" data-f="text" value="${esc(it.text||'')}" maxlength="${x.kind==='tts'?400:140}" placeholder="${x.kind==='words'?'제시어':x.kind==='chain'?'주제':x.kind==='tts'?'읽어 줄 글 (가사 등)':x.kind==='song'?'힌트 (선택)':'문제 글 (선택)'}" aria-label="${k+1}번 ${x.kind==='words'?'제시어':x.kind==='chain'?'주제':'문제 글'}"><input class="ita" data-f="ans" value="${esc(it.ans||'')}" maxlength="40" placeholder="정답" aria-label="${k+1}번 정답" ${LISTK.includes(x.kind)?'type="hidden"':''}><span class="itb">${k?`<button type="button" data-up="${k}" aria-label="위로">▲</button>`:''}<button type="button" data-del="${k}" aria-label="${k+1}번 지우기">✕</button></span>${x.kind==='song'&&it.aud?`<div class="auds"><label>시작 <input type="number" min="0" step="0.5" data-as value="${+it.as||0}" aria-label="${k+1}번 시작 지점(초)">초</label><label>끝 <input type="number" min="0" step="0.5" data-ae value="${it.ae!=null&&it.ae!==''?+it.ae:''}" placeholder="선택" aria-label="${k+1}번 끝 지점(초)">초</label><button type="button" data-prev="${k}">▶ 3초 미리 듣기</button><span class="kdesc">끝 지점을 적으면 "끝 지점까지 듣기"로 다음 가사 맞히기를 할 수 있어요</span></div>`:''}${x.kind==='mc'?`<div class="mcs">${[0,1,2,3].map(c=>`<label><input type="radio" name="cans${k}" data-cans="${c}" ${(+it.cans||0)===c?'checked':''} aria-label="${c+1}번 보기가 정답">${MCN[c]}</label><input data-ch="${c}" value="${esc((it.ch||[])[c]||'')}" maxlength="40" placeholder="보기 ${c+1}" aria-label="${k+1}번 문제 보기 ${c+1}">`).join('')}</div>`:''}</div>`).join('')||'<p class="sempty">아직 문제가 없어요</p>'}</div>
@@ -1571,9 +1608,13 @@ function renderSets(){
   twoStep($('#bSetDel'),'세트 지우기','한 번 더 누르면 지워요',()=>{SETS=SETS.filter(y=>y.id!==selSet);if(qcur.set===selSet)endSet();selSet=SETS[0]?SETS[0].id:'';saveSets();renderSets()})}
 let pickK=-1;
 $('#setsM').addEventListener('click',async e=>{const t=e.target;let b;
-  if(b=t.closest('[data-sel]')){syncInputs();selSet=b.dataset.sel;renderSets();return}
+  if(b=t.closest('[data-sel]')){syncInputs();selSet=b.dataset.sel;kindPick='';renderSets();return}
   if(t.closest('#bBiCopy')){const bi=biOf(selSet);if(!bi)return;const y={id:rid(8),name:(bi.name+' (내 것)').slice(0,30),kind:bi.kind,grid:1,items:bi.items.map(it=>({id:rid(6),text:it.text||'',ans:it.ans||'',img:''}))};SETS.push(y);selSet=y.id;saveSets();renderSets();toast('내 세트로 복사했어요. 마음껏 고쳐요');return}
-  if(t.closest('#bSetNew')){const x={id:rid(8),name:'새 문제 세트',kind:'plain',grid:1,items:[{id:rid(6),text:'',ans:'',img:''}]};SETS.push(x);selSet=x.id;saveSets();renderSets();setTimeout(()=>{const n=$('#setName');n&&n.select()},30);return}
+  if(t.closest('#bSetNew')){syncInputs();kindPick='new';renderSets();return}
+  if(t.closest('#bKindCancel')){kindPick='';renderSets();return}
+  if(t.closest('#bConv')){syncInputs();kindPick='conv';renderSets();return}
+  if(b=t.closest('[data-newk]')){const k=b.dataset.newk;const x={id:rid(8),name:'새 '+kName(k)+' 세트',kind:k,grid:1,items:[{id:rid(6),text:'',ans:'',img:'',...(k==='mc'?{ch:['','','',''],cans:0}:{})}]};SETS.push(x);selSet=x.id;kindPick='';saveSets();renderSets();setTimeout(()=>{const n=$('#setName');n&&n.select()},30);return}
+  if(b=t.closest('[data-convk]')){const x=setOf(selSet);if(!x)return;const y=convSet(x,b.dataset.convk);selSet=y.id;kindPick='';saveSets();renderSets();toast(`"${y.name}" 세트를 새로 만들었어요`);return}
   const x=setOf(selSet);if(!x)return;
   if(b=t.closest('[data-kind]')){x.kind=b.dataset.kind;saveSets();renderSets();return}
   if(b=t.closest('[data-grid]')){x.grid=+b.dataset.grid;saveSets();renderSets();return}
