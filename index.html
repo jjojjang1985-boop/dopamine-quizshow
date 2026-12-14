@@ -592,6 +592,10 @@ body.present .sppic img{height:max(220px,calc(100vh - 330px))}
 
 <!-- ================= 학생 태블릿 화면 ================= -->
 <style>
+#pvBar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:-12px calc(-1 * max(3vw,12px)) 10px;padding:8px 12px;background:#5b3f4e;color:#fff;font-size:16px}
+#pvBar b{background:#ffd75a;color:#5b3f4e;border-radius:999px;padding:1px 10px}
+#pvBar button{font:inherit;font-size:15px;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+#pvBar button.on{background:#fff;color:#5b3f4e}
 #stu{min-height:100vh;min-height:100dvh;padding:12px max(3vw,12px) 14px;background:radial-gradient(circle,rgba(255,255,255,.55) 0 3px,transparent 4px) 0 0/30px 30px,var(--tint,var(--bg));transition:background-color .3s}
 #stu.go{animation:bgpulse .5s ease-in-out infinite alternate}
 @keyframes bgpulse{to{background-color:#ffd6e4}}
@@ -679,6 +683,7 @@ body.present .sppic img{height:max(220px,calc(100vh - 330px))}
 .swait{margin:auto;text-align:center;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:24px;font-size:22px}
 </style>
 <main id="stu" class="view">
+  <div id="pvBar" hidden></div>
   <div class="sin">
     <div class="swait" id="sWait">선생님 화면에 연결하는 중…</div>
     <section class="join" id="sJoin" hidden>
@@ -2276,7 +2281,7 @@ $('#teams').addEventListener('click',e=>{const b=e.target.closest('[data-rep]');
 $('#tpA').onclick=()=>setPart('all');$('#tpR').onclick=()=>setPart('rep');
 $('#bShuffle').onclick=shuffleTeams;$('#bSet').onclick=()=>{renderSetup();$('#setup').hidden=false};$('#bQR').onclick=showQR;$('#bQRClose').onclick=()=>$('#qrM').hidden=true;
 $('#bCopy').onclick=()=>{navigator.clipboard.writeText(joinURL).then(()=>toast('링크를 복사했어요'),()=>{$('#linkIn').select();toast('링크를 선택했어요. Ctrl+C로 복사하세요')})};
-$('#bOpenStu').onclick=()=>window.open(joinURL,'_blank');
+$('#bOpenStu').onclick=()=>window.open(joinURL+'&preview=1','_blank');
 $('#bFs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>toast('전체화면을 쓸 수 없어요'))}catch(e){toast('전체화면을 쓸 수 없어요')}};
 function qSync(){const v=$('#qIn').value.trim(),q=(room.q||'').trim(),b=$('#bQSend'),st=$('#qState'),row=$('#qIn').parentNode;
   row.classList.toggle('dirty',v!==q);row.classList.toggle('live',!!q&&v===q);b.disabled=false;
@@ -2331,7 +2336,11 @@ $('#bDemo').onclick=()=>{store.set('dq-host',{code:rid(),local:true});startHost(
 /* =====================================================================
    학생 태블릿 화면
    ===================================================================== */
-let meStore=null;const saveMe=()=>{try{meStore.setItem('dq-me-'+code,JSON.stringify(me))}catch(e){}};
+const PREVIEW=qs.get('preview')==='1';
+let meStore=null;const saveMe=()=>{if(PREVIEW)return;try{meStore.setItem('dq-me-'+code,JSON.stringify(me))}catch(e){}};
+function pvRender(){const b=$('#pvBar');if(!PREVIEW||!room.teams){b.hidden=true;return}b.hidden=false;const n=N(),noTeams=STYLE()==='solo';if(me.team>=n)me.team=0;
+  const sig=n+'|'+noTeams+'|'+me.team+'|'+range(n).map(i=>tm(i).name).join(',');if(b.dataset.sig===sig)return;b.dataset.sig=sig;
+  b.innerHTML=`<b>👀 미리보기</b><span>학생 명단·점수에 들어가지 않고 보기만 해요</span>${noTeams?'':`<span style="opacity:.8">어느 팀으로 볼까요?</span>${range(n).map(i=>`<button type="button" data-pvt="${i}" class="${i===me.team?'on':''}">${esc(tm(i).name)}</button>`).join('')}`}`}
 async function startStudent(){
   view('stu');
   code=(qs.get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');isLocal=qs.get('local')==='1';
@@ -2343,10 +2352,12 @@ async function startStudent(){
   me=me||{id:rid(12),name:'',team:null};saveMe();
   $('#nmIn').value=me.name||'';
   try{api=await makeApi(cfg,code,isLocal)}catch(e){$('#sWait').textContent='연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
+  if(PREVIEW){/* 미리보기: 보기만 하고 방에는 아무것도 쓰지 않아요 */const no=()=>Promise.resolve();api=Object.assign({},api,{update:no,tx:no,presence:no,vput:no});me={id:'__preview',name:'미리보기',team:0,joined:true}}
   api.conn(ok=>{net(ok);if(ok&&sent&&me.team!=null)api.presence(me.id,{name:me.name||'',team:me.team})});
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   api.sub((r,err)=>{if(err){$('#sWait').textContent='방에 들어갈 수 없어요. 선생님께 알려 주세요.';return}room=r||{};stuRender()});
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pvt]');if(!b||!PREVIEW)return;me.team=+b.dataset.pvt;lastState='';shownScore=null;joinSig='';stuRender()});
 let sRepWas='',finArm=0,overArm=0;
 let shOn=false,shHeld=false,shPend={},shSig='',shTT=0;
 const shHold=()=>shOn&&me.team!=null&&shOf(me.team).pen===me.id&&!shOf(me.team).fin;
@@ -2365,6 +2376,7 @@ function shStrokes(sh,force){const L=shStrokeList(sh),keys=L.map(x=>x.key);for(c
 let lastStyle='',sent=false,joinSig='',sPrev=null,lastState='',shownScore=null,petSrc='';
 function setPet(src){if(src===petSrc)return;petSrc=src;for(const el of[$('#bzPet'),$('#sPetS')]){if(src){el.src=src;el.hidden=false}else{el.removeAttribute('src');el.hidden=true}}}
 function stuRender(){
+  pvRender();
   if(!room.teams){$('#sWait').hidden=false;$('#sWait').textContent='선생님 화면을 기다리는 중… 선생님 화면이 켜져 있는지 확인해 주세요.';$('#sJoin').hidden=true;$('#sMain').hidden=true;return}
   $('#sWait').hidden=true;
   const n=N(),S2=$('#stu'),solo=PLAY()==='solo',noTeams=STYLE()==='solo';
