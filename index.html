@@ -1730,25 +1730,36 @@ const VCH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const vFmt=v=>v?v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7):'';
 const vNorm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function vHashOf(x){const j=JSON.stringify({...x,ut:0});let h=0;for(let i=0;i<j.length;i+=Math.max(1,j.length>>14))h=(h*31+j.charCodeAt(i))|0;return j.length+':'+h}
-function vaultSync(now){if(!vault||!api||!api.vput)return;clearTimeout(vT);vT=setTimeout(async()=>{const u={},ids=new Set(SETS.map(x=>x.id));let big=0;
-    for(const x of SETS){const h=vHashOf(x);if(vHash[x.id]===h)continue;if(JSON.stringify(x).length>9e6){big++;continue}x.ut=Date.now();u['sets/'+x.id]=x;vHash[x.id]=h}
-    for(const id in vHash)if(!ids.has(id)){u['sets/'+id]=null;delete vHash[id]}
-    if(!Object.keys(u).length){if(big){vState=`⚠️ 너무 큰 세트 ${big}개는 온라인에 못 올렸어요 (음원 크기를 줄여 주세요)`;renderVault()}return}
-    u['meta/ut']=Date.now();vState='저장하는 중…';renderVault();
-    try{await api.vput(vault,u);const d=new Date();vState=`✓ 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`+(big?` · ⚠️ 큰 세트 ${big}개는 못 올렸어요`:'');IDB.set('sets',SETS).catch(()=>{})}
-    catch(e){vState='⚠️ 온라인 저장에 실패했어요. 인터넷 연결이나 Firebase 보관함 설정을 확인해 주세요';for(const k in u)if(k.startsWith('sets/'))delete vHash[k.slice(5)]}
-    renderVault()},now?10:1500)}
+function vaultSync(now){if(!vault||!api||!api.vput)return;clearTimeout(vT);vT=setTimeout(async()=>{const ids=new Set(SETS.map(x=>x.id)),todo=[],gone=[];
+    for(const x of SETS){const h=vHashOf(x);if(vHash[x.id]!==h)todo.push([x,h])}
+    for(const id in vHash)if(!ids.has(id))gone.push(id);
+    if(!todo.length&&!gone.length)return;
+    let ok=0,bad=[];
+    for(const id of gone){try{await api.vput(vault,{['sets/'+id]:null});delete vHash[id]}catch(e){bad.push('(지운 세트)')}}
+    for(const [x,h] of todo){vState=`저장하는 중… ${ok+1}/${todo.length}`;renderVault();
+      try{x.ut=Date.now();const c=JSON.parse(JSON.stringify(x)),items=c.items||[];delete c.items;
+        /* 세트 정보를 먼저 쓰고, 문제는 3MB씩 나눠서 올려요 (사진이 많은 큰 세트도 올라가게) */
+        await api.vput(vault,{['sets/'+x.id]:{...c,items:null,n:items.length}});
+        let u={},sz=0;
+        for(let k=0;k<items.length;k++){const it=items[k],l=JSON.stringify(it).length;if(sz+l>3e6&&sz){await api.vput(vault,u);u={};sz=0}u['sets/'+x.id+'/items/'+k]=it;sz+=l}
+        if(Object.keys(u).length)await api.vput(vault,u);
+        vHash[x.id]=h;ok++}
+      catch(e){bad.push(x.name||'이름 없는 세트')}}
+    try{await api.vput(vault,{'meta/ut':Date.now()})}catch(e){}
+    const d=new Date();vState=bad.length?`⚠️ 못 올린 세트: ${bad.slice(0,3).join(', ')}${bad.length>3?' 외 '+(bad.length-3)+'개':''} · 인터넷 연결을 확인하고 [다시 올리기]를 눌러 주세요`:`✓ 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+    IDB.set('sets',SETS).catch(()=>{});renderVault()},now?10:1500)}
 async function vaultPull(){if(!vault||!api||!api.vget)return false;vState='불러오는 중…';renderVault();let d;try{d=await api.vget(vault)}catch(e){vState='⚠️ 보관함을 열지 못했어요. 인터넷 연결이나 Firebase 보관함 설정을 확인해 주세요';renderVault();return false}
-  const rs=(d&&d.sets)||{};let add=0;for(const id in rs){const r=rs[id];if(!r||!Array.isArray(r.items))continue;const L=setOf(id);if(!L){SETS.push(r);add++}else if((r.ut||0)>(L.ut||0)){Object.assign(L,r);add++}vHash[id]=vHashOf(setOf(id))}
+  const rs=(d&&d.sets)||{};let add=0;for(const id in rs){const r=rs[id];if(!r)continue;if(r.items&&!Array.isArray(r.items))r.items=Object.keys(r.items).sort((a,b)=>a-b).map(k=>r.items[k]);if(!Array.isArray(r.items))continue;if(r.n!=null&&r.items.length<r.n)continue;delete r.n;const L=setOf(id);if(!L){SETS.push(r);add++}else if((r.ut||0)>(L.ut||0)){Object.assign(L,r);add++}vHash[id]=vHashOf(setOf(id))}
   IDB.set('sets',SETS).catch(()=>{});vState=`✓ 연결됨 · 온라인 세트 ${Object.keys(rs).length}개`;renderVault();if(!$('#setsM').hidden)renderSets();renderSetBar();vaultSync(true);return d!=null}
 function renderVault(){const b=$('#vBar');if(!b)return;
   if(vMode==='open'){b.innerHTML=`<span>☁️ 보관함 코드</span><input id="vIn" maxlength="16" placeholder="MJQ-XXXX-XXXXX" autocomplete="off" aria-label="보관함 코드"><button class="btn hot" data-v="go">열기</button><button class="btn" data-v="cancel">취소</button>`;setTimeout(()=>{const i=$('#vIn');i&&i.focus()},20);return}
   if(!vault){b.innerHTML=`<span>☁️ <b>온라인 보관함</b>을 만들면 집·학교 어느 컴퓨터에서든 내 문제 세트를 그대로 쓸 수 있어요</span><button class="btn hot" data-v="new">보관함 만들기</button><button class="btn" data-v="open">코드로 열기</button>`;b.className='vbar';return}
-  b.className='vbar on'+(vNew?' new':'');b.innerHTML=`<span>☁️ 보관함 <b class="vcode">${vFmt(vault)}</b> ${esc(vState||'')}</span>${vNew?'<span class="vwarn">이 코드를 꼭 적어 두세요! 다른 컴퓨터에서 이 코드로 열어요. 코드를 아는 사람은 누구나 열 수 있어요.</span>':''}<button class="btn" data-v="copy">코드 복사</button><button class="btn" data-v="file">코드 파일 받기</button><button class="btn" data-v="off">이 컴퓨터 연결 끊기</button>`}
+  b.className='vbar on'+(vNew?' new':'');b.innerHTML=`<span>☁️ 보관함 <b class="vcode">${vFmt(vault)}</b> ${esc(vState||'')}</span>${vNew?'<span class="vwarn">이 코드를 꼭 적어 두세요! 다른 컴퓨터에서 이 코드로 열어요. 코드를 아는 사람은 누구나 열 수 있어요.</span>':''}<button class="btn" data-v="resync">다시 올리기</button><button class="btn" data-v="copy">코드 복사</button><button class="btn" data-v="file">코드 파일 받기</button><button class="btn" data-v="off">이 컴퓨터 연결 끊기</button>`}
 $('#vBar').addEventListener('click',async e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v;
   if(a==='new'){let v='MJQ';const r=crypto.getRandomValues(new Uint8Array(9));for(const x of r)v+=VCH[x%VCH.length];vault=v;store.set('dq-vault',v);vNew=true;vHash={};vState='만드는 중…';renderVault();vaultSync(true)}
   else if(a==='open'){vMode='open';renderVault()}else if(a==='cancel'){vMode='';renderVault()}
   else if(a==='go'){const v=vNorm($('#vIn').value);if(v.length<12||!v.startsWith('MJQ')){toast('코드를 다시 확인해 주세요 (MJQ-로 시작해요)');return}vault=v;vMode='';vNew=false;vHash={};const ok=await vaultPull();if(ok){store.set('dq-vault',v);toast('보관함을 열었어요!')}else if(!vState.startsWith('⚠️')){vault='';toast('그 코드의 보관함이 없어요');renderVault()}else{store.set('dq-vault',v)}}
+  else if(a==='resync'){vHash={};vState='다시 올리는 중…';renderVault();vaultSync(true)}
   else if(a==='copy'){navigator.clipboard.writeText(vFmt(vault)).then(()=>toast('코드를 복사했어요'),()=>toast(vFmt(vault)))}
   else if(a==='file'){const t=`먼작퀴 온라인 보관함 코드\n\n${vFmt(vault)}\n\n다른 컴퓨터에서 먼작퀴 → [문제 세트] → [코드로 열기]에 이 코드를 넣으면 내 문제 세트를 불러와요.\n코드를 아는 사람은 누구나 보관함을 열 수 있으니 잘 보관해 주세요.\n`;const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a2.download='먼작퀴 보관함 코드.txt';document.body.appendChild(a2);a2.click();setTimeout(()=>{URL.revokeObjectURL(a2.href);a2.remove()},500);vNew=false;renderVault()}
   else if(a==='off'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='한 번 더 누르면 끊어요 (온라인 세트는 남아 있어요)';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='이 컴퓨터 연결 끊기'}},3500);return}vault='';store.set('dq-vault','');vHash={};vState='';renderVault();toast('연결을 끊었어요. 코드로 언제든 다시 열 수 있어요')}});
