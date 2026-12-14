@@ -1658,7 +1658,7 @@ function renderSets(){
       <textarea id="pasteIn" placeholder="여기에 붙여 넣어요 (Ctrl+V)"></textarea>
       <div class="row"><button class="btn hot" id="bPasteGo">문제로 넣기</button><span class="kdesc" id="pasteMsg"></span></div>
     </div>
-    ${LISTK.includes(x.kind)?'':`<p class="kdesc">사진 여러 장을 한 번에 넣으면 파일 이름이 정답으로 들어가요 (예: 세종대왕.jpg → 세종대왕). 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>`}
+    ${LISTK.includes(x.kind)?'':`<p class="kdesc"><label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-right:8px"><input type="checkbox" id="imgNameAns" ${store.get('dq-imgName')?'checked':''}> 사진 파일 이름을 정답으로 넣기 (예: 세종대왕.jpg → 세종대왕)</label><br>체크하지 않으면 정답 칸은 비어 있어요. 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>`}
     <div class="sefoot">${LISTK.includes(x.kind)?`<span class="kdesc" style="flex:1">이 세트는 [스피드 퀴즈] 탭의 ${x.kind==='words'?'스피드 퀴즈·몸으로 말해요':'줄줄이 말해요'}에서 골라 써요</span>`:'<button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button>'}<button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
   twoStep($('#bSetDel'),'세트 지우기','한 번 더 누르면 지워요',()=>{SETS=SETS.filter(y=>y.id!==selSet);if(qcur.set===selSet)endSet();selSet=SETS[0]?SETS[0].id:'';saveSets();renderSets()})}
 let pickK=-1;
@@ -1685,13 +1685,13 @@ function syncInputs(){const x=setOf(selSet);if(!x||!$('#setName'))return;const n
   for(const row of document.querySelectorAll('#sEdit .it')){const it=x.items[+row.dataset.k];if(!it)continue;it.text=row.querySelector('.itq').value.trim().slice(0,140);it.ans=row.querySelector('.ita').value.trim().slice(0,40);
     if(row.querySelector('[data-as]')){it.as=Math.max(0,+row.querySelector('[data-as]').value||0);const ae=row.querySelector('[data-ae]').value;it.ae=ae===''?null:Math.max(0,+ae)}
     if(row.querySelector('[data-ch]')){it.ch=[0,1,2,3].map(c=>row.querySelector(`[data-ch="${c}"]`).value.trim().slice(0,40));const r=row.querySelector('[data-cans]:checked');it.cans=r?+r.dataset.cans:0;if(it.ch[it.cans])it.ans=it.ch[it.cans]}}saveSets()}
-$('#setsM').addEventListener('change',e=>{if(e.target.matches('[data-cans]')){syncInputs();renderSets()}});
+$('#setsM').addEventListener('change',e=>{if(e.target.id==='imgNameAns'){store.set('dq-imgName',e.target.checked?1:0);return}if(e.target.matches('[data-cans]')){syncInputs();renderSets()}});
 $('#setsM').addEventListener('input',e=>{if(e.target.matches('[data-as],[data-ae]')){syncInputs();return}if(e.target.matches('#setName,.itq,.ita,[data-ch]')){syncInputs();if(e.target.id==='setName'){const b=document.querySelector(`#sList [data-sel="${selSet}"]`);if(b&&b.firstChild)b.firstChild.textContent=e.target.value||'이름 없는 세트'}}});
-$('#setImg1').addEventListener('change',async e=>{const f=e.target.files[0],x=setOf(selSet);if(!f||!x||!x.items[pickK])return;const d=await imgToData(f,1000);if(!d){toast('그림을 열 수 없어요');return}syncInputs();x.items[pickK].img=d;if(!x.items[pickK].ans)x.items[pickK].ans=f.name.replace(/\.[^.]+$/,'').slice(0,40);saveSets();renderSets()});
+$('#setImg1').addEventListener('change',async e=>{const f=e.target.files[0],x=setOf(selSet);if(!f||!x||!x.items[pickK])return;const d=await imgToData(f,1000);if(!d){toast('그림을 열 수 없어요');return}syncInputs();x.items[pickK].img=d;if(!x.items[pickK].ans&&store.get('dq-imgName'))x.items[pickK].ans=f.name.replace(/\.[^.]+$/,'').slice(0,40);saveSets();renderSets()});
 async function addImgs(files){const fs=[...files].filter(f=>/^image\//.test(f.type)).slice(0,60),x=setOf(selSet);if(!fs.length||!x)return;syncInputs();toast(`사진 ${fs.length}장을 넣는 중…`);
   if(x.items.length===1&&!x.items[0].img&&!x.items[0].text&&!x.items[0].ans)x.items=[];
-  for(const f of fs){const d=await imgToData(f,1000);if(d)x.items.push({id:rid(6),img:d,text:'',ans:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,40)})}
-  if(x.kind==='plain')x.kind='flash';saveSets();renderSets();toast(`사진 ${fs.length}장을 넣었어요. 정답 칸을 확인해 주세요`)}
+  for(const f of fs){const d=await imgToData(f,1000);if(d)x.items.push({id:rid(6),img:d,text:'',ans:store.get('dq-imgName')?f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim().slice(0,40):''})}
+  if(x.kind==='plain')x.kind='flash';saveSets();renderSets();toast(store.get('dq-imgName')?`사진 ${fs.length}장을 넣었어요. 정답 칸을 확인해 주세요`:`사진 ${fs.length}장을 넣었어요. 정답 칸에 이름을 적어 주세요`)}
 $('#setImgs').addEventListener('change',e=>addImgs(e.target.files));
 {const pm=$('#setsM .panel');['dragenter','dragover'].forEach(t=>pm.addEventListener(t,e=>{const ty=e.dataTransfer?[...e.dataTransfer.types]:[];if(!ty.includes('Files'))return;e.preventDefault();pm.classList.add('drop')}));
   pm.addEventListener('dragleave',e=>{if(e.target===pm)pm.classList.remove('drop')});
