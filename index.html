@@ -202,7 +202,11 @@ button.bmc:disabled{cursor:default}
 .sppic .q{font-size:clamp(20px,2.4vw,32px);opacity:.75}
 .spgo2{font:inherit;font-family:'Ssurround','Jua',sans-serif;font-size:clamp(24px,3vw,38px);background:#ffd75a;color:var(--ink);border:4px solid var(--ink);border-radius:999px;padding:.2em 1.2em;box-shadow:0 5px 0 var(--ink);cursor:pointer}
 .spnth{font-size:clamp(18px,2vw,26px);color:var(--pinkD)}
-.picrow{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);width:100%;flex-wrap:wrap}.picmain{display:grid;justify-items:center;gap:10px;flex:0 1 auto;min-width:0}.picside{flex-direction:column;margin:0}
+.picrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2.5vw,36px);width:100%}.picmain{display:grid;justify-items:center;gap:10px;min-width:0}
+.picside{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:min(24vw,260px)}
+.picside .sptime{min-width:1.4em;padding:0 .2em;border:5px solid var(--ink);border-radius:24px;background:#fff;font-size:clamp(54px,6vw,100px)}
+.spbtns.pbt{flex-direction:column;width:100%}.spbtns.pbt button{width:100%;min-height:clamp(64px,10vh,96px);font-size:clamp(22px,2.4vw,32px)}
+.sppic img{max-width:100%}
 .spbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .spbtns button{font:inherit;font-size:clamp(22px,2.6vw,30px);min-height:66px;padding:0 30px;border:4px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);background:#fff;color:var(--ink)}
 .spbtns .ok{background:var(--ok);color:#fff}.spbtns .ps{background:#ffe1ec}
@@ -458,7 +462,7 @@ body.present .pw img{height:max(220px,calc(100vh - var(--chrome,380px)));max-hei
 body.present .st-in:not(.haspic) .st-big{font-size:clamp(48px,min(8.5vw,14vh),150px)}
 body.present .st-in.haspic .st-big{font-size:clamp(30px,min(4.6vw,7vh),72px);margin:4px 0}
 body.present .rlpic img{height:max(220px,calc(100vh - 330px));max-height:none;width:auto;max-width:100%;object-fit:contain}
-body.present .sppic img{height:max(220px,calc(100vh - 330px))}
+body.present .sppic img{height:max(220px,calc(100vh - 250px))}
 </style>
   <div class="setbar" id="setBar" hidden></div>
   <div class="acts" id="acts"></div>
@@ -1753,14 +1757,14 @@ function presentSync(){if(document.body.dataset.view!=='host')return;const m=MOD
   document.body.classList.toggle('present',on);
   $('#stIn')&&$('#stIn').classList.toggle('haspic',!$('#stPic').hidden);
   const a=$('#acts');if(a)document.body.style.setProperty('--actsH',(a.offsetHeight||90)+'px');
-  const bar=$('#setBar');const dock=(a?a.offsetHeight:0)+(bar&&!bar.hidden?bar.offsetHeight+8:0);
+  const bar=$('#setBar');if(bar&&(m==='speed'||m==='bomb'))bar.hidden=true;const dock=(a?a.offsetHeight:0)+(bar&&!bar.hidden?bar.offsetHeight+8:0);
   /* 무대 안 그림 말고 차지하는 높이: 위쪽 여백·이름표 + 문제 글 + 아래 여백 + 아래 버튼들 */
   const si=$('#stIn'),sp2=$('#stPic');if(on&&si){const rest=si.offsetHeight-(sp2.hidden?0:sp2.offsetHeight);document.body.style.setProperty('--chrome',Math.round(rest+56+dock)+'px')}
   const key=on?[m,g,room.qs&&room.qs.name,room.qs&&room.qs.i].join('|'):'';if(on&&key!==presKey){presOn=false}presKey=key;
-  if(on&&!presOn){const st=$('#stage');setTimeout(()=>{const r=st.getBoundingClientRect();if(Math.abs(r.top)>4)scrollTo({top:scrollY+r.top-6,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},60)}
+  if(on&&!presOn){const st=$('#stage'),go=()=>{const r=st.getBoundingClientRect();if(Math.abs(r.top-6)>4)scrollTo({top:scrollY+r.top-6,behavior:'auto'})};setTimeout(go,60);setTimeout(go,500)}
   presOn=on}
 addEventListener('resize',()=>{try{presentSync()}catch(e){}});
-function renderSetBar(){const bar=$('#setBar'),x=setOf(qcur.set);if(!x||!room.qs){bar.hidden=true;return}bar.hidden=false;const p=room.pic,c=room.cho,i=qcur.i||0,k=x.kind;
+function renderSetBar(){const bar=$('#setBar'),x=setOf(qcur.set);if(!x||!room.qs||MODE()==='speed'||MODE()==='bomb'){bar.hidden=true;return}bar.hidden=false;const p=room.pic,c=room.cho,i=qcur.i||0,k=x.kind;
   let tools='';
   if(p&&!p.all){if(k==='tiles')tools+=`<button class="go" data-pt="one">칸 하나 열기</button>`;if(k==='blur')tools+=`<button class="go" data-pt="clear">더 선명하게</button>`;if(k==='scratch')tools+=`<span class="n">그림을 문질러 지워요</span>`;tools+=`<button data-pt="all">다 보여 주기</button>`}
   if(c&&!c.all)tools+=`<button class="go" data-pt="hint">한 글자 공개</button><button data-pt="chall">정답 공개</button>`;
@@ -1867,9 +1871,9 @@ function renderSpeed(){const g=GK();if(g==='relay')return renderRelay();if(g==='
     if(box.dataset.sig!==sig){box.dataset.sig=sig;const q=spAsk[sp.cur]||'',im=spImgs[sp.cur]||'';
       box.innerHTML=`<div class="sphead" style="margin:0">${t.img?`<img src="${t.img}" alt="" style="width:48px;height:48px">`:''}<span>${esc(t.name)} · 그림 보고 말하기</span></div>
       <div class="picrow"><div class="picmain">${now<sp.go?'<p class="st-sub">줄을 서요! 곧 시작해요</p>':sp.stage==='ask'?`<span class="spnth">👉 ${sp.nth||1}번째 친구 차례</span><div class="spask">${esc(q||'준비!')}</div><button class="spgo2" data-sp="reveal">그림 보기 ▶ <small style="font-size:.6em">Space</small></button>`:`<div class="sppic">${q?`<span class="q">${esc(q)}</span>`:''}${im?`<img src="${im}" alt="">`:`<div class="spword">${esc(sp.pool[sp.cur]||'')}</div>`}</div>`}</div>
-      <div class="sprun picside"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div></div></div>
-      ${sp.stage==='pic'&&now>=sp.go?'<div class="spbtns"><button class="ok" data-sp="ok">맞음 ✓ <small>Space</small></button><button class="ps" data-sp="pass">패스 → <small>P</small></button></div>':''}
-      <div class="sprow"><button class="spchip" data-sp="stop">그만하기</button></div>`}
+      <div class="picside"><div class="sptime" id="spTime">${Math.ceil(Math.max(0,(sp.end||0)-now)/1000)}</div><div class="spcnt"><div><b>${okN}</b><small> 맞힘</small></div><div><small>패스 ${psN}</small></div></div>
+      ${sp.stage==='pic'&&now>=sp.go?'<div class="spbtns pbt"><button class="ok" data-sp="ok">맞음 ✓ <small>Space</small></button><button class="ps" data-sp="pass">패스 → <small>P</small></button></div>':''}
+      <button class="spchip" data-sp="stop">그만하기</button></div></div>`}
     spTick();return}
   if(ph==='run'){const sig='run|'+sp.go+'|'+okN+'|'+psN+'|'+(sp.show?1:0)+'|'+sp.cur+'|'+(now<sp.go?0:1);
     if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<div class="sphead">${t.img?`<img src="${t.img}" alt="">`:''}<span>${esc(t.name)}${sp.byName?` · <b style="font-weight:400;color:var(--pinkD)">${esc(sp.byName)}</b>`:''} ${sp.body?'몸으로 말해요!':'설명 중'}</span></div>
