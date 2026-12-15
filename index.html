@@ -2345,12 +2345,14 @@ function cFinish(){$('#cere').classList.add('opened','sweep');bgm('party');[2,1,
 function startCeremony(){const L=entries();if(!L.length){toast('아직 순위에 오를 팀이나 학생이 없어요');return}
   cClear();A();const ce=$('#cere');ce.classList.remove('opened','sweep');ce.hidden=false;void ce.offsetWidth;cLater(()=>{ce.classList.add('opened','sweep');SND.reveal()},250);bgm('tense');$('#crank').hidden=true;$('#cpod').hidden=false;cTitle('먼작퀴','시상식');$('#cSub').textContent='두근두근… 누가 시상대에 오를까요?';
   $('#cpod').innerHTML='<img class="base" src="assets/podium.webp" alt="">'+[0,1,2].map(k=>{const e=L[k];const num=`<b class="cnum n${k+1}">${e?e.rank:k+1}</b>`;if(!e)return num;
-    return`<div class="cslot c${k+1}" id="cs${k}" style="--pc:${e.color}"><div class="cpet">${k===0?'<svg class="rays" viewBox="0 0 100 60" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="3" stroke-linecap="round"><path d="M14 30 4 26M18 16 9 8M30 8 26 0M86 30l10-4M82 16l9-8M70 8l4-8"/></g></svg>':''}${e.img?`<img src="${e.img}" alt="">`:''}${e.rank===1?CROWN:''}</div><div class="cname">${esc(e.name)}</div><div class="cscore">${e.score}<small>점</small></div></div>`+num}).join('');
+    return`<div class="cslot c${k+1}" id="cs${k}" style="--pc:${e.color}"><div class="cpet">${e.rank===1?'<svg class="rays" viewBox="0 0 100 60" aria-hidden="true"><g stroke="#ffcf3a" stroke-width="3" stroke-linecap="round"><path d="M14 30 4 26M18 16 9 8M30 8 26 0M86 30l10-4M82 16l9-8M70 8l4-8"/></g></svg>':''}${e.img?`<img src="${e.img}" alt="">`:''}${e.rank===1?CROWN:''}</div><div class="cname">${esc(e.name)}</div><div class="cscore">${e.score}<small>점</small></div></div>`+num}).join('');
   cBtns(false);api.update({award:{id:rid(8),stage:'reveal'}});
-  const order=[2,1].filter(k=>L[k]);let t=1400;
-  for(const k of order){cLater(()=>{cRevealSlot(k,false);$('#cSub').textContent=`${k+1}등은 ${L[k].name}!`},t);t+=1900}
-  cLater(()=>{$('#cSub').textContent='그리고 1등은…';bgm('');drum(2.2)},t);t+=2500;
-  cLater(()=>{cRevealSlot(0,true);$('#cSub').textContent=`축하해요! 1등 ${L[0].name}!`},t);cLater(()=>bgm('party'),t+5200);
+  /* 공동 순위: 1등이 여러 팀이면 마지막에 함께 공개해요 */
+  const tops=L.filter(e=>e.rank===1),topK=[0,1,2].filter(k=>L[k]&&L[k].rank===1),order=[2,1].filter(k=>L[k]&&L[k].rank!==1);let t=1400;
+  const same=r=>L.filter(e=>e.rank===r).length>1;
+  for(const k of order){cLater(()=>{cRevealSlot(k,false);$('#cSub').textContent=`${same(L[k].rank)?'공동 ':''}${L[k].rank}등은 ${L[k].name}!`},t);t+=1900}
+  cLater(()=>{$('#cSub').textContent=tops.length>1?'그리고 1등은… 두구두구…':'그리고 1등은…';bgm('');drum(2.2)},t);t+=2500;
+  cLater(()=>{topK.forEach((k,i)=>cRevealSlot(k,i===0));$('#cSub').textContent=tops.length>1?`축하해요! 공동 1등 ${tops.map(e=>e.name).join(' · ')}!`:`축하해요! 1등 ${L[0].name}!`},t);cLater(()=>bgm('party'),t+5200);
   cLater(()=>{cBtns(true);api.update({'award/stage':'done'})},t+1500)}
 let rankKind='';
 function showRanking(kind){if(kind)rankKind=kind;if(!rankKind||STYLE()!=='mix')rankKind=PLAY();const L=entries(rankKind);if(!L.length){toast('아직 순위에 오를 팀이나 학생이 없어요');return}
