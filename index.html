@@ -1727,7 +1727,9 @@ addEventListener('paste',async e=>{if($('#setsM').hidden)return;const x=setOf(se
   x.items.push({id:rid(6),img:d,text:'',ans:''});saveSets();renderSets();const L=document.querySelectorAll('#sEdit .ita'),last=L[L.length-1];if(last){last.focus();last.scrollIntoView({block:'center'})}toast('사진을 넣었어요. 정답을 적어 주세요')});
 $('#bSetImport').onclick=()=>{$('#setFile').value='';$('#setFile').click()};
 $('#setFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text()),x=o.set||o;if(!x||!Array.isArray(x.items))throw 0;
-  const y={id:rid(8),name:String(x.name||'불러온 세트').slice(0,30),kind:KINDS.some(k=>k[0]===x.kind)?x.kind:'plain',grid:[0,1,2].includes(x.grid)?x.grid:1,items:x.items.slice(0,200).map(it=>({id:rid(6),text:String(it.text||'').slice(0,140),ans:String(it.ans||'').slice(0,40),img:okImg(it.img)?it.img:''}))};
+  const y={id:rid(8),name:String(x.name||'불러온 세트').slice(0,30),kind:KINDS.some(k=>k[0]===x.kind)?x.kind:'plain',grid:[0,1,2].includes(x.grid)?x.grid:1,items:x.items.slice(0,200).map(it=>{const y={id:rid(6),text:String(it.text||'').slice(0,140),ans:String(it.ans||'').slice(0,40),img:okImg(it.img)?it.img:''};
+    if(Array.isArray(it.ch))y.ch=[0,1,2,3].map(c=>String(it.ch[c]||'').slice(0,40));if(it.cans!=null)y.cans=Math.max(0,Math.min(3,+it.cans||0));if(it.hint)y.hint=String(it.hint).slice(0,80);
+    if(typeof it.aud==='string'&&/^data:audio\//.test(it.aud))y.aud=it.aud;if(it.an)y.an=String(it.an).slice(0,60);['as','ae'].forEach(k=>{if(it[k]!=null&&it[k]!==''&&isFinite(+it[k]))y[k]=+it[k]});return y})};
   SETS.push(y);selSet=y.id;saveSets();renderSets();toast('문제 세트를 불러왔어요')}catch(err){toast('먼작퀴 문제 세트 파일이 아니에요')}});
 $('#bSets').onclick=openSets;$('#bSetsClose').onclick=()=>{syncInputs();$('#setsM').hidden=true;renderSetBar()};
 
