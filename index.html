@@ -1731,7 +1731,7 @@ function renderSets(){
       <div class="row"><button class="btn hot" id="bPasteGo">문제로 넣기</button><span class="kdesc" id="pasteMsg"></span></div>
     </div>
     ${LISTK.includes(x.kind)?'':`<p class="kdesc"><label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer;margin-right:8px"><input type="checkbox" id="imgNameAns" ${store.get('dq-imgName')?'checked':''}> 사진 파일 이름을 정답으로 넣기 (예: 세종대왕.jpg → 세종대왕)</label><br>체크하지 않으면 정답 칸은 비어 있어요. 사진 파일을 이 창에 <b>끌어다 놓거나</b>, 복사한 사진을 <b>Ctrl+V</b>로 붙여 넣어도 돼요.</p>`}
-    <div class="sefoot">${LISTK.includes(x.kind)?`<span class="kdesc" style="flex:1">이 세트는 [스피드 퀴즈] 탭의 ${x.kind==='words'?'스피드 퀴즈·몸으로 말해요':'줄줄이 말해요'}에서 골라 써요</span>`:'<button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button>'}<button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
+    <div class="sefoot">${LISTK.includes(x.kind)?`<span class="kdesc" style="flex:1">이 세트는 [스피드 퀴즈] 탭의 ${x.kind==='words'?'스피드 퀴즈·몸으로 말해요':'줄줄이 말해요'}에서 골라 써요</span>`:'<button class="btn hot" id="bSetStart">이 세트로 시작 ▶</button><button class="btn go" id="bSetShuf" title="문제를 섞어서 무작위 순서로 내요">🔀 섞어서 시작</button>'}<button class="btn" id="bSetExport">파일로 저장</button><button class="btn" id="bSetDel">세트 지우기</button></div>`;
   twoStep($('#bSetDel'),'세트 지우기','한 번 더 누르면 지워요',()=>{SETS=SETS.filter(y=>y.id!==selSet);if(qcur.set===selSet)endSet();selSet=SETS[0]?SETS[0].id:'';saveSets();renderSets()})}
 let pickK=-1;
 $('#setsM').addEventListener('click',async e=>{const t=e.target;let b;
@@ -1751,7 +1751,7 @@ $('#setsM').addEventListener('click',async e=>{const t=e.target;let b;
   if(b=t.closest('[data-del]')){x.items.splice(+b.dataset.del,1);saveSets();renderSets();return}
   if(t.closest('#bItemAdd')){x.items.push({id:rid(6),text:'',ans:'',img:''});saveSets();renderSets();const L=document.querySelectorAll('#sEdit .itq');L.length&&L[L.length-1].focus();return}
   if(t.closest('#bItemImgs')){$('#setImgs').value='';$('#setImgs').click();return}
-  if(t.closest('#bSetStart')){syncInputs();if(!x.items.length){toast('문제를 먼저 넣어 주세요');return}$('#setsM').hidden=true;startSet(x.id,0);return}
+  if(t.closest('#bSetStart,#bSetShuf')){syncInputs();if(!x.items.length){toast('문제를 먼저 넣어 주세요');return}$('#setsM').hidden=true;startSet(x.id,0,!!t.closest('#bSetShuf'));return}
   if(t.closest('#bSetExport')){syncInputs();const blob=new Blob([JSON.stringify({app:'먼작퀴',v:1,set:x})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`먼작퀴-${(x.name||'문제세트').replace(/[\\/:*?"<>|]/g,'')}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return}
 });
 function syncInputs(){const x=setOf(selSet);if(!x||!$('#setName'))return;const n=$('#setName');if(n)x.name=n.value.trim().slice(0,30)||'이름 없는 세트';
@@ -1859,8 +1859,9 @@ $('#setsM').addEventListener('input',e=>{if(e.target.id==='aiTopic')aiTopic=e.ta
 $('#setsM').addEventListener('change',e=>{if(e.target.id==='aiN')aiN=+e.target.value||10});
 
 /* --- 세트 진행 --- */
-function startSet(id,i){qcur={set:id,i:0};store.set('dq-cur',qcur);goQ(i)}
-function goQ(i){const x=setOf(qcur.set);if(!x)return;i=Math.max(0,Math.min(x.items.length-1,i));qcur.i=i;store.set('dq-cur',qcur);const it=x.items[i],g=GRIDS[x.grid||1]||GRIDS[1];curAns=it.ans||'';curExp=it.exp||'';
+function startSet(id,i,shuf){const x=setOf(id);qcur={set:id,i:0,ord:shuf&&x?spShuffle(x.items.map((_,k)=>k)):null};store.set('dq-cur',qcur);if(shuf)toast(`🔀 ${x.items.length}문제를 섞었어요`);goQ(i)}
+const qIx=p=>{const o=qcur.ord;return Array.isArray(o)&&o[p]!=null?o[p]:p};
+function goQ(i){const x=setOf(qcur.set);if(!x)return;i=Math.max(0,Math.min(x.items.length-1,i));qcur.i=i;if(Array.isArray(qcur.ord)&&qcur.ord.length!==x.items.length)qcur.ord=null;store.set('dq-cur',qcur);const it=x.items[qIx(i)],g=GRIDS[x.grid||1]||GRIDS[1];curAns=it.ans||'';curExp=it.exp||'';
   const u={g:{phase:'idle',round:nextRound()},...CLEAR,mcOk:null,q:it.text||'',qs:{name:x.name,i,n:x.items.length},pic:it.img?{id:rid(6),img:it.img,kind:x.kind,r:g[0],c:g[1],lv:0,all:false,show:x.kind!=='flash'}:null,cho:null};
   if(x.kind==='cho'&&curAns)u.cho={s:curAns,open:null,all:false};
   mediaStop();u.media=null;if(x.kind==='song'||x.kind==='tts'){u.media={k:x.kind};u.q=x.kind==='song'?(it.text||''):'';u.pic=null;ttsPos=0}
@@ -1924,9 +1925,10 @@ function renderSetBar(){const bar=$('#setBar'),x=setOf(qcur.set);if(!x||!room.qs
   if(c&&!c.all)tools+=`<button class="go" data-pt="hint">한 글자 공개</button><button data-pt="chall">정답 공개</button>`;
   if(k==='song'){const it=curItem()||{};tools+=`<button class="go" data-pt="s3">▶ 3초</button><button class="go" data-pt="s5">▶ 5초</button><button class="go" data-pt="s10">▶ 10초</button>${it.ae!=null&&it.ae>(+it.as||0)?'<button class="go" data-pt="send">▶ 끝 지점까지</button>':''}<button data-pt="smore">이어 듣기</button><button data-pt="sstop">⏹</button>`}
   if(k==='tts'){const vs=ttsVoices();tools+=`<button class="go" data-pt="tread">🔊 읽어 주기</button><button data-pt="tcont">이어서 읽기</button><button data-pt="sstop">⏹</button><select data-pt2="rate" aria-label="읽는 속도">${[[0.75,'느리게'],[1,'보통'],[1.3,'빠르게']].map(r=>`<option value="${r[0]}" ${r[0]===ttsRate?'selected':''}>${r[1]}</option>`).join('')}</select>${vs.length>1?`<select data-pt2="voice" aria-label="목소리">${vs.map(v=>`<option value="${esc(v.name)}" ${v.name===ttsVoice?'selected':''}>${esc(v.name.replace(/Microsoft |Google |Online \(Natural\) - Korean \(Korea\)/g,'').slice(0,18))}</option>`).join('')}</select>`:''}`}
-  const html=`<b>${esc(x.name)}</b><button data-pt="prev" ${i<=0?'disabled':''} aria-label="이전 문제">◀</button><span class="n">${i+1} / ${x.items.length}</span><button data-pt="next" ${i>=x.items.length-1?'disabled':''} aria-label="다음 문제">다음 ▶</button>${tools}${curAns?`<button class="ans" data-pt="peek" title="누르면 정답이 잠깐 보여요">정답 보기</button>`:''}${room.mc&&!room.mcOk?'<button data-pt="mcok">정답 표시</button>':''}${curExp&&room.qs?`<button data-pt="exp" class="${room.exp?'on':''}">💡 해설 ${room.exp?'숨기기':'보기'}</button>`:''}`;if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}}
+  const html=`<b>${esc(x.name)}</b><button data-pt="prev" ${i<=0?'disabled':''} aria-label="이전 문제">◀</button><span class="n">${qcur.ord?'🔀 ':''}${i+1} / ${x.items.length}</span><button data-pt="next" ${i>=x.items.length-1?'disabled':''} aria-label="다음 문제">다음 ▶</button>${tools}${curAns?`<button class="ans" data-pt="peek" title="누르면 정답이 잠깐 보여요">정답 보기</button>`:''}${room.mc&&!room.mcOk?'<button data-pt="mcok">정답 표시</button>':''}${qcur.ord&&i<x.items.length-2?'<button data-pt="reshuf" title="아직 안 나온 문제를 다시 섞어요">🔀 다시 섞기</button>':''}${curExp&&room.qs?`<button data-pt="exp" class="${room.exp?'on':''}">💡 해설 ${room.exp?'숨기기':'보기'}</button>`:''}`;if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}}
 $('#setBar').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;const a=b.dataset.pt,p=room.pic,c=room.cho;A();
   if(a==='prev')goQ((qcur.i||0)-1);else if(a==='next')goQ((qcur.i||0)+1);else if(a==='end')endSet();
+  else if(a==='reshuf'){const o=qcur.ord,i=qcur.i||0;if(o){qcur.ord=o.slice(0,i+1).concat(spShuffle(o.slice(i+1)));store.set('dq-cur',qcur);toast('남은 문제를 다시 섞었어요');ISND.whoosh()}}
   else if(a==='mcok'){api.update({mcOk:+curAns||null});SND.reveal()}
   else if(a==='exp'){api.update({exp:room.exp?null:curExp});if(!room.exp)SND.reveal()}
   else if(a==='s3'||a==='s5'||a==='s10')songPlay(+a.slice(1));else if(a==='send'){const it=curItem();songPlay(Math.max(.5,(+it.ae)-(+it.as||0)))}
@@ -1977,7 +1979,7 @@ $('#setAud1').addEventListener('change',async e=>{const f=e.target.files[0],x=se
 $('#setAuds').addEventListener('change',e=>addAuds(e.target.files));
 /* --- 노래 듣고 맞히기 · 읽어 주기 (교사 화면에서 재생) --- */
 let mediaBusy=false,sAudio=null,sAudKey='',sStopT=0,ttsPos=0,ttsRate=+store.get('dq-ttsRate')||1,ttsVoice=store.get('dq-ttsVoice')||'';
-const curItem=()=>{const x=setOf(qcur.set);return x?x.items[qcur.i||0]:null};
+const curItem=()=>{const x=setOf(qcur.set);return x?x.items[qIx(qcur.i||0)]:null};
 function mediaStop(){clearTimeout(sStopT);if(sAudio)sAudio.pause();try{speechSynthesis.cancel()}catch(e){}if(mediaBusy){mediaBusy=false;if(room.media)api.update({'media/play':null})}}
 function songPlay(sec,opt){opt=opt||{};const it=curItem();if(!it||!it.aud){toast('이 문제에 음원이 없어요');return}if(sAudKey!==it.id){if(sAudio)sAudio.pause();sAudio=new Audio(it.aud);sAudKey=it.id}
   const a=sAudio;clearTimeout(sStopT);try{speechSynthesis.cancel()}catch(e){}a.currentTime=opt.from!=null?opt.from:(+it.as||0);mediaBusy=true;bgm('');
