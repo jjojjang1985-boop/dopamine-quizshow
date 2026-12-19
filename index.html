@@ -320,6 +320,48 @@ button.bmc:disabled{cursor:default}
 .stexp{background:#fff4b8;border:3px solid #f1c84b;border-radius:16px;padding:10px 20px;margin:12px auto 4px;max-width:min(100%,1000px);font-size:clamp(17px,1.9vw,26px);line-height:1.5;color:var(--ink);text-align:center;animation:expIn .35s ease-out}@keyframes expIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .st-in.hasexp .st-big{font-size:clamp(26px,min(3.6vw,6vh),54px)!important;animation:none}.st-in.hasexp .stpic .pw img{height:max(180px,calc(100vh - var(--chrome,380px) - 140px))}.st-in.hasexp .mcg{margin:4px auto}
 .expans{font-size:clamp(22px,2.4vw,34px);margin:6px 0 0}.expans b{color:#e0457b}
+.gbttl{font-size:clamp(24px,3vw,40px);margin:6px 0 10px}
+.gboxes{display:flex;justify-content:center;gap:clamp(14px,3vw,46px);margin:6px auto 8px;flex-wrap:wrap}
+.gbox{position:relative;width:clamp(170px,23vw,290px);aspect-ratio:1/1.05;border-radius:28px;border:4px solid var(--ink);background:radial-gradient(circle at 50% 35%,#fff,color-mix(in srgb,var(--bc) 22%,#fff));display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--ink);box-shadow:0 8px 0 var(--ink);animation:gbBob 1.6s ease-in-out infinite;animation-delay:calc(var(--hue) / 360deg * .5s);cursor:default;padding:6px}
+button.gbox{cursor:pointer}button.gbox:hover{transform:translateY(-6px) rotate(-2deg);animation-play-state:paused}
+.gbox .gbc{font-size:clamp(80px,11vw,140px);line-height:1}.gbox .gbc img{width:82%;max-height:82%;object-fit:contain;filter:hue-rotate(var(--hue))}
+.gbox .gbn{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--bc);color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 14px;font-size:24px;-webkit-text-stroke:.02em var(--ink)}
+.gbox.shake{animation:gbShake .35s ease-in-out infinite}
+.gbox.mine.open{animation:none;box-shadow:0 0 0 6px #ffd75a,0 8px 0 var(--ink);background:radial-gradient(circle,#fff7c2,#ffe38a)}
+.gbox.other{animation:none;opacity:.9}.gbox.other.open{opacity:.7;transform:scale(.9)}.gbox.mine.open.fresh{animation:gbPop .5s cubic-bezier(.2,1.6,.4,1)}.gbox.other.open.fresh{animation:gbPop2 .4s ease-out}
+.gbox .gbc:has(img){position:relative;width:100%;line-height:0}.gbox .gbc img{width:100%;max-height:none}
+.gbtag{position:absolute;left:39%;top:53.5%;transform:translate(-50%,-50%);font-size:clamp(26px,3.4vw,48px);line-height:1;color:var(--ink)}
+.gbox .gbin{width:100%}.gbox.fresh .gbin{animation:gbRise .6s cubic-bezier(.2,1.6,.4,1)}.gbin i{font-size:clamp(90px,11vw,150px)!important}.gbin i img,.gbin i .bic{width:1em!important;height:1em!important}
+.gbin .gbo{width:72%;margin-top:-18%;filter:hue-rotate(var(--hue));position:relative;z-index:0}
+.gbin i{position:relative;z-index:1;filter:drop-shadow(0 6px 10px rgba(255,200,80,.7))}
+.gbin b{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;margin-top:-6px;position:relative;z-index:2}
+.gbox.other.open .gbin b{font-size:clamp(14px,1.4vw,19px)}
+.gbox:has(img) {background:none;border:none;box-shadow:none}
+.gbox:has(img).mine.open{background:radial-gradient(circle,rgba(255,230,140,.85),rgba(255,230,140,0) 70%);box-shadow:none}
+.gbox .gbn.tag{top:auto;left:38%;bottom:27%;transform:translate(-50%,0);background:none;border:none;color:var(--ink);-webkit-text-stroke:0;font-size:clamp(24px,3.2vw,44px)}
+@keyframes gbRise{0%{transform:translateY(60px) scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.brv{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c1) 70%,transparent),var(--c2) 75%);animation:brvIn .25s ease-out;pointer-events:none;overflow:hidden}
+.brv.bye{animation:brvOut .4s ease-in forwards}
+.brv-rays{position:absolute;width:220vmax;height:220vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.22) 0 10deg,transparent 10deg 20deg);animation:brvSpin 3s linear infinite}
+.brv-ring{position:absolute;width:30vmin;height:30vmin;border-radius:50%;border:14px solid #fff;opacity:0;animation:brvRing .9s ease-out .55s}
+.brv-ic{position:relative;font-size:min(34vmin,300px);line-height:1;animation:brvIc .7s cubic-bezier(.2,1.8,.4,1)}.brv-ic .bic{width:1em;height:1em}
+.brv-tt{position:relative;margin-top:2vmin;font-size:min(11vmin,110px);color:#fff;-webkit-text-stroke:.04em var(--c2);paint-order:stroke fill;text-shadow:0 .06em 0 var(--c2),0 0 .4em var(--c1);animation:brvTt .55s cubic-bezier(.2,1.8,.4,1) .35s both}
+.brv-bomb .brv-ic,.brv-nuke .brv-ic{animation:brvIc .7s cubic-bezier(.2,1.8,.4,1),brvJit .08s linear .7s infinite}
+.brv-swap .brv-ic{animation:brvIc .7s cubic-bezier(.2,1.8,.4,1),brvSpin 1s linear .7s infinite}
+@keyframes brvIn{from{opacity:0}to{opacity:1}}@keyframes brvOut{to{opacity:0;transform:scale(1.15)}}
+@keyframes brvSpin{to{transform:rotate(360deg)}}
+@keyframes brvRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(4)}}
+@keyframes brvIc{0%{transform:scale(0) rotate(-200deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes brvTt{0%{transform:scale(3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes brvJit{0%{transform:translate(0,0)}25%{transform:translate(-6px,4px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-4px,-3px)}}
+.gbin{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}.gbin i{font-style:normal;font-size:clamp(70px,9vw,120px);line-height:1}.gbin i .bic{width:1.1em;height:1.1em}.gbin b{font-size:clamp(17px,1.9vw,26px);font-weight:400;text-align:center;line-height:1.2}
+.gbin.bad b{color:#4a62b8}
+.gbme{position:absolute;top:-6px;right:4px;z-index:3;transform:rotate(8deg);font-style:normal;background:#ff4d7d;color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 14px;font-size:20px}
+.gbcome{font-size:clamp(50px,7vw,90px);animation:gbPop .6s cubic-bezier(.2,1.6,.4,1)}.gbcome p{font-size:clamp(20px,2.4vw,30px);margin:0}
+.bmit.off{opacity:.45}
+@keyframes gbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes gbShake{0%,100%{transform:rotate(0) scale(1.05)}25%{transform:rotate(-8deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.08)}}
+@keyframes gbPop{0%{transform:scale(.6)}100%{transform:scale(1.08)}}@keyframes gbPop2{0%{transform:scale(.6)}100%{transform:scale(.9)}}
 .stexp.big{font-size:clamp(22px,2.6vw,36px);padding:18px 28px;margin:18px auto}
 .it .itx{grid-column:1/-1;margin:0 4px 4px 40px;font:inherit;font-size:15px;border:2px dashed #e8c95a;background:#fffdf0;border-radius:10px;padding:6px 10px;min-width:0}
 .it .mcs{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 8px;align-items:center;padding:2px 4px 4px 40px}
@@ -1834,7 +1876,7 @@ const INTRO={
   pic:['🖼️','그림 보고 말하기',[['🚶','줄을 서요'],['📢','팀원이 함께 질문을 읽어요'],['🖼️','그림이 나오면 맨 앞 친구가 대답하고 맨 뒤로!']]],
   relay:['👤','인물 릴레이',[['🖼️','사진이 나오면 차례인 친구가 이름을 말해요'],['⏭️','모르면 패스! (2번까지)'],['⏱️','다 맞히는 데 걸린 시간으로 순위를 정해요']]],
   chain:['🔗','줄줄이 말해요',[['👀','주제를 보고 3초 안에 하나씩 말해요'],['🙅','앞 친구가 말한 건 다시 말하면 안 돼요'],['🏁','목표 횟수까지 이어 가면 성공! (팀 대항이면 마지막까지 남은 팀 우승)'],['🔤','초성이 나오면 그 초성으로 된 낱말을 말해요']]]
-  ,bomb:['💣','폭탄 게임',[['🔢','번호를 고르면 문제가 나와요'],['🃏','맞힌 팀이 카드를 열어요'],['🍬','사탕은 점수, 폭탄은 0점! 무엇이 나올지 몰라요']]]};
+  ,bomb:['💣','폭탄 게임',[['🔢','번호를 고르면 문제가 나와요'],['🎁','맞힌 팀은 선물상자 3개 중 하나를 골라요'],['💣','점수일까, 폭탄일까? 열어 보기 전엔 몰라요!']]]};
 const introKey=()=>{const m=MODE();return m==='speed'?GK():m};
 const todayK=()=>{const d=new Date();return'dq-intro-'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const introSeen=k=>{try{return(JSON.parse(localStorage.getItem(todayK())||'{}'))[k]}catch(e){return false}};
@@ -2236,17 +2278,19 @@ $('#sSpeed').addEventListener('click',e=>{const b=e.target.closest('[data-spm]')
 
 /* ---------- 폭탄 게임 ---------- */
 const BM=()=>room.bm||{};
-const BITEMS=[['p10','+10점','🍬'],['p20','+20점','🍭'],['p30','+30점','🍫'],['p50','+50점','🎂'],['dbl','두 배','✨'],['steal','20점 뺏기','😈'],['swap','점수 바꾸기','🔄'],['bomb','폭탄 (우리 팀 0점)','💣'],['nuke','대폭발 (모든 팀 0점)','💥'],['gift','모두에게 +10','🎁'],['again','보너스 (한 장 더 열기)','🍀'],['blank','꽝','😶']];
+const BITEMS=[['p10','+10점','🍬'],['p20','+20점','🍭'],['p30','+30점','🍫'],['p50','+50점','🎂'],['dbl','두 배','✨'],['steal','20점 뺏기','😈'],['swap','점수 바꾸기','🔄'],['bomb','폭탄 (우리 팀 0점)','💣'],['nuke','대폭발 (모든 팀 0점)','💥'],['gift','모두에게 +10','🎁'],['again','한 번 더 (상자 다시 고르기)','🍀'],['blank','꽝','😶'],['m10','-10점','🥀'],['m20','-20점','👻'],['trip','세 배','🌟'],['roul','룰렛 (0~50점)','🎰'],['mag','자석 (모든 팀에게서 5점씩)','🧲'],['santa','산타의 선물 (꼴찌 팀 +30)','🎅'],['snow','눈뭉치 (한 팀 -10)','⛄']];
 const BI=k=>BITEMS.find(x=>x[0]===k)||BITEMS[0];
 /* 아이템 그림: assets/items/{id}.webp 가 있으면 그림, 없으면 이모지 */
 const ITEMOK={};let itemsTried=false;
 function loadItemImgs(){if(itemsTried)return;itemsTried=true;BITEMS.forEach(([k])=>{const im=new Image();im.onload=()=>{ITEMOK[k]=im.src;['bmBox','sBomb'].forEach(id=>{const b=document.getElementById(id);if(b)b.dataset.sig=''})};im.src='assets/items/'+k+'.webp'})}
+const GBOX={};['c','o'].forEach(k=>{const im=new Image();im.onload=()=>{GBOX[k]=im.src;const b=document.getElementById('bmBox');if(b)b.dataset.sig=''};im.src='assets/items/box_'+k+'.webp'});
 const bIc=k=>ITEMOK[k]?`<img class="bic" src="${ITEMOK[k]}" alt="">`:BI(k)[2];
-let bmSet='',bmHow='board',bmCnt={dbl:1,steal:1,swap:1,bomb:1,nuke:1,gift:1,again:1,blank:1},bmKeys=[];
+let bmSet='',bmHow='board',bmCnt=(()=>{const d={p10:3,p20:3,p30:2,p50:1,m10:1,m20:1,dbl:1,trip:1,roul:1,mag:1,santa:1,snow:1,steal:1,swap:1,gift:1,again:1,blank:1,bomb:1,nuke:0};try{const o=JSON.parse(localStorage.getItem('dq-bmw')||'null');if(o&&typeof o==='object'&&'p10' in o)return Object.assign(d,o)}catch(e){}return d})(),bmKeys=[];
+const BMW=['안 나옴','조금','보통','많이'];
+function bmDraw3(){const pool=[];for(const k in bmCnt){const w=+bmCnt[k]||0;for(let i=0;i<w*w;i++)pool.push(k)}if(pool.length<3)['p10','p20','p30'].forEach(k=>pool.push(k));const out=[];let guard=0;while(out.length<3&&guard++<500){const k=pool[Math.random()*pool.length|0];if(!out.includes(k))out.push(k)}while(out.length<3)out.push(['p10','p20','p30'][out.length]);return out}
 function bmSets(){return SETS.filter(x=>!LISTK.includes(x.kind)&&x.items.some(it=>it.ans||it.text))}
 function bmStart(){if(setOf(bmSet)&&!introSeen('bomb')&&!store.get('dq-intro-off')&&$('#introM').hidden){withIntro('bomb',bmStart);return}const x=setOf(bmSet);if(!x){toast('문제 세트를 골라 주세요');return}const idx=x.items.map((it,k)=>(it.ans||it.text||it.img)?k:-1).filter(k=>k>=0).slice(0,40);if(idx.length<2){toast('문제가 2개 이상 있어야 해요');return}
-  const n=idx.length;let items=[];for(const k in bmCnt)for(let i=0;i<bmCnt[k];i++)items.push(k);items=spShuffle(items).slice(0,n);const pts=['p10','p20','p30','p10','p20','p30','p50'];let j=0;while(items.length<n)items.push(pts[j++%pts.length]);
-  api.update({bm:{phase:'pick',set:x.id,name:x.name,how:bmHow,cards:spShuffle(idx.slice()).map((q,k)=>({q,it:spShuffle(items)[0]})).map((c,k)=>({q:c.q,it:items[k]})),round:0,turn:0,picker:null},evt:null});SND.reveal();toast(bmHow==='teacher'?`폭탄 게임 시작! 첫 차례는 ${tm(0).name}이에요`:'폭탄 게임 시작! 첫 번호는 선생님이 골라요')}
+  api.update({bm:{phase:'pick',set:x.id,name:x.name,how:bmHow,cards:spShuffle(idx.slice()).map(q=>({q})),round:0,turn:0,picker:null},evt:null});SND.reveal();toast(bmHow==='teacher'?`폭탄 게임 시작! 첫 차례는 ${tm(0).name}이에요`:'폭탄 게임 시작! 첫 번호는 선생님이 골라요')}
 function bmRepOf(t,round){const on=teamIds(t);return on.length?on[round%on.length]:''}
 function bmPick(k,who){return api.tx('bm',c=>{if(!c||c.phase!=='pick')return undefined;const cd=c.cards&&c.cards[k];if(!cd||cd.st)return undefined;if(who&&(!c.picker||c.picker.id!==who))return undefined;
   if(c.bonus!=null){c.cur=k;c.phase='bonus';c.reps=null;c.order=null;c.ans=null;c.judge=null;c.q=null;c.win=null;return c}
@@ -2268,18 +2312,41 @@ function bmAnsText(){const b=BM(),x=setOf(b.set);if(!x||b.cur==null)return'';con
 function bmJudgeAuto(){const b=BM();if(b.how!=='board')return{};const K=bmKeysNow(),J={};(b.order||[]).forEach(t=>{const a=(b.ans||{})[t];J[t]=!!(a&&K.includes(norm(a.text)))});return J}
 let bmBonusK=-1;
 function bmDecide(winT,bonus){const b=BM();if(winT==null){api.update({'bm/phase':'reveal','bm/win':null,['bm/cards/'+b.cur+'/st']:'gone','bm/ansShow':bmAnsText(),'bm/exp':bmExpText()});SND.out();fxBig('no',{title:'아무도 못 맞혔어요',sub:'정답: '+bmAnsText(),ms:2200});setTimeout(()=>bmNextTurn(null),2800);return}
-  const it=b.cards[b.cur].it;api.update({'bm/phase':'reveal','bm/win':winT,['bm/cards/'+b.cur+'/st']:'open',['bm/cards/'+b.cur+'/t']:winT,'bm/ansShow':bonus?'🍀 보너스 카드':bmAnsText(),'bm/exp':bonus?null:bmExpText()});
-  setTimeout(()=>{if(it==='steal'||it==='swap')api.update({'bm/phase':'target'});else bmApply(it,winT,null)},1400)}
+  api.update({'bm/phase':'reveal','bm/win':winT,['bm/cards/'+b.cur+'/st']:'open',['bm/cards/'+b.cur+'/t']:winT,'bm/ansShow':bmAnsText(),'bm/exp':bmExpText()});
+  setTimeout(()=>bmOfferBoxes(winT),1600)}
+function bmOfferBoxes(t){api.update({'bm/phase':'box','bm/win':t,'bm/boxes':bmDraw3(),'bm/bpick':null,'bm/bshow':0});ISND.magic()}
+let bmBoxBusy=false;
+function bmPickBox(k){const b=BM();if(b.phase!=='box'||bmBoxBusy)return;bmBoxBusy=true;const bx=b.boxes||[],it=bx[k],t=+b.win;
+  api.update({'bm/phase':'boxopen','bm/bpick':k,'bm/bshow':0});SND.drum();
+  const big=BMDEC.includes(it);
+  setTimeout(()=>{api.update({'bm/bshow':1});if(big){bigReveal(it);return}const bad=['blank','m10','m20'].includes(it);bad?SND.no():SND.yay();burst(innerWidth/2,innerHeight*.35,bad?['#8aa0d6','#c9d3ee','#fff']:PARTY,bad?40:110)},1500);
+  setTimeout(()=>{api.update({'bm/bshow':2});ISND.whoosh()},big?3900:2900);
+  setTimeout(bmBoxFinish,big?5300:4300)}
+const BMDEC=['bomb','nuke','steal','swap','trip','mag','snow'];
+function bigReveal(it){if(RM){fxBig(['bomb','nuke'].includes(it)?'no':'ok',{title:BI(it)[2]+' '+BI(it)[1],ms:1800});return}
+  const I=BI(it),th={bomb:['#ff5a3c','#2b0d12','💣 폭탄이다!!'],nuke:['#ff2d2d','#1a0000','💥 대폭발!!!'],steal:['#9b5de5','#1d0b33','😈 뺏어 간다!'],swap:['#3fb6ff','#06203a','🔄 점수 바꾸기!'],trip:['#ffc93c','#3a2600','🌟 세 배!!!'],mag:['#ff4d7d','#2a0716','🧲 다 끌어와!'],snow:['#7cc8ff','#0b2340','⛄ 눈뭉치 공격!']}[it]||['#ff4d7d','#222',I[1]];
+  const el=document.createElement('div');el.className='brv brv-'+it;el.style.setProperty('--c1',th[0]);el.style.setProperty('--c2',th[1]);
+  el.innerHTML=`<div class="brv-rays"></div><div class="brv-ring"></div><div class="brv-ic">${bIc(it)}</div><div class="brv-tt">${esc(th[2])}</div>`;document.body.appendChild(el);
+  const bad=it==='bomb'||it==='nuke';
+  if(bad){ISND.fuse(.7);setTimeout(()=>{ISND.boom(it==='nuke');flash('#fff');anim(el.querySelector('.brv-ic'),'shake2')},700)}
+  else if(it==='steal'||it==='mag'){ISND.evil();setTimeout(()=>{flash('rgba(155,93,229,.55)');anim(el.querySelector('.brv-ic'),'shake')},500)}
+  else if(it==='swap'){ISND.swap();setTimeout(()=>ISND.whoosh(),400);setTimeout(()=>flash('rgba(63,182,255,.5)'),500)}
+  else if(it==='trip'){ISND.dbl();setTimeout(()=>{SND.fanfare();flash('rgba(255,214,90,.7)');burst(innerWidth/2,innerHeight*.4,PARTY,160)},500)}
+  else {ISND.whoosh();setTimeout(()=>{flash('rgba(160,210,255,.6)');ISND.deflate()},500)}
+  setTimeout(()=>burst(innerWidth/2,innerHeight*.45,bad?['#ff5a3c','#ffb347','#3a2b2b','#fff']:[th[0],'#fff','#ffd75a'],bad?160:120),650);
+  setTimeout(()=>el.classList.add('bye'),2000);setTimeout(()=>el.remove(),2400)}
+function bmBoxFinish(){bmBoxBusy=false;const c=BM();if(c.phase!=='boxopen')return;const it=(c.boxes||[])[c.bpick],t=+c.win;if(!it)return;api.update({['bm/cards/'+c.cur+'/it']:it,'bm/bshow':2});
+  if(it==='steal'||it==='swap'||it==='snow')api.update({'bm/phase':'target'});else bmApply(it,t,null)}
 /* ---------- 폭탄 게임 아이템 연출 (교사 화면) ---------- */
 let ifT=[];
 function itemFx(it,t,tg,before,after){const box=$('#itemFx');ifT.forEach(clearTimeout);ifT=[];const n=before.length,I=BI(it),T=(f,ms)=>ifT.push(setTimeout(f,ms));
   if(RM){fxBig(['bomb','nuke','blank'].includes(it)?'no':'ok',{title:I[2]+' '+I[1],ms:2000});return 2200}
   const ic=ITEMOK[it]?`<img src="${ITEMOK[it]}" alt="">`:I[2];
-  const ttl={p10:'+10점!',p20:'+20점!',p30:'+30점!',p50:'+50점!',dbl:'두 배!',steal:'뺏기!',swap:'점수 바꾸기!',bomb:'폭탄!',nuke:'대폭발!',gift:'모두 +10!',again:'보너스!',blank:'꽝!'}[it]||I[1];
-  const sub=it==='steal'?`${tm(tg).name} → ${tm(t).name}`:it==='swap'?`${tm(t).name} ⇄ ${tm(tg).name}`:it==='again'?`${tm(t).name}, 문제 없이 한 장 더!`:it==='blank'?'아무 일도 없어요':it==='nuke'?'모든 팀 0점!':it==='gift'?'모든 팀에게 선물':tm(t).name;
-  const bad=['bomb','nuke','blank'].includes(it),tc=bad?'#5376d6':it==='steal'?'#9b5de5':'#ff4d7d';
-  const cls={bomb:'fuse',nuke:'fuse',blank:'sad',again:'spin',dbl:'zoom',swap:'spin'}[it]||'bounce';
-  box.innerHTML=`<div class="ifw"><div class="if-ic ${cls}">${ic}${it==='dbl'?'<span class="if-x2">×2</span>':''}</div><div class="if-tt" style="--tc:${tc}">${esc(ttl)}</div><div class="if-sb">${esc(sub)}</div>
+  const ttl={p10:'+10점!',p20:'+20점!',p30:'+30점!',p50:'+50점!',dbl:'두 배!',steal:'뺏기!',swap:'점수 바꾸기!',bomb:'폭탄!',nuke:'대폭발!',gift:'모두 +10!',again:'한 번 더!',blank:'꽝!',m10:'-10점…',m20:'-20점…',trip:'세 배!!',roul:`룰렛 +${after[t]-before[t]}점!`,mag:'자석!',santa:'산타의 선물!',snow:'눈뭉치 퍽!'}[it]||I[1];
+  const sub=it==='steal'?`${tm(tg).name} → ${tm(t).name}`:it==='swap'?`${tm(t).name} ⇄ ${tm(tg).name}`:it==='again'?`${tm(t).name}, 선물상자를 한 번 더 골라요!`:it==='santa'?`꼴찌 ${tm(tg).name} +30점`:it==='snow'?`${tm(t).name} → ${tm(tg).name} -10점`:it==='mag'?`모든 팀에게서 5점씩 → ${tm(t).name}`:it==='blank'?'아무 일도 없어요':it==='nuke'?'모든 팀 0점!':it==='gift'?'모든 팀에게 선물':tm(t).name;
+  const bad=['bomb','nuke','blank','m10','m20'].includes(it),tc=bad?'#5376d6':it==='steal'?'#9b5de5':'#ff4d7d';
+  const cls={bomb:'fuse',nuke:'fuse',blank:'sad',again:'spin',dbl:'zoom',trip:'zoom',swap:'spin',roul:'spin',m10:'sad',m20:'sad'}[it]||'bounce';
+  box.innerHTML=`<div class="ifw"><div class="if-ic ${cls}">${ic}${it==='dbl'?'<span class="if-x2">×2</span>':it==='trip'?'<span class="if-x2">×3</span>':''}</div><div class="if-tt" style="--tc:${tc}">${esc(ttl)}</div><div class="if-sb">${esc(sub)}</div>
     <div class="if-ts">${range(n).map(i=>`<div class="if-tc${i===t?' me':''}${(it==='steal'||it==='swap')&&i!==t&&i!==tg?' dim':''}" data-i="${i}" style="--c:${tm(i).color};--c2:color-mix(in srgb,${tm(i).color} 70%,#5b3f4e)">${tm(i).img?`<img src="${tm(i).img}" alt="">`:''}<span>${esc(tm(i).name)}</span><b>${before[i]}</b></div>`).join('')}</div></div>`;
   box.classList.remove('bye');box.hidden=false;
   const W=box.firstChild,ICN=W.querySelector('.if-ic'),C=i=>W.querySelector(`.if-tc[data-i="${i}"]`),B=i=>C(i)&&C(i).querySelector('b');
@@ -2293,6 +2360,12 @@ function itemFx(it,t,tg,before,after){const box=$('#itemFx');ifT.forEach(clearTi
   else if(it==='gift'){ISND.jingle();T(()=>range(n).forEach(i=>{const e=document.createElement('div');e.className='if-fall';e.innerHTML=ITEMOK.gift?`<img src="${ITEMOK.gift}" style="width:1.3em" alt="">`:'🎁';const[c,d]=ctr(C(i));e.style.cssText=`--x1:${c-30}px;--y1:${d-40}px;--dl:${i*.12}s`;box.appendChild(e);T(()=>{setScore(i,'up');ISND.coin()},950+i*120);T(()=>e.remove(),1300+i*120)}),600);T(()=>burst(innerWidth/2,innerHeight*.3,PARTY,80),1500)}
   else if(it==='steal'){ISND.evil();T(()=>{const m=Math.max(3,Math.min(8,after[t]-before[t]>0?Math.ceil((after[t]-before[t])/3):3));for(let k=0;k<m;k++){fly(ITEMOK.steal?`<img src="${ITEMOK.steal}" style="width:1.2em" alt="">`:'🪙',C(tg),C(t),k,.75);ISND.coin(.75+k*.09)}anim(C(tg),'dead');countTo(B(tg),before[tg],after[tg])},900);T(()=>{countTo(B(t),before[t],after[t]);anim(C(t),'up')},1700);dur=3500}
   else if(it==='swap'){ISND.swap();T(()=>{anim(C(t),'flip');anim(C(tg),'flip');ISND.whoosh()},700);T(()=>{B(t).textContent=after[t];B(tg).textContent=after[tg]},1150);T(()=>{burstAt(C(t),PARTY,25);burstAt(C(tg),PARTY,25)},1600)}
+  else if(it==='trip'){ISND.dbl();T(()=>{flash('rgba(255,214,90,.7)');setScore(t,'up');burstAt(C(t),['#ffd75a','#fff','#ffb300','#ff7ac2'],110)},1300);T(()=>burst(innerWidth/2,innerHeight*.3,PARTY,90),1500)}
+  else if(it==='roul'){const v=after[t]-before[t];let k=0;const sb=W.querySelector('.if-tt');const iv=setInterval(()=>{if(sb)sb.textContent='룰렛 '+[0,5,10,20,30,40,50][k++%7]+'점…';SND.tick&&SND.tick()},90);ifT.push(setTimeout(()=>{clearInterval(iv);if(sb)sb.textContent=`룰렛 +${v}점!`;v?ISND.candy():ISND.deflate();setScore(t,'up');if(v)burstAt(C(t),PARTY,50)},1700));T(()=>clearInterval(iv),1800);dur=3600}
+  else if(it==='mag'){ISND.evil();T(()=>{range(n).forEach((i,j)=>{if(i===t||before[i]===after[i])return;fly('🪙',C(i),C(t),j,.7);ISND.coin(.7+j*.09);countTo(B(i),before[i],after[i])})},800);T(()=>{setScore(t,'up')},1600)}
+  else if(it==='santa'){ISND.jingle();T(()=>{const e=document.createElement('div');e.className='if-fall';e.innerHTML='🎅';const[c,d]=ctr(C(tg));e.style.cssText=`--x1:${c-30}px;--y1:${d-40}px`;box.appendChild(e);T(()=>e.remove(),1300)},500);T(()=>{setScore(tg,'up');ISND.coin();burstAt(C(tg),PARTY,60)},1450)}
+  else if(it==='snow'){ISND.whoosh();T(()=>{fly('❄️',ICN,C(tg),0,.6);fly('⛄',ICN,C(tg),1,.6)},500);T(()=>{anim(C(tg),'dead');countTo(B(tg),before[tg],after[tg]);ISND.deflate();burstAt(C(tg),['#fff','#cfe8ff','#9cc9ff'],50)},1150)}
+  else if(it==='m10'||it==='m20'){ISND.deflate();T(()=>{anim(C(t),'dead');countTo(B(t),before[t],after[t])},900)}
   else if(it==='again'){ISND.magic();T(()=>burst(innerWidth/2,innerHeight*.32,['#7bd88f','#b4ecd2','#fff','#ffd75a'],90),500)}
   else if(it==='blank'){ISND.deflate();T(()=>{const e=document.createElement('div');e.className='if-puff';e.style.cssText='--s:80px;--x:0px;--y:-60px';W.appendChild(e)},700)}
   else if(it==='bomb'){ISND.fuse(1.1);T(()=>{ICN.className='if-ic boom';ISND.boom();flash('#fff');W.insertAdjacentHTML('beforeend','<div class="if-kab"></div>'+Array.from({length:9},(_,k)=>{const a=k/9*6.28;return`<div class="if-puff" style="--s:${90+Math.random()*80}px;--x:${Math.cos(a)*260|0}px;--y:${Math.sin(a)*200|0}px;--dl:${k*.03}s"></div>`}).join(''));anim(W,'shake');C(t).classList.add('dead');countTo(B(t),before[t],0)},1150);dur=3700}
@@ -2311,11 +2384,17 @@ function bmApply(it,t,tg){const n=N(),u={};pushHist();const tn=tm(t).name,img=tm
   else if(it==='nuke'){range(n).forEach(i=>u['teams/'+i+'/score']=0);fx=['no','💥 대폭발!','모든 팀 0점!']}
   else if(it==='steal'&&tg!=null){const d=Math.min(20,Math.max(0,sc(tg)));u['teams/'+tg+'/score']=sc(tg)-d;add(t,d);fx=['ok','😈 뺏기!',`${tm(tg).name} → ${tn} ${d}점`]}
   else if(it==='swap'&&tg!=null){u['teams/'+t+'/score']=sc(tg);u['teams/'+tg+'/score']=sc(t);fx=['ok','🔄 점수 바꾸기!',`${tn} ⇄ ${tm(tg).name}`]}
+  else if(it==='m10'||it==='m20'){u['teams/'+t+'/score']=Math.max(0,sc(t)-(it==='m10'?10:20))}
+  else if(it==='trip'){u['teams/'+t+'/score']=sc(t)*3}
+  else if(it==='roul'){const v=[0,5,10,10,20,20,30,40,50][Math.random()*9|0];add(t,v)}
+  else if(it==='mag'){range(n).forEach(i=>{if(i===t)return;const d=Math.min(5,Math.max(0,sc(i)));u['teams/'+i+'/score']=sc(i)-d;add(t,d)})}
+  else if(it==='santa'){let lo=0;range(n).forEach(i=>{if(sc(i)<sc(lo))lo=i});add(lo,30);tg=lo}
+  else if(it==='snow'&&tg!=null){u['teams/'+tg+'/score']=Math.max(0,sc(tg)-10)}
   const b=BM(),nr=(b.round||0)+1,on=teamIds(t);
   const picker=on.length?{t,id:on[(nr)%on.length]}:null;
   u['bm/phase']='after';u['bm/applied']=it;u['bm/tgt']=tg==null?null:tg;u['bm/bonus']=null;
   const before=range(n).map(sc),after=range(n).map(i=>u['teams/'+i+'/score']!=null?u['teams/'+i+'/score']:sc(i));api.update(u);const dur=itemFx(it,t,tg,before,after);
-  setTimeout(()=>bmNextTurn(picker,it==='again'?t:null),dur+250)}
+  setTimeout(()=>{if(it==='again')bmOfferBoxes(t);else bmNextTurn(picker,null)},dur+250)}
 function bmNextTurn(picker,bonus){const b0=BM();if(b0.exp&&b0.phase!=='expl'&&b0.phase!=='done'){api.update({'bm/phase':'expl','bm/hold':{p:picker==null?-1:picker,b:bonus==null?-1:bonus}});return}bmNextTurn0(picker,bonus)}
 function bmNextTurn0(picker,bonus){const b=BM();const left=(b.cards||[]).filter(c=>!c.st).length;
   if(!left){api.update({'bm/phase':'done'});SND.fanfare();return}
@@ -2326,12 +2405,12 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
     box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임</span></div>
       <div class="sprow"><span>문제 세트</span><select id="bmSet" aria-label="문제 세트">${sets.map(y=>`<option value="${y.id}" ${y.id===bmSet?'selected':''}>${esc(y.name)} (${y.items.length}문제)</option>`).join('')||'<option value="">문제 세트를 먼저 만들어 주세요</option>'}</select><span>카드 ${cnt}장</span></div>
       <div class="sprow"><span>답하는 방법</span><button class="spchip${bmHow==='board'?' on':''}" data-bmh="board">정답판 (먼저 낸 정답이 이김)</button><button class="spchip${bmHow==='buzzer'?' on':''}" data-bmh="buzzer">부저 (먼저 누른 사람이 답)</button><button class="spchip${bmHow==='teacher'?' on':''}" data-bmh="teacher">🧑‍🏫 선생님 진행 (접속 없이)</button></div>
-      <div class="bmitems">${BITEMS.filter(i=>i[0][0]!=='p').map(i=>`<div class="bmit"><span>${bIc(i[0])} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 줄이기">−</button><b>${bmCnt[i[0]]||0}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 늘리기">+</button></div>`).join('')}</div>
-      <p class="kdesc">아이템 ${sp}개 + 나머지 ${Math.max(0,cnt-sp)}장은 점수 카드(🍬+10 🍭+20 🍫+30 🎂+50)로 채워서 무작위로 섞어요${sp>cnt?' · ⚠️ 아이템이 카드보다 많아요':''}</p>
+      <p class="kdesc">🎁 문제를 맞히면 선물상자 3개가 나와요. 선생님이 모둠이 고른 상자를 누르면, 그 안의 점수나 아이템을 받아요. 상자에 나올 내용물을 정해요.</p>
+      <div class="bmitems">${BITEMS.map(i=>`<div class="bmit${(+bmCnt[i[0]]||0)?'':' off'}"><span>${bIc(i[0])} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 덜 나오게">−</button><b>${BMW[+bmCnt[i[0]]||0]}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 더 나오게">+</button></div>`).join('')}</div>
       <p class="kdesc">${bmHow==='teacher'?`모둠 차례대로(${range(n).map(i=>esc(tm(i).name)).join(' → ')}) 번호를 고르고 먼저 답해요. 틀리면 다른 모둠에게 기회를 주거나 카드를 넘길 수 있어요.`:'각 팀의 같은 순서 학생끼리 대결해요 (1번끼리 → 2번끼리 …). 맞힌 팀이 카드를 열고, 그 팀의 다음 학생이 다음 번호를 골라요.'}</p>
       <button class="spgo" data-bm="start" ${cnt>=2?'':'disabled'}>폭탄 게임 시작!</button>`;return}
   const cards=b.cards||[],grid=`<div class="bmgrid" style="--cols:${cards.length>30?8:cards.length>20?6:cards.length>12?5:4}">${cards.map((c,k)=>{const st=c.st,t=c.t!=null?tm(+c.t):null,I=BI(c.it);
-      return st==='open'?`<div class="bmc open" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<i>${bIc(I[0])}</i></div>`:st==='gone'?`<div class="bmc gone">${k+1}</div>`:`<button class="bmc${b.cur===k?' cur':''}" data-bmk="${k}" ${b.phase==='pick'?'':'disabled'}>${k+1}</button>`}).join('')}</div>`;
+      return st==='open'?`<div class="bmc open" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<i>${c.it?bIc(I[0]):'🎁'}</i></div>`:st==='gone'?`<div class="bmc gone">${k+1}</div>`:`<button class="bmc${b.cur===k?' cur':''}" data-bmk="${k}" ${b.phase==='pick'?'':'disabled'}>${k+1}</button>`}).join('')}</div>`;
   const pk=b.picker,pTxt=b.bonus!=null?`🍀 ${esc(tm(+b.bonus).name)} 보너스! ${pk?esc(nameOf(pk.id))+'이(가) ':''}한 장 더 골라요 (문제 없음)`:pk?`${esc(tm(+pk.t).name)} <b>${esc(nameOf(pk.id))}</b>이(가) 번호를 골라요 (태블릿)`:b.how==='teacher'?`지금 차례: <b style="color:${tm((+b.turn||0)%n).color};-webkit-text-stroke:.02em var(--ink)">${esc(tm((+b.turn||0)%n).name)}</b> · 모둠이 고른 번호를 눌러요`:'선생님이 번호를 골라요';
   const repsTxt=b.reps?Object.keys(b.reps).map(t=>`<span class="bmrep" style="--c:${tm(+t).color}">${esc(tm(+t).name)} ${esc(nameOf(b.reps[t]))}</span>`).join(''):'';
   if(b.phase==='bonus'){if(bmBonusK!==b.cur){bmBonusK=b.cur;setTimeout(()=>bmDecide(+b.bonus,true),400)}return}
@@ -2351,18 +2430,29 @@ function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidd
         ${b.how==='board'?`<button class="spgo" data-bm="decide" ${ord.length?'':'disabled'}>${firstOk!=null?`${esc(tm(+firstOk).name)} 승리! 카드 열기`:'결과 확인'}</button>`:''}
         ${b.how==='teacher'?'':'<button class="spchip" data-bm="none">아무도 못 맞힘</button>'}<button class="spchip ans" data-bm="peek">정답 보기</button></div>
       ${b.how==='board'?'<p class="kdesc">정답과 같으면 자동으로 ⭕가 붙어요. 답 카드를 누르면 ⭕/❌를 바꿀 수 있어요</p>':''}`;return}
+  if(b.phase==='boxopen'&&!bmBoxBusy){bmBoxBusy=true;setTimeout(bmBoxFinish,1500)}
+  if(b.phase==='box'||b.phase==='boxopen'){const w=+b.win,tt=tm(w),bx=b.boxes||[],pk=b.bpick,sh=+b.bshow||0;const sig=['bb',b.phase,b.cur,bx.join(','),pk,sh].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+    const BC=['#ff6b81','#3fbf7f','#5aa9ff'];
+    box.innerHTML=`<div class="sprow cphead"><b style="color:${tt.color};-webkit-text-stroke:.02em var(--ink)">${esc(tt.name)}</b><span>정답! ${esc(b.ansShow||'')}</span></div>
+      <h3 class="gbttl">${b.phase==='box'?`🎁 ${esc(tt.name)}, 선물상자 하나를 골라요!`:sh<1?'두근두근…':sh<2?'짜잔!':'다른 상자에는…'}</h3>
+      <div class="gboxes">${[0,1,2].map(k=>{const it=bx[k],I=BI(it),mine=pk===k,open=(mine&&sh>=1)||(!mine&&sh>=2&&pk!=null),bad=['bomb','nuke','blank','m10','m20'].includes(it);
+        const inner=open?`<div class="gbin${bad?' bad':''}"><i>${bIc(it)}</i>${GBOX.o?`<img class="gbo" src="${GBOX.o}" alt="">`:''}<b>${esc(I[1])}</b></div>`:GBOX.c?`<div class="gbc"><img src="${GBOX.c}" alt=""><span class="gbtag">${k+1}</span></div>`:`<div class="gbc">🎁</div><span class="gbn">${k+1}</span>`;
+        return b.phase==='box'?`<button class="gbox" data-bmbox="${k}" style="--bc:${BC[k]};--hue:${k*120}deg" aria-label="${k+1}번 상자">${inner}</button>`
+          :`<div class="gbox${mine?' mine':' other'}${mine&&sh<1?' shake':''}${open?' open':''}${(mine&&sh===1)||(!mine&&sh===2)?' fresh':''}" style="--bc:${BC[k]};--hue:${k*120}deg">${inner}${mine&&sh>=1?'<em class="gbme">선택!</em>':''}</div>`}).join('')}</div>
+      ${b.phase==='box'?'<p class="kdesc">모둠이 고른 상자를 눌러요 (1 · 2 · 3 키)</p>':''}`;return}
   if(b.phase==='expl'){const sig=['bx',b.cur,b.exp].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sprow cphead"><b>${b.cur+1}번 카드</b></div><p class="expans">정답: <b>${esc(b.ansShow||'')}</b></p><div class="stexp big">💡 ${esc(b.exp||'')}</div><div class="sprow"><button class="spgo" data-bm="expnext">다음 ▶ <small>Space</small></button></div>`;return}
-  if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){const w=b.win,cd=cards[b.cur],I=BI(cd.it);const sig=['br',b.phase,b.cur,w].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){const w=b.win,cd=cards[b.cur],I=BI(cd.it);const sig=['br',b.phase,b.cur,w,cd.it||''].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=w==null?`<div class="sprow cphead"><b>${b.cur+1}번 카드</b></div><p class="st-sub">정답: <b>${esc(b.ansShow||'')}</b></p>${b.exp?`<div class="stexp">💡 ${esc(b.exp)}</div>`:''}<div class="bmflip gone"><span>사라졌어요</span></div>`:
-      `<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div>${b.exp?`<div class="stexp">💡 ${esc(b.exp)}</div>`:''}<div class="bmflip" style="--c:${tm(+w).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>
-      ${b.phase==='target'?`<p class="st-sub">${cd.it==='steal'?'누구에게서 20점을 뺏을까요?':'누구와 점수를 바꿀까요?'}</p><div class="sprow">${range(n).filter(i=>i!==+w).map(i=>`<button class="spchip t" data-bmt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} (${sc(i)}점)</button>`).join('')}</div>`:''}`;
+      !cd.it?`<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div><div class="gbcome">🎁🎁🎁<p>선물상자가 나와요!</p></div>`:`<div class="sprow cphead"><b>${esc(tm(+w).name)} 정답!</b><span>정답: ${esc(b.ansShow||'')}</span></div><div class="bmflip" style="--c:${tm(+w).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>
+      ${b.phase==='target'?`<p class="st-sub">${cd.it==='steal'?'누구에게서 20점을 뺏을까요?':cd.it==='snow'?'누구에게 눈뭉치를 던질까요? (-10점)':'누구와 점수를 바꿀까요?'}</p><div class="sprow">${range(n).filter(i=>i!==+w).map(i=>`<button class="spchip t" data-bmt="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} (${sc(i)}점)</button>`).join('')}</div>`:''}`;
     return}
   if(b.phase==='done'){const sig='bd';if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임 끝!</span></div>${grid}<div class="sprow"><button class="spgo" data-bm="cere">시상식 하기</button></div>`}}
-$('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[data-bmk],[data-bmh],[data-bmc],[data-bmj],[data-bmt]');if(!b0)return;A();const d=b0.dataset,b=BM();
-  if(d.bmh){bmHow=d.bmh;renderBomb();return}if(d.bmc){bmCnt[d.bmc]=Math.max(0,Math.min(9,(bmCnt[d.bmc]||0)+(+d.d)));renderBomb();return}
+$('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[data-bmk],[data-bmh],[data-bmc],[data-bmj],[data-bmt],[data-bmbox]');if(!b0)return;A();const d=b0.dataset,b=BM();
+  if(d.bmh){bmHow=d.bmh;renderBomb();return}if(d.bmc){bmCnt[d.bmc]=Math.max(0,Math.min(3,(+bmCnt[d.bmc]||0)+(+d.d)));try{localStorage.setItem('dq-bmw',JSON.stringify(bmCnt))}catch(e){}renderBomb();return}
   if(d.bmk!=null){bmPick(+d.bmk,null);return}
   if(d.bm==='expnext'){bmExpNext();return}
+  if(d.bmbox!=null){bmPickBox(+d.bmbox);return}
   if(d.bmj!=null&&b.phase==='q'){const t=d.bmj,J={...bmJudgeAuto(),...(b.judge||{})};api.update({['bm/judge/'+t]:!J[t]});return}
   if(d.bmt!=null&&b.phase==='target'){bmApply(b.cards[b.cur].it,+b.win,+d.bmt);return}
   const a=d.bm;if(a==='start'){const se=$('#bmSet');if(se)bmSet=se.value;bmStart()}
@@ -2383,6 +2473,7 @@ function stuBomb(){loadItemImgs();const box=$('#sBomb'),b=BM(),t=me.team;let h,s
     else if(b.how==='buzzer')h=`<h3 class="myturn">내가 대표! ${b.cur+1}번 문제</h3>${q.text?`<p class="bmqs">${esc(q.text)}</p>`:''}${inOrd>=0?`<h3>${inOrd+1}번째로 눌렀어요!</h3>`:`<button class="bmbz" data-sbz="1">부저!</button>`}`;
     else h=`<h3 class="myturn">내가 대표! ${b.cur+1}번 문제</h3>${q.text?`<p class="bmqs">${esc(q.text)}</p>`:''}${mine?`<h3>${inOrd+1}번째로 냈어요!</h3><p>낸 답: ${esc(q.mc&&/^[1-4]$/.test(mine.text)?['①','②','③','④'][+mine.text-1]+' '+(q.mc[+mine.text-1]||''):mine.text)}</p>`:q.mc?`<div class="mcb">${q.mc.map((c,k)=>`<button type="button" data-sbm="${k+1}"><i>${['①','②','③','④'][k]}</i><span>${esc(c)}</span></button>`).join('')}</div>`:`<form id="bmForm" class="bmform"><input class="fi" id="bmIn" maxlength="40" autocomplete="off" placeholder="정답을 적어요" aria-label="정답"><button class="big go" type="submit">제출!</button></form>`}`}
   else if(b.phase==='expl'){sig='x'+b.cur;h=`<h3>💡 큰 화면의 해설을 함께 읽어요</h3>`}
+  else if(b.phase==='box'||b.phase==='boxopen'||(b.phase==='reveal'&&b.win!=null&&!(b.cards[b.cur]||{}).it)){sig='g'+b.cur+b.phase+(b.bshow||0);const w=+b.win,mine=w===t;const it=(b.boxes||[])[b.bpick];h=`<h3>${mine?'🎉 우리 팀 정답!':esc(tm(w).name)+' 정답!'}</h3><p style="font-size:56px;margin:6px 0">🎁🎁🎁</p><p>${b.phase==='boxopen'&&(+b.bshow||0)>=1&&it?`${bIc(it)} ${esc(BI(it)[1])}`:mine?'큰 화면의 선물상자 중 하나를 골라 선생님께 말해요!':'어떤 상자를 고를까요?'}</p>`}
   else if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){sig=['r',b.cur,b.win,b.phase].join('|');const I=b.cur!=null?BI(b.cards[b.cur].it):null;h=b.win==null?`<h3>아무도 못 맞혔어요</h3><p>정답: ${esc(b.ansShow||'')}</p>`:`<h3>${esc(tm(+b.win).name)} 정답!</h3><div class="bmflip sm" style="--c:${tm(+b.win).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>`}
   else if(b.phase==='done'){sig='d';h=`<h3>💣 폭탄 게임 끝!</h3>`}
   else{sig='w'+b.how;h=`<h3>💣 폭탄 게임</h3><p>${b.how==='teacher'?'모둠 차례대로 번호를 골라 답해요!':'팀마다 같은 순서 친구끼리 대결해요!'}</p>`}
@@ -2533,7 +2624,7 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const m=MODE(),ph=G().phase||'idle';A();
-  if(m==='bomb'){if((e.code==='Space'||e.code==='Enter')&&BM().phase==='expl'){e.preventDefault();bmExpNext()}return}
+  if(m==='bomb'){if((e.code==='Space'||e.code==='Enter')&&BM().phase==='expl'){e.preventDefault();bmExpNext()}else if(BM().phase==='box'&&/^(Digit|Numpad)[123]$/.test(e.code))bmPickBox(+e.code.slice(-1)-1);return}
   if(m==='speed'&&GK()==='relay'){const r=RL();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(r.phase==='run')rlAct('ok');else if(r.phase!=='done'){const b=document.querySelector('[data-rl=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX')rlAct('no');else if(e.code==='KeyP')rlAct('pass');return}
   if(m==='speed'&&GK()==='chain'){const c=CH();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(c.phase==='run')chAct(true);else if(c.phase!=='done'){const b=document.querySelector('[data-ch=start]');b&&!b.disabled&&b.click()}}else if(e.code==='KeyX'&&c.phase==='run')chAct(false);return}
   if(m==='speed'){const sp=SPD();if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(sp.phase==='run'&&sp.loop&&sp.stage==='ask')spReveal();else if(sp.phase==='run'){if(sp.loop&&Date.now()<sp.go)return;spMark('ok');SND.yay()}else if(sp.phase==='done'){sp.paid?spNext():spAward()}else{const se=$('#spBy');if(se)spBy=se.value;if(sp.pool)spStart()}}else if(e.code==='KeyP'&&sp.phase==='run'){spMark('pass');SND.pop()}else if(e.code==='KeyS'&&sp.phase==='run'&&!sp.show&&!sp.loop){speedPeek()}else if(e.code==='KeyX'&&sp.phase==='run'&&sp.loop){spMark('no');SND.no&&SND.no()}return}
