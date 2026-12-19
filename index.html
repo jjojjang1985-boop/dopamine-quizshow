@@ -2244,14 +2244,20 @@ function loadItemImgs(){if(itemsTried)return;itemsTried=true;BITEMS.forEach(([k]
 const bIc=k=>ITEMOK[k]?`<img class="bic" src="${ITEMOK[k]}" alt="">`:BI(k)[2];
 let bmSet='',bmHow='board',bmCnt={dbl:1,steal:1,swap:1,bomb:1,nuke:1,gift:1,again:1,blank:1},bmKeys=[];
 function bmSets(){return SETS.filter(x=>!LISTK.includes(x.kind)&&x.items.some(it=>it.ans||it.text))}
-function bmStart(){if(setOf(bmSet)&&!introSeen('bomb')&&!store.get('dq-intro-off')&&$('#introM').hidden){withIntro('bomb',bmStart);return}const x=setOf(bmSet);if(!x){toast('문제 세트를 골라 주세요');return}const idx=x.items.map((it,k)=>(it.ans||it.text||it.img)?k:-1).filter(k=>k>=0).slice(0,30);if(idx.length<2){toast('문제가 2개 이상 있어야 해요');return}
+function bmStart(){if(setOf(bmSet)&&!introSeen('bomb')&&!store.get('dq-intro-off')&&$('#introM').hidden){withIntro('bomb',bmStart);return}const x=setOf(bmSet);if(!x){toast('문제 세트를 골라 주세요');return}const idx=x.items.map((it,k)=>(it.ans||it.text||it.img)?k:-1).filter(k=>k>=0).slice(0,40);if(idx.length<2){toast('문제가 2개 이상 있어야 해요');return}
   const n=idx.length;let items=[];for(const k in bmCnt)for(let i=0;i<bmCnt[k];i++)items.push(k);items=spShuffle(items).slice(0,n);const pts=['p10','p20','p30','p10','p20','p30','p50'];let j=0;while(items.length<n)items.push(pts[j++%pts.length]);
-  api.update({bm:{phase:'pick',set:x.id,name:x.name,how:bmHow,cards:spShuffle(idx.slice()).map((q,k)=>({q,it:spShuffle(items)[0]})).map((c,k)=>({q:c.q,it:items[k]})),round:0,picker:null},evt:null});SND.reveal();toast('폭탄 게임 시작! 첫 번호는 선생님이 골라요')}
+  api.update({bm:{phase:'pick',set:x.id,name:x.name,how:bmHow,cards:spShuffle(idx.slice()).map((q,k)=>({q,it:spShuffle(items)[0]})).map((c,k)=>({q:c.q,it:items[k]})),round:0,turn:0,picker:null},evt:null});SND.reveal();toast(bmHow==='teacher'?`폭탄 게임 시작! 첫 차례는 ${tm(0).name}이에요`:'폭탄 게임 시작! 첫 번호는 선생님이 골라요')}
 function bmRepOf(t,round){const on=teamIds(t);return on.length?on[round%on.length]:''}
 function bmPick(k,who){return api.tx('bm',c=>{if(!c||c.phase!=='pick')return undefined;const cd=c.cards&&c.cards[k];if(!cd||cd.st)return undefined;if(who&&(!c.picker||c.picker.id!==who))return undefined;
   if(c.bonus!=null){c.cur=k;c.phase='bonus';c.reps=null;c.order=null;c.ans=null;c.judge=null;c.q=null;c.win=null;return c}
-  const reps={};range(N()).forEach(t=>{const r=bmRepOf(t,c.round||0);if(r)reps[t]=r});c.cur=k;c.phase='q';c.reps=reps;c.order=null;c.ans=null;c.judge=null;c.q=null;c.win=null;c.tgt=null;return c})}
-function bmFillQ(){const b=BM();if(b.phase!=='q'||b.qk===b.cur)return false;const x=setOf(b.set);if(!x)return false;const cd=b.cards[b.cur],it=x.items[cd.q]||{};
+  const reps={};range(N()).forEach(t=>{const r=bmRepOf(t,c.round||0);if(r)reps[t]=r});c.cur=k;c.phase='q';c.reps=reps;c.tw=null;c.open=null;c.order=null;c.ans=null;c.judge=null;c.win=null;c.tgt=null;{const q=bmQOf(c.set,k,c.cards);if(q){c.q=q;c.qk=k}else{c.q=null;c.qk=null}}return c})}
+function bmQOf(setId,k0,cards){const x=setOf(setId);if(!x||!cards||!cards[k0])return null;const it=x.items[cards[k0].q]||{};
+  const mc=x.kind==='mc'?(it.ch||[]).map(c=>String(c||'').trim()):null;if(mc){let L=mc.length;while(L>0&&!mc[L-1])L--;mc.length=L}
+  return{text:it.text||'',img:it.img||'',mc:mc&&mc.length>=2?mc.map(c=>c||'-'):null,kind:x.kind}}
+let bmOpenK=null,bmFillT=0;
+function bmFillQ(){const b=BM();if(b.phase!=='q')return false;if(b.qk===b.cur){if(bmOpenK!==b.cur){bmOpenK=b.cur;bmKeys=bmKeysNow();SND.open()}return false}
+  const x=setOf(b.set);if(!x)return false;if(!bmFillT){const k0=b.cur;bmFillT=setTimeout(()=>{bmFillT=0;const c=BM();if(c.phase==='q'&&c.cur===k0&&c.qk!==k0)bmFillNow()},700)}return true}
+function bmFillNow(){const b=BM();const x=setOf(b.set);if(!x)return false;const cd=b.cards[b.cur],it=x.items[cd.q]||{};bmOpenK=b.cur;
   const mc=x.kind==='mc'?(it.ch||[]).map(c=>String(c||'').trim()):null;let mcOk=null;if(mc){let L=mc.length;while(L>0&&!mc[L-1])L--;mc.length=L;mcOk=String((+it.cans||0)+1)}
   bmKeys=mc?[mcOk,norm(mc[+mcOk-1]||'')].map(norm).filter(Boolean):String(it.ans||'').split(',').map(norm).filter(Boolean);
   api.update({'bm/qk':b.cur,'bm/q':{text:it.text||'',img:it.img||'',mc:mc&&mc.length>=2?mc.map(c=>c||'-'):null,kind:x.kind}});SND.open();return true}
@@ -2313,35 +2319,37 @@ function bmApply(it,t,tg){const n=N(),u={};pushHist();const tn=tm(t).name,img=tm
 function bmNextTurn(picker,bonus){const b0=BM();if(b0.exp&&b0.phase!=='expl'&&b0.phase!=='done'){api.update({'bm/phase':'expl','bm/hold':{p:picker==null?-1:picker,b:bonus==null?-1:bonus}});return}bmNextTurn0(picker,bonus)}
 function bmNextTurn0(picker,bonus){const b=BM();const left=(b.cards||[]).filter(c=>!c.st).length;
   if(!left){api.update({'bm/phase':'done'});SND.fanfare();return}
-  api.update({'bm/phase':'pick','bm/bonus':bonus==null?null:bonus,'bm/round':(b.round||0)+(bonus==null?1:0),'bm/picker':picker||null,'bm/cur':null,'bm/q':null,'bm/qk':null,'bm/order':null,'bm/ans':null,'bm/judge':null,'bm/win':null,'bm/ansShow':null})}
+  api.update({'bm/turn':b.how==='teacher'&&bonus==null?((+b.turn||0)+1)%Math.max(1,N()):(+b.turn||0),'bm/tw':null,'bm/open':null,'bm/phase':'pick','bm/bonus':bonus==null?null:bonus,'bm/round':(b.round||0)+(bonus==null?1:0),'bm/picker':picker||null,'bm/cur':null,'bm/q':null,'bm/qk':null,'bm/order':null,'bm/ans':null,'bm/judge':null,'bm/win':null,'bm/ansShow':null})}
 function renderBomb(){loadItemImgs();const box=$('#bmBox'),b=BM(),n=N();box.hidden=false;
-  if(!b.phase){const sets=bmSets();if(!setOf(bmSet)&&sets[0])bmSet=sets[0].id;const x=setOf(bmSet),cnt=x?Math.min(30,x.items.filter(it=>it.ans||it.text||it.img).length):0;const sp=Object.values(bmCnt).reduce((a,v)=>a+v,0);
+  if(!b.phase){const sets=bmSets();if(!setOf(bmSet)&&sets[0])bmSet=sets[0].id;const x=setOf(bmSet),cnt=x?Math.min(40,x.items.filter(it=>it.ans||it.text||it.img).length):0;const sp=Object.values(bmCnt).reduce((a,v)=>a+v,0);
     const sig=['bs',bmSet,bmHow,JSON.stringify(bmCnt),sets.length,cnt].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sphead"><span>💣 폭탄 게임</span></div>
       <div class="sprow"><span>문제 세트</span><select id="bmSet" aria-label="문제 세트">${sets.map(y=>`<option value="${y.id}" ${y.id===bmSet?'selected':''}>${esc(y.name)} (${y.items.length}문제)</option>`).join('')||'<option value="">문제 세트를 먼저 만들어 주세요</option>'}</select><span>카드 ${cnt}장</span></div>
       <div class="sprow"><span>답하는 방법</span><button class="spchip${bmHow==='board'?' on':''}" data-bmh="board">정답판 (먼저 낸 정답이 이김)</button><button class="spchip${bmHow==='buzzer'?' on':''}" data-bmh="buzzer">부저 (먼저 누른 사람이 답)</button><button class="spchip${bmHow==='teacher'?' on':''}" data-bmh="teacher">🧑‍🏫 선생님 진행 (접속 없이)</button></div>
       <div class="bmitems">${BITEMS.filter(i=>i[0][0]!=='p').map(i=>`<div class="bmit"><span>${bIc(i[0])} ${i[1]}</span><button data-bmc="${i[0]}" data-d="-1" aria-label="${i[1]} 줄이기">−</button><b>${bmCnt[i[0]]||0}</b><button data-bmc="${i[0]}" data-d="1" aria-label="${i[1]} 늘리기">+</button></div>`).join('')}</div>
       <p class="kdesc">아이템 ${sp}개 + 나머지 ${Math.max(0,cnt-sp)}장은 점수 카드(🍬+10 🍭+20 🍫+30 🎂+50)로 채워서 무작위로 섞어요${sp>cnt?' · ⚠️ 아이템이 카드보다 많아요':''}</p>
-      <p class="kdesc">각 팀의 같은 순서 학생끼리 대결해요 (1번끼리 → 2번끼리 …). 맞힌 팀이 카드를 열고, 그 팀의 다음 학생이 다음 번호를 골라요.</p>
+      <p class="kdesc">${bmHow==='teacher'?`모둠 차례대로(${range(n).map(i=>esc(tm(i).name)).join(' → ')}) 번호를 고르고 먼저 답해요. 틀리면 다른 모둠에게 기회를 주거나 카드를 넘길 수 있어요.`:'각 팀의 같은 순서 학생끼리 대결해요 (1번끼리 → 2번끼리 …). 맞힌 팀이 카드를 열고, 그 팀의 다음 학생이 다음 번호를 골라요.'}</p>
       <button class="spgo" data-bm="start" ${cnt>=2?'':'disabled'}>폭탄 게임 시작!</button>`;return}
-  const cards=b.cards||[],grid=`<div class="bmgrid" style="--cols:${cards.length>20?6:cards.length>12?5:4}">${cards.map((c,k)=>{const st=c.st,t=c.t!=null?tm(+c.t):null,I=BI(c.it);
+  const cards=b.cards||[],grid=`<div class="bmgrid" style="--cols:${cards.length>30?8:cards.length>20?6:cards.length>12?5:4}">${cards.map((c,k)=>{const st=c.st,t=c.t!=null?tm(+c.t):null,I=BI(c.it);
       return st==='open'?`<div class="bmc open" style="--c:${t.color}">${t.img?`<img src="${t.img}" alt="">`:''}<i>${bIc(I[0])}</i></div>`:st==='gone'?`<div class="bmc gone">${k+1}</div>`:`<button class="bmc${b.cur===k?' cur':''}" data-bmk="${k}" ${b.phase==='pick'?'':'disabled'}>${k+1}</button>`}).join('')}</div>`;
-  const pk=b.picker,pTxt=b.bonus!=null?`🍀 ${esc(tm(+b.bonus).name)} 보너스! ${pk?esc(nameOf(pk.id))+'이(가) ':''}한 장 더 골라요 (문제 없음)`:pk?`${esc(tm(+pk.t).name)} <b>${esc(nameOf(pk.id))}</b>이(가) 번호를 골라요 (태블릿)`:'선생님이 번호를 골라요';
+  const pk=b.picker,pTxt=b.bonus!=null?`🍀 ${esc(tm(+b.bonus).name)} 보너스! ${pk?esc(nameOf(pk.id))+'이(가) ':''}한 장 더 골라요 (문제 없음)`:pk?`${esc(tm(+pk.t).name)} <b>${esc(nameOf(pk.id))}</b>이(가) 번호를 골라요 (태블릿)`:b.how==='teacher'?`지금 차례: <b style="color:${tm((+b.turn||0)%n).color};-webkit-text-stroke:.02em var(--ink)">${esc(tm((+b.turn||0)%n).name)}</b> · 모둠이 고른 번호를 눌러요`:'선생님이 번호를 골라요';
   const repsTxt=b.reps?Object.keys(b.reps).map(t=>`<span class="bmrep" style="--c:${tm(+t).color}">${esc(tm(+t).name)} ${esc(nameOf(b.reps[t]))}</span>`).join(''):'';
   if(b.phase==='bonus'){if(bmBonusK!==b.cur){bmBonusK=b.cur;setTimeout(()=>bmDecide(+b.bonus,true),400)}return}
-  if(b.phase==='pick'){const sig=['bp',b.round,JSON.stringify(cards.map(c=>c.st||'')),pk?pk.id:''].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  if(b.phase==='pick'){const sig=['bp',b.round,b.turn,JSON.stringify(cards.map(c=>c.st||'')),pk?pk.id:''].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sprow cphead"><b>💣 ${esc(b.name)}</b><span class="now">${pTxt}</span></div>${grid}<p class="kdesc">카드를 누르면 문제가 나와요${pk?' · 선생님이 대신 눌러도 돼요':''}</p>`;return}
-  if(b.phase==='q'){if(bmFillQ()&&!(BM().q&&BM().qk===b.cur))return;const q=BM().q||{},ord=b.order||[],J={...bmJudgeAuto(),...(b.judge||{})};const sig=['bq',b.cur,b.qk,(q.text||'')+(q.img?q.img.length:0)+(q.mc?1:0),ord.join(','),JSON.stringify(b.ans||{}),JSON.stringify(b.judge||{})].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  if(b.phase==='q'){if(bmFillQ()&&!(BM().q&&BM().qk===b.cur))return;const q=BM().q||{},ord=b.order||[],J={...bmJudgeAuto(),...(b.judge||{})};const sig=['bq',b.cur,b.qk,(q.text||'')+(q.img?q.img.length:0)+(q.mc?1:0),ord.join(','),JSON.stringify(b.ans||{}),JSON.stringify(b.judge||{}),b.tw,b.open,b.turn].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     const list=ord.map((t,i)=>{const a=(b.ans||{})[t],ok=J[t];return`<button class="bmsub ${ok===true?'ok':ok===false?'no':''}" data-bmj="${t}" style="--c:${tm(+t).color}"><b>${i+1}</b><span>${esc(tm(+t).name)} · ${esc(nameOf((b.reps||{})[t]))}</span>${b.how==='board'?`<em>${esc(a?(q.mc&&/^[1-4]$/.test(a.text)?['①','②','③','④'][+a.text-1]+' '+(q.mc[+a.text-1]||''):a.text):'')}</em>`:''}<i>${ok===true?'⭕':ok===false?'❌':''}</i></button>`}).join('');
     const firstOk=ord.find(t=>J[t]===true),curB=b.how==='buzzer'?ord.find(t=>J[t]==null):null;
     box.innerHTML=`<div class="sprow cphead"><b>${b.cur+1}번 문제</b>${repsTxt}</div>
       ${q.img?`<div class="rlpic"><img src="${q.img}" alt="문제 그림"></div>`:''}${q.text?`<div class="st-big q bmq">${esc(q.text)}</div>`:''}
       ${q.mc?`<div class="mcg">${q.mc.map((c,k)=>`<div class="mco"><i>${['①','②','③','④'][k]}</i><span>${esc(c)}</span></div>`).join('')}</div>`:''}
-      ${b.how==='teacher'?`<p class="st-sub">맞힌 팀을 눌러요</p><div class="sprow bmteach">${range(N()).map(i=>`<button class="spchip t" data-bm="bok" data-t="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} ⭕</button>`).join('')}</div>`:''}
+      ${b.how==='teacher'?(()=>{const T=(+b.turn||0)%N(),tt=tm(T);return !b.tw?`<p class="st-sub">지금 차례: <b>${esc(tt.name)}</b>이 먼저 답해요</p><div class="sprow bmteach"><button class="spgo" data-bm="bok" data-t="${T}" style="--c:${tt.color}">${esc(tt.name)} 맞힘 ⭕</button><button class="spchip" data-bm="tw">${esc(tt.name)} 틀림 ❌</button></div>`
+      :!b.open?`<p class="st-sub">${esc(tt.name)} 틀림! 어떻게 할까요?</p><div class="sprow bmteach"><button class="spgo" data-bm="topen">🙋 다른 모둠에게 기회</button><button class="spchip" data-bm="none">⏭ 카드 넘기기</button></div>`
+      :`<p class="st-sub">손 든 모둠이 맞히면 그 모둠을 눌러요</p><div class="sprow bmteach">${range(N()).filter(i=>i!==T).map(i=>`<button class="spchip t" data-bm="bok" data-t="${i}" style="--c:${tm(i).color}">${esc(tm(i).name)} ⭕</button>`).join('')}<button class="spchip" data-bm="none">⏭ 다 틀렸어요 · 넘기기</button></div>`})():''}
       <div class="bmsubs"${b.how==='teacher'?' hidden':''}>${list||`<p class="st-sub">${b.how==='board'?'대표들이 태블릿에 답을 내면 낸 순서대로 여기에 나와요':'대표들이 태블릿에서 부저를 누르면 순서대로 나와요'}</p>`}</div>
       <div class="sprow">${b.how==='buzzer'&&curB!=null?`<button class="spgo" data-bm="bok" data-t="${curB}">${esc(tm(+curB).name)} 맞음 ⭕</button><button class="spchip" data-bm="bno" data-t="${curB}">틀림 ❌ (다음 사람)</button>`:''}
         ${b.how==='board'?`<button class="spgo" data-bm="decide" ${ord.length?'':'disabled'}>${firstOk!=null?`${esc(tm(+firstOk).name)} 승리! 카드 열기`:'결과 확인'}</button>`:''}
-        <button class="spchip" data-bm="none">아무도 못 맞힘</button><button class="spchip ans" data-bm="peek">정답 보기</button></div>
+        ${b.how==='teacher'?'':'<button class="spchip" data-bm="none">아무도 못 맞힘</button>'}<button class="spchip ans" data-bm="peek">정답 보기</button></div>
       ${b.how==='board'?'<p class="kdesc">정답과 같으면 자동으로 ⭕가 붙어요. 답 카드를 누르면 ⭕/❌를 바꿀 수 있어요</p>':''}`;return}
   if(b.phase==='expl'){const sig=['bx',b.cur,b.exp].join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;
     box.innerHTML=`<div class="sprow cphead"><b>${b.cur+1}번 카드</b></div><p class="expans">정답: <b>${esc(b.ansShow||'')}</b></p><div class="stexp big">💡 ${esc(b.exp||'')}</div><div class="sprow"><button class="spgo" data-bm="expnext">다음 ▶ <small>Space</small></button></div>`;return}
@@ -2359,7 +2367,7 @@ $('#bmBox').addEventListener('click',e=>{const b0=e.target.closest('[data-bm],[d
   if(d.bmt!=null&&b.phase==='target'){bmApply(b.cards[b.cur].it,+b.win,+d.bmt);return}
   const a=d.bm;if(a==='start'){const se=$('#bmSet');if(se)bmSet=se.value;bmStart()}
   else if(a==='decide'){const J={...bmJudgeAuto(),...(b.judge||{})},w=(b.order||[]).find(t=>J[t]===true);bmDecide(w==null?null:+w)}
-  else if(a==='bok')bmDecide(+d.t);else if(a==='bno'){api.update({['bm/judge/'+d.t]:false});SND.no()}
+  else if(a==='bok')bmDecide(+d.t);else if(a==='tw'){api.update({'bm/tw':true});SND.no()}else if(a==='topen'){api.update({'bm/open':true});SND.open()}else if(a==='bno'){api.update({['bm/judge/'+d.t]:false});SND.no()}
   else if(a==='none')bmDecide(null);else if(a==='peek'){b0.textContent='정답: '+bmAnsText();setTimeout(()=>{if(b0.isConnected)b0.textContent='정답 보기'},2200)}
   else if(a==='end'){if(!b0.dataset.arm&&b.phase&&b.phase!=='done'){b0.dataset.arm=1;b0.textContent='한 번 더 누르면 끝내요';setTimeout(()=>{if(b0.isConnected){delete b0.dataset.arm;b0.textContent='게임 끝내기'}},3000);return}api.update({bm:null})}
   else if(a==='cere')startCeremony()});
@@ -2377,7 +2385,7 @@ function stuBomb(){loadItemImgs();const box=$('#sBomb'),b=BM(),t=me.team;let h,s
   else if(b.phase==='expl'){sig='x'+b.cur;h=`<h3>💡 큰 화면의 해설을 함께 읽어요</h3>`}
   else if(b.phase==='reveal'||b.phase==='target'||b.phase==='after'){sig=['r',b.cur,b.win,b.phase].join('|');const I=b.cur!=null?BI(b.cards[b.cur].it):null;h=b.win==null?`<h3>아무도 못 맞혔어요</h3><p>정답: ${esc(b.ansShow||'')}</p>`:`<h3>${esc(tm(+b.win).name)} 정답!</h3><div class="bmflip sm" style="--c:${tm(+b.win).color}"><i>${bIc(I[0])}</i><span>${I[1]}</span></div>`}
   else if(b.phase==='done'){sig='d';h=`<h3>💣 폭탄 게임 끝!</h3>`}
-  else{sig='w';h=`<h3>💣 폭탄 게임</h3><p>팀마다 같은 순서 친구끼리 대결해요!</p>`}
+  else{sig='w'+b.how;h=`<h3>💣 폭탄 게임</h3><p>${b.how==='teacher'?'모둠 차례대로 번호를 골라 답해요!':'팀마다 같은 순서 친구끼리 대결해요!'}</p>`}
   if(sig!==sBmSig){sBmSig=sig;box.innerHTML=h;const f=$('#bmIn');if(f)setTimeout(()=>f.focus(),50)}}
 function bmSubmit(text){const t=me.team;return api.tx('bm',c=>{if(!c||c.phase!=='q'||!c.reps||c.reps[t]!==me.id)return undefined;const o=c.order||[];if(o.includes(t))return undefined;c.order=o.concat([t]);if(text!=null){c.ans=c.ans||{};c.ans[t]={text:String(text).slice(0,40),id:me.id}}return c})}
 $('#sBomb').addEventListener('click',e=>{const b0=e.target.closest('[data-sbk],[data-sbz],[data-sbm]');if(!b0)return;A();const d=b0.dataset;
