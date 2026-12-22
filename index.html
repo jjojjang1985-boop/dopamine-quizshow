@@ -23,7 +23,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px soli
 [hidden]{display:none!important}
 kbd{font:12px/1 system-ui,sans-serif;background:rgba(255,255,255,.8);color:var(--ink);border:2px solid currentColor;border-radius:6px;padding:2px 5px;white-space:nowrap;opacity:.8}
 .view{display:none}
-body[data-view=boot] #boot,body[data-view=host] #host,body[data-view=stu] #stu{display:block}
+body[data-view=boot] #boot,body[data-view=host] #host,body[data-view=stu] #stu,body[data-view=ans] #ansV{display:block}
+#ansV{display:none;padding:18px clamp(14px,3vw,30px);min-height:100vh}
+#ansV .ah{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}#ansV .ah b{background:var(--ink);color:#fff;border-radius:999px;padding:3px 14px;font-weight:400}#ansV .ah span{opacity:.75}
+#ansV .aq{margin:16px 0 6px;font-size:clamp(18px,3vw,26px);line-height:1.45}
+#ansV .aimg{max-width:100%;max-height:28vh;border:3px solid var(--ink);border-radius:14px;display:block;margin:8px 0}
+#ansV .aa{margin:10px 0;padding:14px 20px;background:#fff;border:4px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);font-size:clamp(34px,8vw,72px);line-height:1.2;word-break:keep-all}
+#ansV .aa small{display:block;font-size:15px;opacity:.6;margin-bottom:2px}
+#ansV .ax{background:#fff4b8;border:3px solid #f1c84b;border-radius:16px;padding:10px 16px;font-size:clamp(16px,2.6vw,22px);line-height:1.5;margin:12px 0}
+#ansV .an{margin-top:14px;font-size:clamp(16px,2.6vw,22px);opacity:.8}#ansV .an b{font-weight:400;opacity:1}
+#ansV .aw{margin-top:40px;font-size:20px;opacity:.7;text-align:center}
+#ansV .aoff{position:fixed;right:12px;bottom:10px;font-size:13px;opacity:.6}
 .fi{font:inherit;font-size:16px;min-height:44px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:#fff;color:var(--ink);width:100%}
 .fi:focus{border-color:var(--pink);outline:none}
 .btn{min-height:46px;padding:6px 16px;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font-size:16px}
@@ -34,6 +44,7 @@ body[data-view=boot] #boot,body[data-view=host] #host,body[data-view=stu] #stu{d
 </style>
 </head>
 <body data-view="none">
+<div id="ansV" aria-live="polite"></div>
 
 <!-- ================= 처음 연결 화면 (교사) ================= -->
 <style>
@@ -102,6 +113,7 @@ h1.brand{margin:0;text-shadow:none;line-height:0}.logo{display:block;height:auto
       <button class="joinb" id="bQR"><span class="miniqr" id="miniQR">QR</span><span><b>학생 접속</b><small id="pcount">0명 · 코드 -----</small></span></button>
       <button class="ib wide" id="bCere" title="시상식"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>시상식</button>
       <button class="ib wide sets" id="bSets" title="문제 세트"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h6"/></svg>문제 세트</button>
+      <button class="ib" id="bAnsWin" aria-label="정답 창 띄우기" title="정답 창 띄우기 (듀얼 모니터용)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="12" height="10" rx="1.5"/><path d="M8 19h12.5a1 1 0 0 0 1-1V9.5"/><path d="M17 5h4.5v4.5M21.5 5l-6 6"/></svg></button>
       <button class="ib mus" id="bMus" aria-label="배경음악" title="배경음악 켜기/끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
       <button class="ib" id="bFs" aria-label="전체화면" title="전체화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="ib" id="bSet" aria-label="설정" title="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
@@ -1515,7 +1527,29 @@ function renderSolo(g,ph,mode){
   $('#plist').innerHTML=rest.map(p=>{const c=st(p.id);return`<div class="pc ${c}" id="pc-${p.id}" style="--c:${p.color}"><span class="tag">${tagTxt(c)}</span><b class="rk">${rk(p)?rk(p)+'위':'-'}</b>${p.img?`<img src="${p.img}" alt="">`:''}<span class="pn">${esc(p.name)}${tmTag(p.id)}</span><b class="ps" id="ps-${p.id}">${p.score}</b><span class="pa"><button data-pa="inc" data-id="${p.id}" aria-label="${esc(p.name)} 점수 더하기">+</button><button data-pa="dec" data-id="${p.id}" aria-label="${esc(p.name)} 점수 빼기">−</button></span></div>`}).join('');
   for(const p of list){const old=shownP[p.id];if(old!=null&&old!==p.score){const d=p.score-old;countTo($('#ps-'+p.id),old,p.score);const el=$('#pc-'+p.id);anim(el,d>0?'pop':'hurt');floatAt(el,d)}shownP[p.id]=p.score}
 }
-function hostRender(){
+let ansBC=null,ansLast='';try{ansBC=new BroadcastChannel('mjq-ans');ansBC.onmessage=e=>{if(e.data&&e.data.hello)ansPush(true)}}catch(e){}
+function ansData(){const m=MODE(),P={mode:m};
+  const itAns=(x,it)=>x.kind==='mc'?`${(+it.cans||0)+1}번 · ${(it.ch||[])[+it.cans||0]||''}`:LISTK.includes(x.kind)?(it.text||it.ans||''):(it.ans||'');
+  if(m==='buzzer'||m==='board'){const x=room.qs&&qcur.set&&setOf(qcur.set);
+    if(x){const i=qcur.i||0,it=x.items[qIx(i)]||{},nx=i+1<x.items.length?x.items[qIx(i+1)]:null;Object.assign(P,{title:x.name,num:`${qcur.ord?'🔀 ':''}${i+1} / ${x.items.length}`,q:it.text||'',img:it.img||'',ans:itAns(x,it),exp:it.exp||'',next:nx?(nx.text?nx.text+' → ':'')+itAns(x,nx):'(마지막 문제예요)'})}
+    else Object.assign(P,{title:m==='buzzer'?'부저 퀴즈':'정답판 퀴즈',q:room.q||'',ans:(($('#keyIn')||{}).value||'').trim(),hint:'문제 세트로 진행하면 정답이 자동으로 나와요'})}
+  else if(m==='bomb'){const b=BM();P.title='💣 폭탄 게임';if(b.cur!=null&&b.cards&&b.cards[b.cur]&&['q','reveal','box','boxopen','target','after','expl'].includes(b.phase)){const x=setOf(b.set),it=x?x.items[b.cards[b.cur].q]||{}:{};Object.assign(P,{num:`${b.cur+1}번 카드`,q:it.text||'',img:it.img||'',ans:x?itAns(x,it):'',exp:it.exp||''})}else P.hint='카드를 고르면 정답이 나와요'}
+  else if(m==='speed'){const g=GK();
+    if(g==='relay'){const r=RL(),q=r.q||[],run=r.phase==='run',a=run&&q[0]!=null?rlIt(q[0],r)||{}:{},b2=run&&q[1]!=null?rlIt(q[1],r)||{}:{};Object.assign(P,{title:'인물 릴레이',img:a.img||'',ans:a.ans||a.text||'',next:b2.ans||b2.text||'',hint:run?'':'게임을 시작하면 정답이 나와요'})}
+    else if(g==='chain'){const c=CH();Object.assign(P,{title:'줄줄이 말해요',ans:c.phase==='run'?c.topic||'':'',hint:c.phase==='run'?'지금 주제예요':'게임을 시작하면 주제가 나와요'})}
+    else{const sp=SPD(),pool=sp.pool||[],run=sp.phase==='run';Object.assign(P,{title:g==='pic'?'그림 보고 말하기':'스피드 퀴즈',ans:run?(pool[sp.cur]||''):'',next:run&&pool.length>1?(pool[(+sp.cur+1)%pool.length]||''):'',hint:run?'':'게임을 시작하면 제시어가 나와요'})}}
+  return P}
+function ansPush(force){if(!ansBC)return;let P;try{P=ansData()}catch(e){return}const j=JSON.stringify(P);if(!force&&j===ansLast)return;ansLast=j;try{ansBC.postMessage(P)}catch(e){}}
+function ansBoot(){document.body.dataset.view='ans';document.title='🔑 정답 창 · 먼작퀴';const V=$('#ansV');let last=0;
+  const show=P=>{last=Date.now();if(!P||!P.mode){V.innerHTML='<p class="aw">선생님 화면을 기다리는 중…</p>';return}
+    V.innerHTML=`<div class="ah"><b>🔑 정답 창</b><span>${esc(P.title||'')}</span>${P.num?`<span>· ${esc(P.num)}</span>`:''}</div>
+      ${P.q?`<div class="aq">${esc(P.q)}</div>`:''}${P.img?`<img class="aimg" src="${P.img}" alt="">`:''}
+      ${P.ans?`<div class="aa"><small>정답</small>${esc(P.ans)}</div>`:`<p class="aw">${esc(P.hint||'정답이 아직 없어요')}</p>`}
+      ${P.exp?`<div class="ax">💡 ${esc(P.exp)}</div>`:''}${P.next?`<div class="an">다음 → <b>${esc(P.next)}</b></div>`:''}
+      <div class="aoff">학생 화면에는 보이지 않아요</div>`};
+  show(null);let bc;try{bc=new BroadcastChannel('mjq-ans')}catch(e){V.innerHTML='<p class="aw">이 브라우저에서는 정답 창을 쓸 수 없어요</p>';return}
+  bc.onmessage=e=>show(e.data);bc.postMessage({hello:1});setInterval(()=>{if(Date.now()-last>4000)bc.postMessage({hello:1})},3000)}
+function hostRender(){ansPush();
   const g=G(),n=N(),s=SET(),mode=MODE(),solo=PLAY()==='solo',L=lockOf(g),LP=lockP(g),ph=g.phase||'idle';
   const pg=prev?(prev.g||{}):null,pL=lockOf(pg),pLP=lockP(pg),pph=pg?(pg.phase||'idle'):null,pmode=prev?(prev.mode==='board'?'board':'buzzer'):null,psolo=prev?prev.play==='solo':null;
   $('#mB').classList.toggle('on',mode==='buzzer');$('#mA').classList.toggle('on',mode==='board');$('#mS').classList.toggle('on',mode==='speed');$('#mS').hidden=solo||STYLE()==='solo';$('#mX').classList.toggle('on',mode==='bomb');$('#mX').hidden=solo||STYLE()==='solo';
@@ -2634,6 +2668,7 @@ $('#tpA').onclick=()=>setPart('all');$('#tpR').onclick=()=>setPart('rep');
 $('#bShuffle').onclick=shuffleTeams;$('#bSet').onclick=()=>{renderSetup();$('#setup').hidden=false};$('#bQR').onclick=showQR;$('#bQRClose').onclick=()=>$('#qrM').hidden=true;
 $('#bCopy').onclick=()=>{navigator.clipboard.writeText(joinURL).then(()=>toast('링크를 복사했어요'),()=>{$('#linkIn').select();toast('링크를 선택했어요. Ctrl+C로 복사하세요')})};
 $('#bOpenStu').onclick=()=>window.open(joinURL+'&preview=1','_blank');
+$('#bAnsWin').onclick=()=>{const u=location.href.split('#')[0].split('?')[0]+'?ans=1';const w=window.open(u,'mjqAns','width=560,height=720');if(!w)toast('팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요');else{try{w.focus()}catch(e){}setTimeout(()=>ansPush(true),1200)}};
 $('#bFs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>toast('전체화면을 쓸 수 없어요'))}catch(e){toast('전체화면을 쓸 수 없어요')}};
 function qSync(){const v=$('#qIn').value.trim(),q=(room.q||'').trim(),b=$('#bQSend'),st=$('#qState'),row=$('#qIn').parentNode;
   row.classList.toggle('dirty',v!==q);row.classList.toggle('live',!!q&&v===q);b.disabled=false;
@@ -2942,7 +2977,7 @@ function padExport(){const c=document.createElement('canvas');c.width=480;c.heig
 padRedraw();
 
 /* ---------- 시작 ---------- */
-if(qs.has('room'))startStudent();else startHost();
+if(qs.get('ans')==='1')ansBoot();else if(qs.has('room'))startStudent();else startHost();
 }
 </script>
 </body>
